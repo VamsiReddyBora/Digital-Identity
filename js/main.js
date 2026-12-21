@@ -641,9 +641,9 @@
       const dy = y - lastScrollY;
       if (y <= 80 || clickLocked || (navPill && navPill.matches(":focus-within"))) {
         navWrap.classList.remove("is-hidden");
-      } else if (dy <= -SCROLL_HIDE_DELTA) {
-        navWrap.classList.add("is-hidden");
       } else if (dy >= SCROLL_HIDE_DELTA) {
+        navWrap.classList.add("is-hidden");
+      } else if (dy <= -SCROLL_HIDE_DELTA) {
         navWrap.classList.remove("is-hidden");
       }
       if (Math.abs(dy) >= SCROLL_HIDE_DELTA || y <= 80) lastScrollY = y;
