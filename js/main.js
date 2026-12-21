@@ -629,9 +629,26 @@
     placeThumb(target);
   }, { passive: true });
 
+  const navWrap = document.querySelector(".nav-wrap");
+  let lastScrollY = window.scrollY;
+  const SCROLL_HIDE_DELTA = 6;
+
   function updateNavOnScroll() {
-    const y = window.scrollY;
+    const y = Math.max(0, window.scrollY);
     if (navPill) navPill.classList.toggle("is-scrolled", y > 24);
+
+    if (navWrap) {
+      const dy = y - lastScrollY;
+      if (y <= 80 || clickLocked || (navPill && navPill.matches(":focus-within"))) {
+        navWrap.classList.remove("is-hidden");
+      } else if (dy <= -SCROLL_HIDE_DELTA) {
+        navWrap.classList.add("is-hidden");
+      } else if (dy >= SCROLL_HIDE_DELTA) {
+        navWrap.classList.remove("is-hidden");
+      }
+      if (Math.abs(dy) >= SCROLL_HIDE_DELTA || y <= 80) lastScrollY = y;
+    }
+
     if (clickLocked) return;
     let current = "top";
     const marker = y + window.innerHeight * 0.36;
