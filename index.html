@@ -1,296 +1,286 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bora Vamsi Reddy — Embedded &amp; Systems Engineer</title>
-  <meta name="description" content="Portfolio of Bora Vamsi Reddy: Embedded C firmware, Artix-7 FPGA RTL design, Linux SocketCAN simulation, and privacy-first Android apps.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bora Vamsi Reddy — Embedded, Linux Systems &amp; Android Engineer</title>
+  <meta name="description" content="Futuristic portfolio of Bora Vamsi Reddy: bare-metal ARM7 firmware, Artix-7 FPGA RTL controllers, Linux SocketCAN Software-Defined Vehicle simulations, and privacy-first Kotlin Android apps.">
+  <meta property="og:title" content="Bora Vamsi Reddy — Embedded &amp; Systems Engineer">
+  <meta property="og:description" content="Silicon-to-screen systems: ARM7, FPGA RTL, Linux SocketCAN, and offline-first Kotlin Android apps.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#050609">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050609'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%2338bdf8'/%3E%3C/svg%3E">
+  <script>
+    try {
+      var t = localStorage.getItem('di_theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=32">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="#top">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span>Bora Vamsi Reddy</span>
-      </a>
-      <nav class="nav-links" aria-label="Primary">
-        <a href="#projects">Projects</a>
-        <a href="#about">About</a>
-        <a href="#contact">Contact</a>
-      </nav>
-      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle navigation">
-        <span></span><span></span>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Minimal Solid Navigation Pill -->
+  <header class="nav-wrap">
+    <nav class="nav-pill" id="nav-pill" aria-label="Primary">
+      <span class="nav-thumb" id="nav-thumb" aria-hidden="true"></span>
+      <a href="#top" data-nav="top" class="is-active">Home</a>
+      <a href="#architecture" data-nav="architecture"><span class="lbl-full">Architecture</span><span class="lbl-short">Stack</span></a>
+      <a href="#projects" data-nav="projects">Projects</a>
+      <a href="#about" data-nav="about">About</a>
+      <a href="#contact" data-nav="contact">Contact</a>
+      <span class="nav-rule" aria-hidden="true"></span>
+      <button type="button" class="nav-theme" id="theme-toggle" aria-label="Toggle light and dark theme" title="Switch theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
       </button>
-    </div>
-    <nav class="mobile-menu container" id="mobile-menu" hidden>
-      <a href="#projects">Projects</a>
-      <a href="#about">About</a>
-      <a href="#contact">Contact</a>
     </nav>
   </header>
 
   <main id="top">
-    <!-- Hero -->
+    <!-- Full-Screen 100svh Cinematic Hero -->
     <section class="hero">
-      <div class="container">
-        <div class="hero-top">
-          <div class="hero-copy">
-            <div class="hero-eyebrow">Embedded Systems · Linux SocketCAN · Kotlin</div>
-            <h1>Engineering deterministic hardware, drivers, and focused software.</h1>
-            <p class="hero-subtitle">
-              Electronics &amp; Communication Engineer trained at Vector India Institute, Hyderabad.
-              I build bare-metal ARM7 firmware, Artix-7 FPGA RTL protocol controllers, Linux C vehicle simulations, and offline-first Android applications.
-            </p>
-            <div class="hero-actions">
-              <a class="btn btn-primary" href="#projects">View Projects</a>
-              <a class="btn" href="Vamsi_CV.pdf" target="_blank" rel="noopener">Download CV</a>
-              <a class="btn" href="https://github.com/VamsiReddyBora" target="_blank" rel="noopener">GitHub</a>
-              <a class="btn" href="#contact">Get In Touch</a>
-            </div>
+      <canvas id="hero-3d-canvas" aria-hidden="true"></canvas>
+      <div class="container hero-grid">
+        <div>
+          <div class="status-pill mono">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Systems Online · Hyderabad · <span id="ist-clock">IST</span></span>
           </div>
-
-          <div class="hero-portrait-frame">
-            <img src="assets/images/portrait-sketch.png?v=3" alt="Rim-lit silhouette portrait of Bora Vamsi Reddy">
+          <div class="role-ticker mono">
+            <span class="role-ticker-label">FOCUS //</span>
+            <span class="role-word" id="role-word">ARM7 Bare-Metal Firmware</span>
+          </div>
+          <h1 class="kinetic-heading">
+            Engineering <span class="serif grad-accent">silicon&#8209;to&#8209;screen</span> systems.
+          </h1>
+          <p class="hero-lead">
+            Embedded &amp; systems engineer crafting bare-metal ARM7 drivers, Artix-7 FPGA RTL controllers, Linux SocketCAN vehicle simulations, and offline-first Kotlin Android apps.
+          </p>
+          <div class="hero-actions">
+            <a href="#projects" class="btn btn-primary">Explore 10 Systems ↓</a>
+            <a href="Vamsi_CV.pdf" class="btn btn-ghost" download>Download CV</a>
+            <a href="https://github.com/VamsiReddyBora" class="btn btn-ghost" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a href="#contact" class="btn btn-ghost">Get in Touch</a>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat"><strong>10+</strong><span class="mono">Shipped Systems</span></div>
+            <div class="hero-stat"><strong>4 Layers</strong><span class="mono">RTL · C · Linux · Kotlin</span></div>
+            <div class="hero-stat"><strong>100%</strong><span class="mono">Offline-First Ethos</span></div>
           </div>
         </div>
 
-        <div class="hero-metrics">
-          <div class="metric">
-            <div class="metric-label">Firmware &amp; MCUs</div>
-            <div class="metric-val">Embedded C · LPC2148 · 8051</div>
+        <div class="hero-portrait-wrap">
+          <div class="hero-portrait-card spot-card">
+            <span class="corner-hud tl" aria-hidden="true"></span>
+            <span class="corner-hud tr" aria-hidden="true"></span>
+            <span class="corner-hud bl" aria-hidden="true"></span>
+            <span class="corner-hud br" aria-hidden="true"></span>
+            <img src="assets/images/portrait-sketch.png" alt="Bora Vamsi Reddy portrait" width="370" height="462">
+            <div class="hero-portrait-meta mono">
+              <span>BORA VAMSI REDDY</span>
+              <span style="color:var(--pri);">ECE · 8.42</span>
+            </div>
           </div>
-          <div class="metric">
-            <div class="metric-label">Digital / FPGA</div>
-            <div class="metric-val">Verilog HDL · Edge Artix-7</div>
+        </div>
+      </div>
+      <div class="scroll-cue mono" aria-hidden="true">Scroll</div>
+    </section>
+
+    <!-- Full-Bleed Kinetic Tech Marquee -->
+    <div class="marquee-band" aria-hidden="true">
+      <div class="marquee-track">
+        <span class="marquee-item">ARM7 LPC2148 <i></i></span>
+        <span class="marquee-item">Verilog HDL FPGA <i></i></span>
+        <span class="marquee-item">Linux SocketCAN <i></i></span>
+        <span class="marquee-item">Jetpack Compose <i></i></span>
+        <span class="marquee-item">OpenGL ES Shaders <i></i></span>
+        <span class="marquee-item">I2C · SPI · UART <i></i></span>
+        <span class="marquee-item">Python FastAPI <i></i></span>
+        <span class="marquee-item">Offline-First AI <i></i></span>
+        <span class="marquee-item">Direct-Boot NFC <i></i></span>
+        <span class="marquee-item">ARM7 LPC2148 <i></i></span>
+        <span class="marquee-item">Verilog HDL FPGA <i></i></span>
+        <span class="marquee-item">Linux SocketCAN <i></i></span>
+        <span class="marquee-item">Jetpack Compose <i></i></span>
+        <span class="marquee-item">OpenGL ES Shaders <i></i></span>
+        <span class="marquee-item">I2C · SPI · UART <i></i></span>
+        <span class="marquee-item">Python FastAPI <i></i></span>
+        <span class="marquee-item">Offline-First AI <i></i></span>
+        <span class="marquee-item">Direct-Boot NFC <i></i></span>
+      </div>
+    </div>
+
+    <!-- Bento Blueprint Matrix -->
+    <section class="section" id="architecture">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow mono">System Blueprint</div>
+            <h2 class="kinetic-heading">Built across every <span class="serif grad-accent">layer</span> of the stack.</h2>
           </div>
-          <div class="metric">
-            <div class="metric-label">Systems &amp; Buses</div>
-            <div class="metric-val">Linux SocketCAN · I2C · SPI</div>
+          <p class="section-sub">From deterministic register timing on ARM7 microcontrollers up to multi-node Linux buses and fluid Android interfaces.</p>
+        </div>
+
+        <div class="bento-grid">
+          <div class="spot-card bento-card bento-arch reveal">
+            <div class="bento-card-head">
+              <h3>Silicon → Linux → Mobile Signal Topology</h3>
+              <span class="bento-tag mono">LIVE SIGNAL FLOW</span>
+            </div>
+            <div class="arch-svg-wrap">
+            <svg viewBox="0 0 760 230" class="arch-svg" role="img" aria-label="Signal flow from ARM7/FPGA to Linux SocketCAN and Android Edge">
+              <path d="M0 115 H760 M190 0 V230 M380 0 V230 M570 0 V230" stroke="rgba(148,163,184,0.08)" stroke-width="1"/>
+              <path d="M180 72 H292" stroke="#38bdf8" stroke-width="1.8" class="sig-flow" fill="none"/>
+              <path d="M180 158 H292" stroke="#f59e0b" stroke-width="1.8" class="sig-flow-slow" fill="none"/>
+              <path d="M468 72 H580" stroke="#38bdf8" stroke-width="1.8" class="sig-flow" fill="none"/>
+              <path d="M468 158 H580" stroke="#f59e0b" stroke-width="1.8" class="sig-flow-slow" fill="none"/>
+
+              <rect x="20" y="34" width="160" height="76" rx="12" fill="rgba(56,189,248,0.06)" stroke="rgba(56,189,248,0.34)"/>
+              <text x="36" y="60" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="10">ARM7 / LPC2148</text>
+              <text x="36" y="80" fill="currentColor" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600">I2C0 · RTC · Relay</text>
+              <text x="36" y="97" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="9.5">PowerChrono / Assembly</text>
+
+              <rect x="20" y="122" width="160" height="76" rx="12" fill="rgba(245,158,11,0.06)" stroke="rgba(245,158,11,0.34)"/>
+              <text x="36" y="148" fill="#f59e0b" font-family="JetBrains Mono, monospace" font-size="10">EDGE ARTIX-7 FPGA</text>
+              <text x="36" y="168" fill="currentColor" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600">Verilog FSM Cores</text>
+              <text x="36" y="185" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="9.5">I2C Master · SPI DAC</text>
+
+              <rect x="292" y="28" width="176" height="176" rx="16" fill="rgba(56,189,248,0.08)" stroke="rgba(56,189,248,0.52)" stroke-width="1.5"/>
+              <text x="312" y="58" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="10.5">CENTRAL COMPUTE</text>
+              <text x="312" y="82" fill="currentColor" font-family="Space Grotesk, sans-serif" font-size="17" font-weight="700">Linux &amp; SocketCAN</text>
+              <text x="312" y="106" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="10">vcan0 · Powertrain / ABS</text>
+              <text x="312" y="124" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="10">vcan1 · HMI / Climate / OTA</text>
+              <line x1="312" y1="142" x2="448" y2="142" stroke="rgba(148,163,184,0.2)"/>
+              <text x="312" y="164" fill="#f59e0b" font-family="JetBrains Mono, monospace" font-size="10">Python FastAPI · PTY</text>
+              <text x="312" y="182" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="9.5">SDV · Kevin Control PWA</text>
+
+              <rect x="580" y="34" width="160" height="76" rx="12" fill="rgba(56,189,248,0.06)" stroke="rgba(56,189,248,0.34)"/>
+              <text x="596" y="60" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="10">ANDROID · KOTLIN</text>
+              <text x="596" y="80" fill="currentColor" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600">MacroBite / Spend</text>
+              <text x="596" y="97" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="9.5">Room · Compose · Offline</text>
+
+              <rect x="580" y="122" width="160" height="76" rx="12" fill="rgba(245,158,11,0.06)" stroke="rgba(245,158,11,0.34)"/>
+              <text x="596" y="148" fill="#f59e0b" font-family="JetBrains Mono, monospace" font-size="10">REAL-TIME BRIDGE</text>
+              <text x="596" y="168" fill="currentColor" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600">Orb · Alert · BINGO</text>
+              <text x="596" y="185" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="9.5">OpenGL ES · NFC · MQTT</text>
+            </svg>
+            </div>
           </div>
-          <div class="metric">
-            <div class="metric-label">Mobile &amp; UI</div>
-            <div class="metric-val">Kotlin · Jetpack Compose</div>
+
+          <div class="spot-card bento-card reveal">
+            <div class="bento-card-head">
+              <h3>Interactive Shell</h3>
+              <span class="bento-tag mono">CLI v3.0</span>
+            </div>
+            <div class="cli-box">
+              <div class="cli-output mono" id="cli-output" aria-live="polite">
+                <div class="cli-line cli-muted">Type <span style="color:var(--pri);">help</span> or tap a command below.</div>
+              </div>
+              <div class="cli-chips mono">
+                <button type="button" data-cli-run="whoami">whoami</button>
+                <button type="button" data-cli-run="projects">projects</button>
+                <button type="button" data-cli-run="stack">stack</button>
+                <button type="button" data-cli-run="theme">theme</button>
+                <button type="button" data-cli-run="clear">clear</button>
+              </div>
+              <form class="cli-form mono" id="cli-form" autocomplete="off">
+                <span>$</span>
+                <input type="text" id="cli-input" placeholder="help, edu, contact, cv..." aria-label="Portfolio terminal command">
+              </form>
+            </div>
+          </div>
+
+          <div class="spot-card bento-card reveal">
+            <div class="bento-card-head">
+              <h3>Filter by Stack</h3>
+              <span class="bento-tag mono">INTERACTIVE</span>
+            </div>
+            <div class="stack-pills mono">
+              <button type="button" class="stack-pill" data-stack-filter="C">C</button>
+              <button type="button" class="stack-pill" data-stack-filter="Embedded">ARM7 / FPGA</button>
+              <button type="button" class="stack-pill" data-stack-filter="Linux">Linux / CAN</button>
+              <button type="button" class="stack-pill" data-stack-filter="Kotlin">Kotlin</button>
+              <button type="button" class="stack-pill" data-stack-filter="Android">Android</button>
+              <button type="button" class="stack-pill" data-stack-filter="Python">Python</button>
+              <button type="button" class="stack-pill" data-stack-filter="AI">Local AI</button>
+              <button type="button" class="stack-pill" data-stack-filter="Web">Web / PWA</button>
+            </div>
+          </div>
+
+          <div class="spot-card bento-card bento-wide reveal">
+            <div class="bento-card-head">
+              <h3>Engineering Approach</h3>
+              <span class="bento-tag mono">FIRST PRINCIPLES</span>
+            </div>
+            <div class="principles-row">
+              <div class="principle-item"><strong>Deterministic Timing</strong><p>Register-level I2C/SPI drivers, fixed-point C structs, and non-blocking select() multiplexing.</p></div>
+              <div class="principle-item"><strong>Privacy &amp; Local Control</strong><p>Offline-first SQLite/Room storage, zero-ad tools, self-hosted LLM hooks, and owner-gated consoles.</p></div>
+              <div class="principle-item"><strong>60–90 fps Craft</strong><p>Compositor-only GPU transforms, OpenGL ES shaders, and smooth tactile motion on mobile &amp; desktop.</p></div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Projects -->
-    <section id="projects" class="section">
+    <!-- Projects Showcase -->
+    <section class="section" id="projects">
       <div class="container">
-        <div class="section-header">
+        <div class="section-head reveal">
           <div>
-            <div class="section-kicker">Selected Repositories &amp; Builds</div>
-            <h2>Projects</h2>
-            <p class="section-sub">Firmware, Linux systems, FPGA logic, and native mobile applications from GitHub.</p>
+            <div class="eyebrow mono">Selected Work</div>
+            <h2 class="kinetic-heading">Hardware, systems &amp; <span class="serif grad-accent">mobile</span> builds.</h2>
           </div>
-          <div class="filter-bar" role="group" aria-label="Filter projects">
-            <button type="button" class="filter-btn is-active" data-filter="all">All (8)</button>
-            <button type="button" class="filter-btn" data-filter="embedded">Embedded &amp; FPGA</button>
-            <button type="button" class="filter-btn" data-filter="systems">Linux &amp; Web</button>
-            <button type="button" class="filter-btn" data-filter="android">Android</button>
-          </div>
+          <p class="section-sub">Hover for live 3D tilt and telemetry scanline; click any card to open its full System Dossier.</p>
         </div>
 
-        <div class="projects-grid">
-          <!-- 1. SDV -->
-          <article class="project-card" data-category="systems">
-            <div class="project-thumb">
-              <img src="assets/images/thumb-sdv.jpg" alt="Software-Defined Vehicle dual CAN bus simulation thumbnail" loading="lazy">
-              <span class="thumb-lang">C · SocketCAN</span>
-            </div>
-            <div class="project-body">
-              <div class="project-cat">Linux Systems Simulation</div>
-              <h3>Software-Defined Vehicle (SDV)</h3>
-              <p class="project-desc">Modular C simulation of a centralized SDV compute architecture running over Linux SocketCAN (<code>PF_CAN</code>, <code>SOCK_RAW</code>) across dual virtual CAN domains (<code>vcan0</code>/<code>vcan1</code>) with 10-node topology, powertrain/ABS/thermal physics, and 4 technical guides.</p>
-              <div class="tech-tags">
-                <span>C</span><span>Linux SocketCAN</span><span>vcan0 / vcan1</span><span>select() I/O</span>
-              </div>
-              <div class="project-links">
-                <a href="https://github.com/VamsiReddyBora/SDV" target="_blank" rel="noopener">GitHub Repository →</a>
-              </div>
-            </div>
-          </article>
-
-          <!-- 2. PowerChrono -->
-          <article class="project-card" data-category="embedded">
-            <div class="project-thumb">
-              <img src="assets/images/thumb-powerchrono.jpg" alt="PowerChrono RTC relay automation hardware thumbnail" loading="lazy">
-              <span class="thumb-lang">Embedded C · ARM7</span>
-            </div>
-            <div class="project-body">
-              <div class="project-cat">Real-Time Embedded Control</div>
-              <h3>PowerChrono Energy Automation</h3>
-              <p class="project-desc">RTC-driven industrial power scheduler on ARM7 LPC2148 featuring live date/time on a 16×2 LCD, 4×4 keypad schedule configuration, priority interrupt handling, and automated multi-device ON/OFF relay switching.</p>
-              <div class="tech-tags">
-                <span>LPC2148</span><span>Embedded C</span><span>On-Chip RTC</span><span>16×2 LCD</span>
-              </div>
-              <div class="project-links">
-                <a href="https://github.com/VamsiReddyBora/PowerChrono-The-Future-of-Time-Driven-Energy-Automation" target="_blank" rel="noopener">GitHub Repository →</a>
-              </div>
-            </div>
-          </article>
-
-          <!-- 3. I2C-Protocol -->
-          <article class="project-card" data-category="embedded">
-            <div class="project-thumb">
-              <img src="assets/images/thumb-i2c.jpg" alt="LPC2148 I2C EEPROM driver oscilloscope trace thumbnail" loading="lazy">
-              <span class="thumb-lang">Assembly · ARM7</span>
-            </div>
-            <div class="project-body">
-              <div class="project-cat">Serial Bus Firmware</div>
-              <h3>I2C-Protocol on LPC2148</h3>
-              <p class="project-desc">Bare-metal 100 kHz <code>I2C0</code> master driver on NXP LPC2148 performing random byte writes and repeated-START sequential reads against a 24Cxx EEPROM with strict ACK/NACK bit control and 16×2 LCD readback verification.</p>
-              <div class="tech-tags">
-                <span>NXP LPC2148</span><span>I2C0 (100 kHz)</span><span>24Cxx EEPROM</span><span>Repeated-START</span>
-              </div>
-              <div class="project-links">
-                <a href="https://github.com/VamsiReddyBora/I2C-Protocol" target="_blank" rel="noopener">GitHub Repository →</a>
-              </div>
-            </div>
-          </article>
-
-          <!-- 4. Artix-7 FPGA -->
-          <article class="project-card" data-category="embedded">
-            <div class="project-thumb">
-              <img src="assets/images/thumb-fpga.jpg" alt="Artix-7 FPGA Verilog RTL and SPI DAC thumbnail" loading="lazy">
-              <span class="thumb-lang">Verilog HDL · FPGA</span>
-            </div>
-            <div class="project-body">
-              <div class="project-cat">FPGA RTL &amp; Peripherals</div>
-              <h3>Artix-7 I2C Master &amp; SPI DAC Cores</h3>
-              <p class="project-desc">Synthesizable Verilog HDL protocol IP cores verified in Xilinx Vivado: an FSM-driven I2C Master controller and a high-speed SPI master interfacing external DAC hardware for waveform synthesis.</p>
-              <div class="tech-tags">
-                <span>Verilog HDL</span><span>Edge Artix-7</span><span>Xilinx Vivado</span><span>SPI / I2C FSM</span>
-              </div>
-              <div class="project-links">
-                <a href="https://github.com/VamsiReddyBora" target="_blank" rel="noopener">GitHub Profile →</a>
-              </div>
-            </div>
-          </article>
-
-          <!-- 5. SpendWise -->
-          <article class="project-card" data-category="android">
-            <div class="project-thumb">
-              <img src="assets/images/thumb-spendwise.jpg" alt="SpendWise offline financial tracker thumbnail" loading="lazy">
-              <span class="thumb-lang">Kotlin · Compose</span>
-            </div>
-            <div class="project-body">
-              <div class="project-cat">Offline Finance Android App</div>
-              <h3>SpendWise</h3>
-              <p class="project-desc">100% offline Android expense tracker built with Jetpack Compose and Material 3. Automatically captures, categorizes, and visualizes spending from bank SMS, silent UPI notifications, and PDF statements without internet dependency.</p>
-              <div class="tech-tags">
-                <span>Kotlin</span><span>Jetpack Compose</span><span>Material 3</span><span>Offline-First</span>
-              </div>
-              <div class="project-links">
-                <a href="https://github.com/VamsiReddyBora/SpendWise" target="_blank" rel="noopener">GitHub Repository →</a>
-                <a class="secondary-link" href="https://github.com/VamsiReddyBora/SpendWise/releases/latest" target="_blank" rel="noopener">v1.0.0 APK ↗</a>
-              </div>
-            </div>
-          </article>
-
-          <!-- 6. MacroBite -->
-          <article class="project-card" data-category="android">
-            <div class="project-thumb">
-              <img src="assets/images/thumb-macrobite.jpg" alt="MacroBite nutrition ring telemetry thumbnail" loading="lazy">
-              <span class="thumb-lang">Kotlin · Room</span>
-            </div>
-            <div class="project-body">
-              <div class="project-cat">Privacy-First Health App</div>
-              <h3>MacroBite</h3>
-              <p class="project-desc">Zero-ad Android calorie and macro tracker built with 100% Jetpack Compose and Room database, pairing offline local persistence with on-device intelligence and Google Gemini food parsing.</p>
-              <div class="tech-tags">
-                <span>Kotlin</span><span>Jetpack Compose</span><span>Room DB</span><span>Gemini</span>
-              </div>
-              <div class="project-links">
-                <a href="https://github.com/VamsiReddyBora/MacroBite" target="_blank" rel="noopener">GitHub Repository →</a>
-                <a class="secondary-link" href="https://github.com/VamsiReddyBora/MacroBite/releases/latest" target="_blank" rel="noopener">v1.3.0 APK ↗</a>
-              </div>
-            </div>
-          </article>
-
-          <!-- 7. BINGO -->
-          <article class="project-card" data-category="android">
-            <div class="project-thumb">
-              <img src="assets/images/thumb-bingo.jpg" alt="BINGO multiplayer matrix and latency monitor thumbnail" loading="lazy">
-              <span class="thumb-lang">Kotlin · MQTT</span>
-            </div>
-            <div class="project-body">
-              <div class="project-cat">Real-Time Multiplayer</div>
-              <h3>BINGO 2.0</h3>
-              <p class="project-desc">Native Android + companion web multiplayer Bingo featuring AI lobby bots, Nearby Network local play, MQTT broker telemetry, biometric admin controls, and Cloudflare SQLite latency charting.</p>
-              <div class="tech-tags">
-                <span>Kotlin</span><span>MQTT</span><span>Nearby Network</span><span>Cloudflare SQLite</span>
-              </div>
-              <div class="project-links">
-                <a href="https://github.com/VamsiReddyBora/BINGO" target="_blank" rel="noopener">GitHub Repository →</a>
-              </div>
-            </div>
-          </article>
-
-          <!-- 8. kevin-term -->
-          <article class="project-card" data-category="systems">
-            <div class="project-thumb">
-              <img src="assets/images/thumb-kevinterm.jpg" alt="kevin-term installable PWA terminal thumbnail" loading="lazy">
-              <span class="thumb-lang">HTML · PWA</span>
-            </div>
-            <div class="project-body">
-              <div class="project-cat">Installable Web Utility</div>
-              <h3>kevin-term</h3>
-              <p class="project-desc">Lightweight installable Progressive Web App terminal interface built with custom web app manifest and service worker support for fast mobile and desktop access.</p>
-              <div class="tech-tags">
-                <span>HTML / JS</span><span>PWA</span><span>Service Worker</span><span>Web Manifest</span>
-              </div>
-              <div class="project-links">
-                <a href="https://github.com/VamsiReddyBora/kevin-term" target="_blank" rel="noopener">GitHub Repository →</a>
-              </div>
-            </div>
-          </article>
+        <div class="filter-bar">
+          <div class="filter-pills" role="group" aria-label="Filter projects">
+            <button type="button" class="filter-btn is-active" data-filter="all">All (<span data-count="all">10</span>)</button>
+            <button type="button" class="filter-btn" data-filter="embedded">Embedded &amp; FPGA (<span data-count="embedded">3</span>)</button>
+            <button type="button" class="filter-btn" data-filter="systems">Linux &amp; Systems (<span data-count="systems">2</span>)</button>
+            <button type="button" class="filter-btn" data-filter="android">Android (<span data-count="android">5</span>)</button>
+          </div>
+          <span class="projects-count mono" id="projects-count">Showing 10 of 10 systems</span>
         </div>
+
+        <div class="projects-grid" id="projects-grid"></div>
       </div>
     </section>
 
-    <!-- About Me -->
-    <section id="about" class="section">
+    <!-- About & Experience -->
+    <section class="section" id="about">
       <div class="container">
-        <div class="section-header">
+        <div class="section-head reveal">
           <div>
-            <div class="section-kicker">Background &amp; Engineering Profile</div>
-            <h2>About Me</h2>
+            <div class="eyebrow mono">Profile</div>
+            <h2 class="kinetic-heading">Curious about <span class="serif grad-accent">every</span> layer beneath the UI.</h2>
           </div>
         </div>
 
         <div class="about-grid">
-          <div class="about-copy">
-            <p>
-              I am <strong>Bora Vamsi Reddy</strong>, an Electronics &amp; Communication Engineering graduate and trained Embedded Systems Engineer from <strong>Vector India Institute, Hyderabad</strong>.
-            </p>
-            <p>
-              My focus sits directly at the hardware–software boundary: writing deterministic register-level firmware in Embedded C and Assembly, verifying protocol timing across I2C, SPI, UART, and CAN buses, and synthesizing Verilog HDL cores on Edge Artix-7 FPGAs.
-            </p>
-            <p>
-              Alongside low-level firmware, I build Linux systems tooling (such as my multi-bus <code>SocketCAN</code> SDV simulator) and offline-first native Android applications using Kotlin and Jetpack Compose.
-            </p>
+          <div class="spot-card about-copy reveal">
+            <p>I am Bora Vamsi Reddy, an Electronics &amp; Communication Engineering graduate focused on bridging low-level hardware discipline with modern software systems. My work spans bare-metal ARM7 firmware, synthesizable Verilog HDL cores, Linux SocketCAN vehicle simulations, and offline-first Kotlin Android applications.</p>
+            <p>I enjoy projects where timing, reliability, and user privacy actually matter—whether debugging an I2C repeated-START sequence on an oscilloscope, routing dual virtual CAN domains inside a central compute process, or shipping zero-ad Android utilities powered by local storage and optional self-hosted AI.</p>
+            <p class="mono" style="color:var(--sec);font-size:13px;margin-top:20px;">“If you master protocol timing — you master the silicon.”</p>
           </div>
 
-          <div class="spec-panels">
-            <div class="spec-box">
-              <h4>Experience &amp; Training</h4>
-              <ul>
-                <li><strong>Embedded Systems Trainee</strong> — Vector India Institute, Hyderabad (Jun 2025 – Jan 2026)</li>
-                <li><strong>Telecommunications &amp; Optical Fiber Intern</strong> — Field Operations</li>
-                <li><strong>Embedded Systems &amp; IoT Intern</strong> — Hardware Prototyping Lab</li>
-              </ul>
+          <div class="timeline-stack">
+            <div class="spot-card spec-card reveal">
+              <h3>Experience &amp; Training</h3>
+              <div class="timeline-item"><strong>Embedded Systems Trainee</strong><span>Vector India Institute, Hyderabad</span><div class="mono">Jun 2025 – Jan 2026</div></div>
+              <div class="timeline-item"><strong>Telecommunications &amp; Optical Fiber Intern</strong><span>BSNL · Field Operations</span><div class="mono">May 2024 – Nov 2024</div></div>
+              <div class="timeline-item"><strong>Embedded Systems &amp; IoT Intern</strong><span>HMI Engineering Services · Prototyping Lab</span><div class="mono">Jun 2023 – Jul 2023</div></div>
             </div>
-            <div class="spec-box">
-              <h4>Education</h4>
-              <ul>
-                <li><strong>B.Tech</strong> — Electronics &amp; Communication Engineering</li>
-                <li><strong>Diploma</strong> — Electronics &amp; Communication Engineering</li>
-              </ul>
+            <div class="spot-card spec-card reveal">
+              <h3>Education</h3>
+              <div class="timeline-item"><strong>B.Tech — Electronics &amp; Communication Engineering</strong><span>NSRIT, Visakhapatnam</span><div class="mono">2022 – 2025 · 8.42 CGPA</div></div>
+              <div class="timeline-item"><strong>Diploma — Electronics &amp; Communication Engineering</strong><span>Government Polytechnic, Chodavaram</span><div class="mono">2019 – 2022 · 8.0 CGPA</div></div>
             </div>
           </div>
         </div>
@@ -298,40 +288,67 @@
     </section>
 
     <!-- Contact -->
-    <section id="contact" class="section">
+    <section class="section" id="contact">
       <div class="container">
-        <div class="section-header">
+        <div class="section-head reveal">
           <div>
-            <div class="section-kicker">Direct Channels</div>
-            <h2>Get In Touch</h2>
-            <p class="section-sub">
-              Send a message directly, or reach out via
-              <a class="inline-link" href="mailto:vamsireddy2534@gmail.com">vamsireddy2534@gmail.com</a> ·
-              <a class="inline-link" href="https://github.com/VamsiReddyBora" target="_blank" rel="noopener">GitHub</a> ·
-              <a class="inline-link" href="https://linkedin.com/in/bora-vamsi-reddy" target="_blank" rel="noopener">LinkedIn</a>
-            </p>
+            <div class="eyebrow mono">Contact</div>
+            <h2 class="kinetic-heading">Let’s build something <span class="serif grad-accent">durable</span>.</h2>
           </div>
+          <p class="section-sub">Open to conversations around embedded firmware, automotive/Linux systems, and native Android engineering.</p>
         </div>
 
-        <form class="contact-box" id="contact-form">
-          <input type="email" id="contact-email" class="contact-input" placeholder="Your email" aria-label="Your email" required>
-          <textarea id="contact-message" class="contact-input contact-textarea" rows="4" placeholder="Write your message..." aria-label="Message" required></textarea>
-          <div class="contact-box-foot">
-            <span class="contact-status mono" id="contact-status">Replies typically within 24h</span>
-            <button type="submit" class="btn btn-primary contact-send-btn">Send Message ↗</button>
+        <div class="contact-grid">
+          <div class="spot-card contact-card reveal">
+            <h3 style="margin:0 0 8px;font-family:'Space Grotesk',sans-serif;">Direct Uplinks</h3>
+            <p style="margin:0;color:var(--ink-dim);font-size:13.5px;">Reach out directly via email or explore my public repositories and CV.</p>
+            <div class="contact-links mono">
+              <button type="button" class="contact-link" data-copy="vamsireddy2534@gmail.com" style="width:100%;cursor:pointer;text-align:left;">
+                <span>vamsireddy2534@gmail.com</span>
+                <span style="color:var(--pri);">Copy</span>
+              </button>
+              <a href="https://github.com/VamsiReddyBora" target="_blank" rel="noopener noreferrer" class="contact-link"><span>github.com/VamsiReddyBora</span><span style="color:var(--pri);">↗</span></a>
+              <a href="https://linkedin.com/in/bora-vamsi-reddy" target="_blank" rel="noopener noreferrer" class="contact-link"><span>linkedin.com/in/bora-vamsi-reddy</span><span style="color:var(--pri);">↗</span></a>
+              <a href="Vamsi_CV.pdf" download class="contact-link"><span>Vamsi_CV.pdf</span><span style="color:var(--sec);">↓</span></a>
+            </div>
           </div>
-        </form>
+
+          <div class="spot-card contact-card reveal">
+            <form class="contact-form" id="contact-form">
+              <div><label for="cf-email" class="mono">Your Email</label><input type="email" id="cf-email" placeholder="you@company.com" required></div>
+              <div><label for="cf-message" class="mono">Message</label><textarea id="cf-message" placeholder="Tell me about the role, project, or idea..." required></textarea></div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Send Message via Email ↗</button>
+            </form>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <span>Bora Vamsi Reddy · Embedded &amp; Systems Engineering</span>
-      <span>Carbon &amp; Amber Theme · Digital-Identity</span>
+    <div class="container footer-inner mono">
+      <span>© 2026 Bora Vamsi Reddy · Digital-Identity</span>
+      <a href="#top" style="color:var(--pri);">Back to top ↑</a>
     </div>
   </footer>
 
-  <script src="js/main.js?v=4"></script>
+  <!-- Slide-Over System Dossier Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="project-drawer" id="project-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-topbar mono">
+      <span>SYSTEM DOSSIER</span>
+      <button type="button" class="drawer-close" id="drawer-close" aria-label="Close project details">✕</button>
+    </div>
+    <div class="drawer-scroll" id="drawer-content"></div>
+  </aside>
+
+  <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js"></script>
+  <script defer src="js/projects-data.js?v=1"></script>
+  <script defer src="js/hero-3d.js?v=2"></script>
+  <script defer src="js/main.js?v=9"></script>
 </body>
 </html>

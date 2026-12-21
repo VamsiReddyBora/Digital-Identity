@@ -1,59 +1,31 @@
-# Clean & Lightweight Developer Portfolio
+# Digital-Identity — Personal Portfolio
 
-A fast, responsive, modern developer portfolio website built with semantic HTML5, pure CSS3, and vanilla JavaScript. Zero frameworks, zero build steps, and zero external runtime dependencies.
+Editorial **Carbon & Amber** engineering portfolio for **Bora Vamsi Reddy** — showcasing bare-metal ARM7 firmware, Artix-7 FPGA RTL cores, Linux SocketCAN vehicle simulations, and offline-first Kotlin Android apps.
 
-![Portfolio Preview](screenshot.png)
+Zero build step required (ready for GitHub Pages).
 
-## ✨ Highlights
+## Features
+- **Interactive 3D Wireframe Hero (`js/hero-3d.js`)**: Pure zero-dependency Canvas 3D icosahedron with pointer inertia, DPR capped at `1.5`, `IntersectionObserver` offscreen pause, and `prefers-reduced-motion` fallback.
+- **Bento System Blueprint**: Animated dual-bus SVG topology (`ARM7/FPGA → Linux SocketCAN → Android Edge`), interactive mini-CLI (`whoami`, `projects`, `stack`, `edu`, `contact`, `cv`, `clear`), and interactive stack filter pills.
+- **10 Curated Systems + Slide-Over Detail Drawer (`js/projects-data.js`)**: Public open-source repos (with direct GitHub & APK links) plus safe, high-level architectural summaries for private projects (`Kevin Control`, `Kevin Orb`, `Kevin Alert`).
+- **60 fps Performance Guardrails**: Zero full-screen CSS blur, zero stacked card `backdrop-filter` repaints, `rAF`-coalesced cursor spotlight glow, lazy-loaded thumbnails, and native touch scroll preserved on mobile.
+- **1-Click Copy Email + Toast**: Plus `mailto:` quick message composer and `Vamsi_CV.pdf` download.
 
-- **⚡ Blazing Fast & Lightweight**: Zero build steps. Loads instantly with a total weight under 50KB (uncompressed).
-- **🌗 Dark & Light Theme**: Built-in system preference detection with toggle button and `localStorage` persistence.
-- **📱 Fully Responsive**: Thoughtful mobile-first layouts using CSS Grid and Flexbox across mobile, tablet, and desktop screens.
-- **🎨 Modern Aesthetics**: Refined typography, glassmorphic blurred navbar, glowing accents, and subtle micro-interactions.
-- **🔍 Filterable Projects**: Filter projects by categories (Full Stack, Frontend, Tools & AI) with smooth CSS transitions.
-- **📋 1-Click Copy Email**: Convenient copy email button with real-time toast feedback.
-- **📬 Interactive Contact Form**: Client-side validation and simulated message dispatch with responsive state indicators.
-- **♿ Accessible & SEO-friendly**: Semantic HTML5 landmark tags, `:focus-visible` outline rings, and Open Graph metadata.
-
-## 🚀 Getting Started
-
-### 1. View Directly
-Simply open `index.html` in any modern web browser:
-- On Windows: Double-click `index.html` or run `start index.html` in PowerShell.
-
-### 2. Run with Local Development Server
-To serve locally with live reload or preview:
-
-**Using Python:**
-```bash
-python -m http.server 3000
-```
-
-**Using Node.js (npx):**
-```bash
-npx serve .
-```
-
-Then open [http://localhost:3000](http://localhost:3000) in your browser.
-
-## 📁 Directory Structure
-
+## Structure
 ```text
-├── index.html        # Main semantic markup & metadata
-├── css/
-│   └── style.css     # CSS custom properties, responsive layout, animations
+Digital-Identity/
+├── index.html          # Semantic layout, meta/OG tags, CDN motion scripts
+├── css/style.css       # Carbon & Amber design system & responsive grid
 ├── js/
-│   └── main.js       # Theme switcher, scrollspy, filter, toast & copy handlers
-└── README.md         # Documentation & deployment guide
+│   ├── hero-3d.js      # Lightweight 3D wireframe hero canvas
+│   ├── projects-data.js# Public-safe project catalog (10 systems)
+│   └── main.js         # Grid filter, drawer, mini-CLI, spotlight, toast
+├── assets/images/      # Portrait sketch & project thumbnails
+└── Vamsi_CV.pdf        # Resume PDF
 ```
 
-## 🛠️ Customization
-
-1. **Personal Information**: Open `index.html` and update the name, titles, bio, social profile links, and email.
-2. **Projects**: Modify the cards inside `.projects-grid` in `index.html` with your own project titles, descriptions, and repositories.
-3. **Colors & Theming**: Open `css/style.css` and tweak the `:root` and `[data-theme="light"]` CSS custom properties to change the accent colors (`--accent`, `--accent-gradient`).
-
-## 🌐 Free Deployment Options
-
-- **GitHub Pages**: Go to your repository settings -> Pages -> Set branch to `main` and folder to `/root`.
-- **Vercel / Netlify / Cloudflare Pages**: Simply drag-and-drop the directory or connect your GitHub repository for instant global CDN deployment.
+## Local Preview
+```bash
+python3 -m http.server 8788
+```
+Then open `http://127.0.0.1:8788/`.
