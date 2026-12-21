@@ -557,15 +557,6 @@
     upd();
   }
 
-  const clockEl = document.getElementById("ist-clock");
-  const updateClock = () => {
-    if (!clockEl) return;
-    try { clockEl.textContent = `${new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date())} IST`; }
-    catch { clockEl.textContent = "HYDERABAD"; }
-  };
-  updateClock();
-  setInterval(updateClock, 30000);
-
   /* ------------------------------------------------------------------------
      12. Fluid Sliding Pill Navigation (hover, click-lock, scrollspy, resize)
      ------------------------------------------------------------------------ */

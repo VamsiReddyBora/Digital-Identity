@@ -519,34 +519,6 @@ html[data-theme="light"] .nav-theme .icon-moon { display: none; }
   align-items: center;
 }
 
-.status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 6px 13px;
-  border-radius: 999px;
-  border: 1px solid rgba(var(--pri-rgb), 0.32);
-  background: rgba(var(--pri-rgb), 0.08);
-  color: var(--pri);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin-bottom: 16px;
-}
-
-.status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #22c55e;
-  animation: pulseOpacity 2s ease-in-out infinite;
-}
-
-@keyframes pulseOpacity {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(0.8); }
-}
-
 .hero h1 {
   margin: 0 0 14px;
   font-family: "Space Grotesk", sans-serif;
@@ -1246,7 +1218,6 @@ html[data-theme="light"] .nav-theme .icon-moon { display: none; }
   .hero-grid { gap: 30px; }
   #hero-3d-canvas { opacity: 0.30; }
   html[data-theme="light"] #hero-3d-canvas { opacity: 0.22; }
-  .status-pill { font-size: 10px; padding: 5px 11px; letter-spacing: 0.05em; margin-bottom: 12px; max-width: 100%; }
   .role-ticker { font-size: 11.5px; margin-bottom: 10px; height: auto; min-height: 24px; line-height: 1.4; white-space: nowrap; }
   .role-ticker-label { font-size: 10.5px; flex-shrink: 0; }
   .role-word { overflow: hidden; text-overflow: ellipsis; }
@@ -1322,7 +1293,7 @@ html[data-theme="light"] .nav-theme .icon-moon { display: none; }
   html { scroll-behavior: auto; }
   .kw-inner, .reveal, .proj-card { transform: none !important; opacity: 1 !important; transition: none !important; }
   .proj-media { clip-path: none !important; transition: none !important; }
-  .grad-accent, .status-dot, .sig-flow, .sig-flow-slow, .marquee-track, .bp-spin, .bp-pulse, .bp-scan, .scroll-cue::after {
+  .grad-accent, .sig-flow, .sig-flow-slow, .marquee-track, .bp-spin, .bp-pulse, .bp-scan, .scroll-cue::after {
     animation: none !important;
   }
   .nav-thumb, .nav-pill, .nav-pill a, .nav-theme { transition: none !important; }
