@@ -278,6 +278,71 @@
     });
   }
 
+  function initPeelDemoCard() {
+    if (reduced) return;
+    const card = grid ? grid.querySelector(".proj-card-peel-demo") : null;
+    if (!card) return;
+    const update = () => {
+      const vh = window.innerHeight || 900;
+      const rect = card.getBoundingClientRect();
+      // 1 = curled entering from bottom, 0 = flat in reading zone, -1 = curling away past top
+      const enterStart = vh * 1.02;
+      const enterEnd = vh * 0.42;
+      const exitStart = vh * 0.50;
+      const exitEnd = -rect.height * 0.15;
+
+      let peel = 0;
+      if (rect.top > enterEnd) {
+        const t = (rect.top - enterEnd) / Math.max(1, enterStart - enterEnd);
+        peel = Math.max(0, Math.min(1, t));
+      } else if (rect.bottom < exitStart) {
+        const t = (exitStart - rect.bottom) / Math.max(1, exitStart - exitEnd);
+        peel = -Math.max(0, Math.min(1, t));
+      }
+
+      // Smooth cubic ease for natural paper tension
+      const absP = Math.abs(peel);
+      const eased = absP * absP * (3 - 2 * absP);
+      const signed = peel < 0 ? -eased : eased;
+
+      // Top-edge hinge when entering (bottom lifts), bottom-edge hinge when exiting (top lifts)
+      card.style.transformOrigin = peel >= 0 ? "50% 0%" : "50% 100%";
+      const rotX = (-signed * 36).toFixed(2);
+      const liftY = (signed * 20).toFixed(2);
+      const depthZ = (-eased * 42).toFixed(2);
+      const scale = (1 - eased * 0.035).toFixed(4);
+      const opacity = (1 - eased * 0.28).toFixed(3);
+      const sheenOpacity = (eased * 0.65).toFixed(3);
+      const shadowSpread = (eased * 28).toFixed(1);
+
+      card.style.transform = `translate3d(0, ${liftY}px, ${depthZ}px) rotateX(${rotX}deg) scale(${scale})`;
+      card.style.opacity = opacity;
+      card.style.setProperty("--peel-amt", eased.toFixed(3));
+      card.style.setProperty("--peel-dir", peel >= 0 ? "180deg" : "0deg");
+      card.style.setProperty("--peel-sheen", sheenOpacity);
+      card.style.boxShadow = `0 ${(10 + eased * 24).toFixed(1)}px ${(24 + eased * 36).toFixed(1)}px -${(8 - eased * 2).toFixed(1)}px rgba(0, 0, 0, ${(0.32 + eased * 0.36).toFixed(3)}), 0 0 ${shadowSpread}px rgba(var(--pri-rgb), ${(eased * 0.14).toFixed(3)})`;
+    };
+
+    let rafId = 0;
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        update();
+      });
+    };
+
+    if (window.__kevinPeelCleanup) window.__kevinPeelCleanup();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    window.__kevinPeelCleanup = () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+    update();
+  }
+
   let cardObserver = null;
   function observeCards() {
     const cards = document.querySelectorAll(".proj-card");
@@ -291,7 +356,14 @@
         entry.target.classList.toggle("is-inview", entry.isIntersecting);
       });
     }, { threshold: 0.12, rootMargin: "-2% 0px -3% 0px" });
-    cards.forEach((c) => cardObserver.observe(c));
+    cards.forEach((c) => {
+      if (!c.classList.contains("proj-card-peel-demo")) {
+        cardObserver.observe(c);
+      } else {
+        c.classList.add("is-inview");
+      }
+    });
+    initPeelDemoCard();
   }
 
   function renderProjects() {
@@ -308,7 +380,8 @@
     grid.innerHTML = filtered
       .map(
         (p, i) => `
-      <article class="proj-card spot-card" data-project-id="${p.id}" style="transition-delay:${Math.min((i % 3) * 65, 160)}ms" tabindex="0" role="button" aria-label="View details for ${p.title}">
+      <article class="proj-card spot-card${i === 0 ? " proj-card-peel-demo" : ""}" data-project-id="${p.id}" style="transition-delay:${i === 0 ? 0 : Math.min((i % 3) * 65, 160)}ms" tabindex="0" role="button" aria-label="View details for ${p.title}">
+        ${i === 0 ? `<div class="proj-peel-sheen" aria-hidden="true"></div>` : ""}
         <div class="proj-media">
           ${getMediaMarkup(p)}
           <span class="proj-badge mono">${p.lang}</span>

@@ -945,6 +945,7 @@ html[data-theme="light"] .nav-theme .icon-moon { display: none; }
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr));
   gap: 22px;
+  perspective: 1200px;
 }
 
 .proj-card {
@@ -964,6 +965,36 @@ html[data-theme="light"] .nav-theme .icon-moon { display: none; }
 
 .proj-card.is-inview:hover {
   transform: translate3d(0, -4px, 0) scale(1);
+}
+
+/* Single-card scroll-linked full-edge paper-peel demo */
+.proj-card.proj-card-peel-demo {
+  position: relative;
+  opacity: 1;
+  will-change: transform, opacity, box-shadow;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transition: border-color 260ms var(--ease);
+  overflow: hidden;
+}
+
+.proj-card.proj-card-peel-demo.is-inview:hover {
+  border-color: rgba(var(--pri-rgb), 0.45);
+}
+
+.proj-peel-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: var(--peel-sheen, 0);
+  background: linear-gradient(
+    var(--peel-dir, 180deg),
+    rgba(255, 255, 255, 0) 32%,
+    rgba(255, 255, 255, 0.08) 68%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
 }
 
 .proj-card:focus-visible {
