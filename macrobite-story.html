@@ -15,42 +15,84 @@
       --accent-rgb: 52, 211, 153;
       --ink: #f4faf7;
       --muted: #93afa2;
-      --line: rgba(255, 255, 255, 0.11);
-      --glass: rgba(8, 16, 12, 0.68);
-      --phone-w: min(310px, 68vw);
+      --line: rgba(255, 255, 255, 0.12);
+      --phone-w: min(300px, 66vw);
       --phone-h: calc(var(--phone-w) * 2.13);
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    /* Completely locked steady stage: page itself never scrolls */
     html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
       background: var(--bg);
       color: var(--ink);
       font-family: "Inter", system-ui, -apple-system, sans-serif;
-      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+      touch-action: none;
     }
 
     .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
-    .serif { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; }
 
-    /* Top thin progress & minimal bar */
+    /* Fixed Stage (background & frame NEVER move) */
+    .story-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100svh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1400px;
+      background: #040806;
+    }
+
+    .stage-aurora {
+      position: fixed;
+      inset: -20%;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(16, 185, 129, 0.25), transparent 44%),
+        radial-gradient(circle at 20% 78%, rgba(45, 212, 191, 0.13), transparent 42%),
+        radial-gradient(circle at 82% 22%, rgba(5, 150, 105, 0.17), transparent 40%);
+      filter: blur(28px);
+      will-change: transform, filter;
+    }
+
+    .stage-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.22;
+      background-image:
+        linear-gradient(rgba(52, 211, 153, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(52, 211, 153, 0.08) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(circle at 50% 50%, black 22%, transparent 78%);
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, black 22%, transparent 78%);
+    }
+
+    /* Top thin progress bar & minimal HUD */
     .story-progress {
       position: fixed;
       top: 0;
       left: 0;
-      height: 2px;
+      height: 2.5px;
       width: 0%;
       z-index: 80;
       background: linear-gradient(90deg, #10b981, #5eead4);
-      box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.7);
+      box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.75);
     }
 
     .story-topbar {
       position: fixed;
       top: calc(14px + env(safe-area-inset-top, 0px));
-      left: 20px;
-      right: 20px;
+      left: 18px;
+      right: 18px;
       z-index: 70;
       display: flex;
       align-items: center;
@@ -102,7 +144,7 @@
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      border: 1.5px solid rgba(255, 255, 255, 0.32);
+      border: 1.5px solid rgba(255, 255, 255, 0.34);
       background: transparent;
       cursor: pointer;
       padding: 0;
@@ -112,116 +154,23 @@
     .beat-dot.is-active {
       background: var(--accent);
       border-color: var(--accent);
-      transform: scale(1.38);
-      box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.75);
+      transform: scale(1.4);
+      box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.78);
     }
 
-    /* Intro Hero (scrolls naturally into the pinned MacroBite film) */
-    .intro-lead {
-      min-height: 76svh;
-      display: grid;
-      place-items: center;
-      text-align: center;
-      padding: 96px 24px 48px;
-      position: relative;
-      background: radial-gradient(circle at 50% 65%, rgba(16, 185, 129, 0.14), transparent 58%);
-    }
-    .intro-lead .eyebrow {
-      font-size: 11px;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 14px;
-    }
-    .intro-lead h1 {
-      font-family: "Space Grotesk", sans-serif;
-      font-size: clamp(2.6rem, 7vw, 5.2rem);
-      line-height: 1.02;
-      letter-spacing: -0.03em;
-      max-width: 15ch;
-      margin: 0 auto 16px;
-    }
-    .intro-lead p {
-      color: var(--muted);
-      max-width: 52ch;
-      margin: 0 auto 28px;
-      font-size: clamp(0.95rem, 1.5vw, 1.1rem);
-      line-height: 1.6;
-    }
-    .scroll-hint {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      font-size: 11px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--accent);
-      animation: bob 2.2s ease-in-out infinite;
-    }
-    @keyframes bob {
-      0%, 100% { transform: translateY(0); opacity: 0.75; }
-      50% { transform: translateY(7px); opacity: 1; }
-    }
-
-    /* Pinned Scrollytelling Film Track (8 beats) */
-    .story-track {
-      position: relative;
-      height: 760vh;
-    }
-
-    .story-stage {
-      position: sticky;
-      top: 0;
-      height: 100svh;
-      width: 100%;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      perspective: 1400px;
-      background: #040806;
-    }
-
-    /* Living ambient atmosphere */
-    .stage-aurora {
-      position: absolute;
-      inset: -20%;
-      pointer-events: none;
-      background:
-        radial-gradient(circle at 50% 48%, rgba(16, 185, 129, 0.24), transparent 44%),
-        radial-gradient(circle at 22% 76%, rgba(45, 212, 191, 0.12), transparent 42%),
-        radial-gradient(circle at 80% 24%, rgba(5, 150, 105, 0.16), transparent 40%);
-      filter: blur(28px);
-      will-change: transform, opacity, filter;
-    }
-
-    .stage-grid {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0.22;
-      background-image:
-        linear-gradient(rgba(52, 211, 153, 0.08) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(52, 211, 153, 0.08) 1px, transparent 1px);
-      background-size: 64px 64px;
-      mask-image: radial-gradient(circle at 50% 50%, black 22%, transparent 78%);
-      -webkit-mask-image: radial-gradient(circle at 50% 50%, black 22%, transparent 78%);
-    }
-
-    /* Beat counter footer */
+    /* Bottom beat indicator & subtle Prev/Next controls */
     .stage-foot {
-      position: absolute;
-      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      position: fixed;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
       left: 50%;
       transform: translateX(-50%);
-      z-index: 30;
+      z-index: 70;
       display: flex;
       align-items: center;
-      gap: 14px;
-      padding: 6px 14px;
+      gap: 12px;
+      padding: 6px 10px;
       border-radius: 999px;
-      background: rgba(6, 14, 10, 0.66);
+      background: rgba(6, 14, 10, 0.72);
       border: 1px solid var(--line);
       backdrop-filter: blur(12px);
       font-size: 10.5px;
@@ -230,6 +179,21 @@
       white-space: nowrap;
     }
     .stage-foot strong { color: var(--accent); }
+    .nav-arrow {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--ink);
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 12px;
+      transition: border-color 150ms ease, background 150ms ease;
+    }
+    .nav-arrow:hover:not(:disabled) { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.14); }
+    .nav-arrow:disabled { opacity: 0.3; cursor: not-allowed; }
 
     /* Center 3D Phone Rig */
     .rig-wrap {
@@ -249,7 +213,7 @@
       width: var(--phone-w);
       height: var(--phone-h);
       transform-style: preserve-3d;
-      will-change: transform;
+      will-change: transform, opacity;
       z-index: 12;
     }
 
@@ -262,7 +226,7 @@
       box-shadow:
         0 40px 100px -18px rgba(0, 0, 0, 0.85),
         0 0 0 1px rgba(255, 255, 255, 0.18) inset,
-        0 0 60px -12px rgba(var(--accent-rgb), 0.25);
+        0 0 60px -12px rgba(var(--accent-rgb), 0.28);
     }
 
     .phone-screen {
@@ -284,7 +248,6 @@
       opacity: 0;
       will-change: opacity, transform;
     }
-
     .phone-screen img.is-base { opacity: 1; }
 
     .phone-notch {
@@ -309,7 +272,7 @@
       background: linear-gradient(125deg, rgba(255, 255, 255, 0.14) 0%, transparent 32%, transparent 72%, rgba(52, 211, 153, 0.08) 100%);
     }
 
-    /* Exploded 3D Layer Stack (Beat 6) */
+    /* Exploded 3D Layer Stack (Beat 06) */
     .explode-layer {
       position: absolute;
       width: calc(var(--phone-w) * 0.86);
@@ -323,22 +286,17 @@
       will-change: transform, opacity;
       z-index: 8;
     }
-    .explode-layer img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .explode-layer img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     /* Pop-out Real UI Cards */
     .pop-card {
       position: absolute;
       border-radius: 18px;
       overflow: hidden;
-      border: 1px solid rgba(var(--accent-rgb), 0.36);
+      border: 1px solid rgba(var(--accent-rgb), 0.38);
       box-shadow:
         0 26px 64px -10px rgba(0, 0, 0, 0.82),
-        0 0 34px -4px rgba(var(--accent-rgb), 0.28);
+        0 0 34px -4px rgba(var(--accent-rgb), 0.3);
       background: #0b1410;
       opacity: 0;
       pointer-events: none;
@@ -359,18 +317,14 @@
     .beat-copy {
       position: absolute;
       z-index: 26;
-      max-width: 400px;
+      max-width: 410px;
       opacity: 0;
       pointer-events: none;
       will-change: transform, opacity;
     }
-    .beat-copy.pos-center {
-      text-align: center;
-      max-width: 720px;
-    }
     .beat-copy.pos-left { left: clamp(24px, 6vw, 90px); top: 50%; transform: translateY(-50%); }
     .beat-copy.pos-right { right: clamp(46px, 6vw, 96px); top: 50%; transform: translateY(-50%); text-align: left; }
-    .beat-copy.pos-top { top: calc(74px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); text-align: center; max-width: 720px; width: calc(100% - 48px); }
+    .beat-copy.pos-top { top: calc(68px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); text-align: center; max-width: 720px; width: calc(100% - 48px); }
 
     .beat-num {
       display: inline-flex;
@@ -380,20 +334,15 @@
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--accent);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
-    .beat-num::before {
-      content: "";
-      width: 22px;
-      height: 1px;
-      background: var(--accent);
-    }
+    .beat-num::before { content: ""; width: 22px; height: 1px; background: var(--accent); }
     .beat-copy h2 {
       font-family: "Space Grotesk", sans-serif;
       font-size: clamp(2rem, 4.4vw, 3.6rem);
       line-height: 1.03;
       letter-spacing: -0.03em;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .beat-copy h2 .grad {
       background: linear-gradient(120deg, #6ee7b7, #2dd4bf 55%, #f0fdf4);
@@ -404,15 +353,10 @@
     .beat-copy p {
       color: var(--muted);
       font-size: clamp(0.92rem, 1.35vw, 1.06rem);
-      line-height: 1.6;
+      line-height: 1.58;
     }
 
-    .stat-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 18px;
-    }
+    .stat-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
     .stat-chip {
       padding: 6px 11px;
       border-radius: 999px;
@@ -422,13 +366,7 @@
       color: #d1fae5;
     }
 
-    .finale-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 22px;
-      pointer-events: auto;
-    }
+    .finale-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; pointer-events: auto; }
     .btn {
       display: inline-flex;
       align-items: center;
@@ -439,22 +377,18 @@
       font-size: 13px;
       font-weight: 600;
       text-decoration: none;
-      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+      transition: transform 180ms ease, border-color 180ms ease;
     }
-    .btn-primary {
-      background: linear-gradient(135deg, #10b981, #2dd4bf);
-      color: #03150e;
-    }
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--line);
-      color: var(--ink);
-    }
+    .btn-primary { background: linear-gradient(135deg, #10b981, #2dd4bf); color: #03150e; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); color: var(--ink); }
     .btn:hover { transform: translateY(-2px); border-color: var(--accent); }
 
-    /* Giant kinetic backdrop title on Beat 01 */
+    /* Giant kinetic backdrop word on Beat 01 */
     .giant-word {
-      position: absolute;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
       font-family: "Space Grotesk", sans-serif;
       font-size: clamp(4.6rem, 18vw, 16rem);
       font-weight: 700;
@@ -468,13 +402,16 @@
       will-change: transform, opacity;
     }
 
-    /* Glowing pulse ring behind phone on Beat 02 */
+    /* Glowing pulse ring behind phone */
     .aura-ring {
-      position: absolute;
-      width: min(560px, 90vw);
-      height: min(560px, 90vw);
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: min(560px, 88vw);
+      height: min(560px, 88vw);
+      transform: translate(-50%, -50%) scale(0.7);
       border-radius: 50%;
-      border: 1px solid rgba(var(--accent-rgb), 0.22);
+      border: 1px solid rgba(var(--accent-rgb), 0.24);
       box-shadow: 0 0 80px rgba(var(--accent-rgb), 0.14) inset;
       pointer-events: none;
       opacity: 0;
@@ -482,35 +419,14 @@
       will-change: transform, opacity;
     }
 
-    /* Outro handoff to next chapter */
-    .next-chapter {
-      min-height: 55svh;
-      display: grid;
-      place-items: center;
-      text-align: center;
-      padding: 64px 24px;
-      background: linear-gradient(180deg, #040806 0%, #060913 100%);
-      border-top: 1px solid var(--line);
-    }
-    .next-chapter .mono { font-size: 11px; letter-spacing: 0.16em; color: #38bdf8; margin-bottom: 10px; }
-    .next-chapter h3 {
-      font-family: "Space Grotesk", sans-serif;
-      font-size: clamp(1.8rem, 4vw, 3rem);
-      margin-bottom: 14px;
-    }
-    .next-chapter p { color: var(--muted); max-width: 48ch; margin: 0 auto 24px; font-size: 0.95rem; }
-
-    /* Responsive Mobile Layout */
     @media (max-width: 860px) {
-      :root {
-        --phone-w: min(230px, 58vw);
-      }
+      :root { --phone-w: min(226px, 56vw); }
       .beat-rail { right: 10px; gap: 8px; }
       .beat-dot { width: 7px; height: 7px; }
       .beat-copy.pos-left,
       .beat-copy.pos-right {
-        left: 20px;
-        right: 30px;
+        left: 18px;
+        right: 28px;
         top: auto;
         bottom: 66px;
         transform: none;
@@ -523,10 +439,10 @@
       .beat-copy.pos-right .stat-row,
       .beat-copy.pos-left .finale-actions,
       .beat-copy.pos-right .finale-actions { justify-content: center; }
-      .beat-copy h2 { font-size: clamp(1.6rem, 6.8vw, 2.2rem); margin-bottom: 8px; }
-      .beat-copy p { font-size: 0.88rem; }
-      .pop-ring, .pop-meal, .pop-coach, .pop-chart { width: min(250px, 74vw); }
-      .pop-hydra, .pop-steps { width: min(175px, 44vw); }
+      .beat-copy h2 { font-size: clamp(1.55rem, 6.6vw, 2.2rem); margin-bottom: 6px; }
+      .beat-copy p { font-size: 0.86rem; }
+      .pop-ring, .pop-meal, .pop-coach, .pop-chart { width: min(244px, 72vw); }
+      .pop-hydra, .pop-steps { width: min(170px, 43vw); }
     }
   </style>
 </head>
@@ -540,157 +456,135 @@
 
   <nav class="beat-rail" id="beat-rail" aria-label="Chapter beats"></nav>
 
-  <!-- Lead-in -->
-  <section class="intro-lead">
-    <div>
-      <div class="eyebrow mono">Interactive Story Prototype · 8 Beats</div>
-      <h1>Macro<span class="serif" style="color:var(--accent);">Bite</span> Film.</h1>
-      <p>Scroll slowly down to watch every feature unfold on a pinned stage — and scroll back up to rewind frame by frame.</p>
-      <div class="scroll-hint mono"><span>Scroll to play</span><span>↓</span></div>
-    </div>
-  </section>
+  <!-- Steady Fixed Stage: page never scrolls, wheel/swipe drives animations in place -->
+  <main class="story-stage" id="story-stage">
+    <div class="stage-aurora" id="aurora"></div>
+    <div class="stage-grid"></div>
+    <div class="giant-word" id="giant-word">MACROBITE</div>
+    <div class="aura-ring" id="aura-ring"></div>
 
-  <!-- Pinned 8-Beat Scrollytelling Film -->
-  <section class="story-track" id="story-track">
-    <div class="story-stage" id="story-stage">
-      <div class="stage-aurora" id="aurora"></div>
-      <div class="stage-grid"></div>
-      <div class="giant-word" id="giant-word">MACROBITE</div>
-      <div class="aura-ring" id="aura-ring"></div>
-
-      <div class="rig-wrap">
-        <!-- Beat 01: Opening -->
-        <div class="beat-copy pos-top" id="copy-1">
-          <div class="beat-num mono">01 / 08 · Overview</div>
-          <h2>Nutrition, <span class="grad">engineered</span> for speed.</h2>
-          <p>Real Android UI built with Kotlin &amp; Jetpack Compose. Zero clutter, instant response.</p>
-        </div>
-
-        <!-- Beat 02: Calorie Ring -->
-        <div class="beat-copy pos-right" id="copy-2">
-          <div class="beat-num mono">02 / 08 · Live Targets</div>
-          <h2>Every calorie, <span class="grad">crystal clear.</span></h2>
-          <p>Dynamic macro rings update instantaneously as you eat — protein, carbs, fats, and remaining budget at a glance.</p>
-          <div class="stat-row mono">
-            <span class="stat-chip">Real-time rings</span>
-            <span class="stat-chip">Custom targets</span>
-          </div>
-        </div>
-
-        <!-- Beat 03: Instant Logging -->
-        <div class="beat-copy pos-left" id="copy-3">
-          <div class="beat-num mono">03 / 08 · Zero Friction</div>
-          <h2>Log a meal in <span class="grad">two seconds.</span></h2>
-          <p>Quick-add pills, natural-language entry, and AI photo snapping remove every excuse from tracking.</p>
-          <div class="stat-row mono">
-            <span class="stat-chip">Quick Pills</span>
-            <span class="stat-chip">Smart Input</span>
-          </div>
-        </div>
-
-        <!-- Beat 04: Hydration & Steps -->
-        <div class="beat-copy pos-top" id="copy-4">
-          <div class="beat-num mono">04 / 08 · Daily Signals</div>
-          <h2>Hydration &amp; <span class="grad">steps</span> in harmony.</h2>
-          <p>Track water intake and daily movement right beside your meals — one calm dashboard, zero app switching.</p>
-        </div>
-
-        <!-- Beat 05: AI Coach -->
-        <div class="beat-copy pos-right" id="copy-5">
-          <div class="beat-num mono">05 / 08 · AI Coach</div>
-          <h2>Ask your <span class="grad">nutritionist</span> anytime.</h2>
-          <p>Conversational meal analysis, macro swaps, and smart suggestions tuned directly to your daily log.</p>
-          <div class="stat-row mono">
-            <span class="stat-chip">Context-aware</span>
-            <span class="stat-chip">Instant breakdown</span>
-          </div>
-        </div>
-
-        <!-- Beat 06: Online + Offline Exploded Stack -->
-        <div class="beat-copy pos-top" id="copy-6">
-          <div class="beat-num mono">06 / 08 · Architecture</div>
-          <h2><span class="grad">Online &amp; offline.</span> Built to stay fast.</h2>
-          <p>Local-first storage keeps every screen instantaneous with zero spinners, while cloud sync keeps history safe.</p>
-        </div>
-
-        <!-- Beat 07: Weekly Trends -->
-        <div class="beat-copy pos-left" id="copy-7">
-          <div class="beat-num mono">07 / 08 · Clarity</div>
-          <h2>See the <span class="grad">pattern</span>, not noise.</h2>
-          <p>Clean weekly charts highlight consistency, surpluses, and protein momentum so you adjust effortlessly.</p>
-          <div class="stat-row mono">
-            <span class="stat-chip">Weekly trends</span>
-            <span class="stat-chip">Full history</span>
-          </div>
-        </div>
-
-        <!-- Beat 08: Finale -->
-        <div class="beat-copy pos-right" id="copy-8">
-          <div class="beat-num mono">08 / 08 · Finale</div>
-          <h2>MacroBite.<br><span class="grad">Scale daily.</span></h2>
-          <p>Designed, architected, and shipped end-to-end as a personal flagship Android application with in-app OTA updates.</p>
-          <div class="stat-row mono">
-            <span class="stat-chip">Kotlin · Compose</span>
-            <span class="stat-chip">Online + Offline</span>
-            <span class="stat-chip">Zero Ads</span>
-          </div>
-          <div class="finale-actions">
-            <a href="index.html#projects" class="btn btn-primary">Back to Portfolio</a>
-            <a href="https://github.com/VamsiReddyBora/MacroBite" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">GitHub Repo ↗</a>
-          </div>
-        </div>
-
-        <!-- Exploded 3D Screens (Beat 06) -->
-        <div class="explode-layer" id="ex-1"><img src="assets/macrobite/01_home_clean.png" alt="Home screen layer"></div>
-        <div class="explode-layer" id="ex-2"><img src="assets/macrobite/02_log_meals_clean.png" alt="Log meals screen layer"></div>
-        <div class="explode-layer" id="ex-3"><img src="assets/macrobite/03_chat_clean.png" alt="AI coach screen layer"></div>
-        <div class="explode-layer" id="ex-4"><img src="assets/macrobite/04_history_clean.png" alt="History screen layer"></div>
-
-        <!-- Main Titanium Phone Rig -->
-        <div class="phone-rig" id="phone-rig">
-          <div class="phone-shell">
-            <div class="phone-notch"></div>
-            <div class="phone-screen">
-              <img src="assets/macrobite/01_home_clean.png" id="scr-home" class="is-base" alt="MacroBite Home Dashboard">
-              <img src="assets/macrobite/02_log_meals_clean.png" id="scr-log" alt="MacroBite Meal Logger">
-              <img src="assets/macrobite/03_chat_clean.png" id="scr-chat" alt="MacroBite AI Coach">
-              <img src="assets/macrobite/04_history_clean.png" id="scr-hist" alt="MacroBite Weekly Trends">
-              <div class="phone-glare"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Pop-out Real UI Cards -->
-        <div class="pop-card pop-ring" id="pop-ring"><img src="assets/macrobite/card_ring.png" alt="Calorie Ring Widget"></div>
-        <div class="pop-card pop-meal" id="pop-meal"><img src="assets/macrobite/card_meal.png" alt="Logged Meal Card"></div>
-        <div class="pop-card pop-input" id="pop-input"><img src="assets/macrobite/card_input.png" alt="Quick Input Bar"></div>
-        <div class="pop-card pop-pills" id="pop-pills"><img src="assets/macrobite/card_quickpills.png" alt="Quick Pills"></div>
-        <div class="pop-card pop-hydra" id="pop-hydra"><img src="assets/macrobite/card_hydration.png" alt="Hydration Tracker"></div>
-        <div class="pop-card pop-steps" id="pop-steps"><img src="assets/macrobite/card_steps.png" alt="Steps Tracker"></div>
-        <div class="pop-card pop-coach" id="pop-coach"><img src="assets/macrobite/card_coach.png" alt="AI Coach Card"></div>
-        <div class="pop-card pop-chart" id="pop-chart"><img src="assets/macrobite/card_chart.png" alt="Weekly Trend Chart"></div>
+    <div class="rig-wrap">
+      <!-- Beat 01 -->
+      <div class="beat-copy pos-top" id="copy-1">
+        <div class="beat-num mono">01 / 08 · Overview</div>
+        <h2>Nutrition, <span class="grad">engineered</span> for speed.</h2>
+        <p>Scroll or swipe to reveal every feature on this steady stage.</p>
       </div>
 
-      <div class="stage-foot mono">
-        <strong id="beat-indicator">01 / 08</strong>
-        <span id="beat-name">OVERVIEW</span>
+      <!-- Beat 02 -->
+      <div class="beat-copy pos-right" id="copy-2">
+        <div class="beat-num mono">02 / 08 · Live Targets</div>
+        <h2>Every calorie, <span class="grad">crystal clear.</span></h2>
+        <p>Dynamic macro rings update instantaneously as you eat — protein, carbs, fats, and remaining budget at a glance.</p>
+        <div class="stat-row mono">
+          <span class="stat-chip">Real-time rings</span>
+          <span class="stat-chip">Custom targets</span>
+        </div>
       </div>
-    </div>
-  </section>
 
-  <!-- Next Chapter Teaser -->
-  <section class="next-chapter">
-    <div>
-      <div class="mono">UP NEXT · CHAPTER 02</div>
-      <h3>BINGO 2.0 Arena</h3>
-      <p>Once you approve MacroBite's pacing &amp; animations, we'll chain Chapter 02 right here with a live Neon Arena palette shift.</p>
-      <a href="index.html#projects" class="btn btn-ghost">Return to Main Portfolio</a>
+      <!-- Beat 03 -->
+      <div class="beat-copy pos-left" id="copy-3">
+        <div class="beat-num mono">03 / 08 · Zero Friction</div>
+        <h2>Log a meal in <span class="grad">two seconds.</span></h2>
+        <p>Quick-add pills, natural-language entry, and AI photo snapping remove every excuse from tracking.</p>
+        <div class="stat-row mono">
+          <span class="stat-chip">Quick Pills</span>
+          <span class="stat-chip">Smart Input</span>
+        </div>
+      </div>
+
+      <!-- Beat 04 -->
+      <div class="beat-copy pos-top" id="copy-4">
+        <div class="beat-num mono">04 / 08 · Daily Signals</div>
+        <h2>Hydration &amp; <span class="grad">steps</span> in harmony.</h2>
+        <p>Track water intake and daily movement right beside your meals — one calm dashboard, zero app switching.</p>
+      </div>
+
+      <!-- Beat 05 -->
+      <div class="beat-copy pos-right" id="copy-5">
+        <div class="beat-num mono">05 / 08 · AI Coach</div>
+        <h2>Ask your <span class="grad">nutritionist</span> anytime.</h2>
+        <p>Conversational meal analysis, macro swaps, and smart suggestions tuned directly to your daily log.</p>
+        <div class="stat-row mono">
+          <span class="stat-chip">Context-aware</span>
+          <span class="stat-chip">Instant breakdown</span>
+        </div>
+      </div>
+
+      <!-- Beat 06 -->
+      <div class="beat-copy pos-top" id="copy-6">
+        <div class="beat-num mono">06 / 08 · Architecture</div>
+        <h2><span class="grad">Online &amp; offline.</span> Built to stay fast.</h2>
+        <p>Local-first storage keeps every screen instantaneous with zero spinners, while cloud sync keeps history safe.</p>
+      </div>
+
+      <!-- Beat 07 -->
+      <div class="beat-copy pos-left" id="copy-7">
+        <div class="beat-num mono">07 / 08 · Clarity</div>
+        <h2>See the <span class="grad">pattern</span>, not noise.</h2>
+        <p>Clean weekly charts highlight consistency, surpluses, and protein momentum so you adjust effortlessly.</p>
+        <div class="stat-row mono">
+          <span class="stat-chip">Weekly trends</span>
+          <span class="stat-chip">Full history</span>
+        </div>
+      </div>
+
+      <!-- Beat 08 -->
+      <div class="beat-copy pos-right" id="copy-8">
+        <div class="beat-num mono">08 / 08 · Finale</div>
+        <h2>MacroBite.<br><span class="grad">Scale daily.</span></h2>
+        <p>Designed, architected, and shipped end-to-end as a personal flagship Android application with in-app OTA updates.</p>
+        <div class="stat-row mono">
+          <span class="stat-chip">Kotlin · Compose</span>
+          <span class="stat-chip">Online + Offline</span>
+          <span class="stat-chip">Zero Ads</span>
+        </div>
+        <div class="finale-actions">
+          <a href="index.html#projects" class="btn btn-primary">Back to Portfolio</a>
+          <a href="https://github.com/VamsiReddyBora/MacroBite" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">GitHub Repo ↗</a>
+        </div>
+      </div>
+
+      <!-- Exploded 3D Screens (Beat 06) -->
+      <div class="explode-layer" id="ex-1"><img src="assets/macrobite/01_home_clean.png" alt="Home screen layer"></div>
+      <div class="explode-layer" id="ex-2"><img src="assets/macrobite/02_log_meals_clean.png" alt="Log meals screen layer"></div>
+      <div class="explode-layer" id="ex-3"><img src="assets/macrobite/03_chat_clean.png" alt="AI coach screen layer"></div>
+      <div class="explode-layer" id="ex-4"><img src="assets/macrobite/04_history_clean.png" alt="History screen layer"></div>
+
+      <!-- Main Titanium Phone Rig -->
+      <div class="phone-rig" id="phone-rig">
+        <div class="phone-shell">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <img src="assets/macrobite/01_home_clean.png" id="scr-home" class="is-base" alt="MacroBite Home Dashboard">
+            <img src="assets/macrobite/02_log_meals_clean.png" id="scr-log" alt="MacroBite Meal Logger">
+            <img src="assets/macrobite/03_chat_clean.png" id="scr-chat" alt="MacroBite AI Coach">
+            <img src="assets/macrobite/04_history_clean.png" id="scr-hist" alt="MacroBite Weekly Trends">
+            <div class="phone-glare"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pop-out Real UI Cards -->
+      <div class="pop-card pop-ring" id="pop-ring"><img src="assets/macrobite/card_ring.png" alt="Calorie Ring Widget"></div>
+      <div class="pop-card pop-meal" id="pop-meal"><img src="assets/macrobite/card_meal.png" alt="Logged Meal Card"></div>
+      <div class="pop-card pop-input" id="pop-input"><img src="assets/macrobite/card_input.png" alt="Quick Input Bar"></div>
+      <div class="pop-card pop-pills" id="pop-pills"><img src="assets/macrobite/card_quickpills.png" alt="Quick Pills"></div>
+      <div class="pop-card pop-hydra" id="pop-hydra"><img src="assets/macrobite/card_hydration.png" alt="Hydration Tracker"></div>
+      <div class="pop-card pop-steps" id="pop-steps"><img src="assets/macrobite/card_steps.png" alt="Steps Tracker"></div>
+      <div class="pop-card pop-coach" id="pop-coach"><img src="assets/macrobite/card_coach.png" alt="AI Coach Card"></div>
+      <div class="pop-card pop-chart" id="pop-chart"><img src="assets/macrobite/card_chart.png" alt="Weekly Trend Chart"></div>
     </div>
-  </section>
+  </main>
+
+  <div class="stage-foot mono">
+    <button type="button" class="nav-arrow" id="btn-prev" aria-label="Previous beat">↑</button>
+    <strong id="beat-indicator">01 / 08</strong>
+    <span id="beat-name">OVERVIEW</span>
+    <button type="button" class="nav-arrow" id="btn-next" aria-label="Next beat">↓</button>
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js"></script>
   <script>
     (function () {
       const BEAT_NAMES = [
@@ -703,130 +597,157 @@
         "WEEKLY TRENDS",
         "FINALE"
       ];
-
+      const MAX_T = BEAT_NAMES.length - 1; // 0..7 inclusive (8 beats)
       const rail = document.getElementById("beat-rail");
       const progressBar = document.getElementById("story-progress");
       const beatInd = document.getElementById("beat-indicator");
       const beatName = document.getElementById("beat-name");
-      const track = document.getElementById("story-track");
-      const isMobile = () => window.matchMedia("(max-width: 860px)").matches;
+      const btnPrev = document.getElementById("btn-prev");
+      const btnNext = document.getElementById("btn-next");
+      const mob = window.matchMedia("(max-width: 860px)").matches;
 
-      // Build clickable 8-beat navigation dots
+      // Build paused 8-beat GSAP master timeline (duration = 7.0 units: t = 0,1,2,3,4,5,6,7)
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "power2.inOut" } });
+
+      // Beat 1 (resting at t = 0)
+      tl.set("#giant-word", { scale: 1.0, opacity: 0.92, y: 0 }, 0)
+        .set("#phone-rig", { x: 0, y: mob ? -16 : 42, rotateX: 0, rotateY: 0, scale: mob ? 0.88 : 0.94, opacity: 1 }, 0)
+        .set("#copy-1", { opacity: 1, y: 0 }, 0);
+
+      // 0 -> 1 : Beat 02 (Calorie Ring Pop-Out)
+      tl.to("#giant-word", { opacity: 0, scale: 1.25, duration: 0.55 }, 0)
+        .to("#copy-1", { opacity: 0, y: -26, duration: 0.4 }, 0)
+        .to("#phone-rig", { x: mob ? 0 : -230, y: mob ? -34 : 0, rotateY: mob ? 0 : 18, rotateX: 4, scale: mob ? 0.84 : 0.92, duration: 0.8 }, 0.1)
+        .fromTo("#aura-ring", { scale: 0.65, opacity: 0 }, { scale: 1, opacity: 0.85, duration: 0.7 }, 0.12)
+        .fromTo("#pop-ring", { opacity: 0, x: mob ? 0 : -190, y: mob ? -30 : -20, scale: 0.68, rotateY: -14 }, { opacity: 1, x: mob ? 0 : -24, y: mob ? -88 : -10, scale: 1, rotateY: 0, duration: 0.75 }, 0.18)
+        .fromTo("#copy-2", { opacity: 0, x: mob ? 0 : 40, y: mob ? 22 : 0 }, { opacity: 1, x: 0, y: 0, duration: 0.65 }, 0.28);
+
+      // 1 -> 2 : Beat 03 (Instant Meal Logging)
+      tl.to(["#pop-ring", "#copy-2", "#aura-ring"], { opacity: 0, duration: 0.35 }, 1.0)
+        .to("#scr-home", { opacity: 0, duration: 0.4 }, 1.08)
+        .fromTo("#scr-log", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.45 }, 1.08)
+        .to("#phone-rig", { x: mob ? 0 : 220, y: mob ? -30 : 0, rotateY: mob ? 0 : -18, rotateX: -3, duration: 0.8 }, 1.05)
+        .fromTo("#pop-meal", { opacity: 0, x: mob ? 0 : 160, y: -20, scale: 0.72 }, { opacity: 1, x: mob ? 0 : 20, y: mob ? -115 : -82, scale: 1, duration: 0.7 }, 1.18)
+        .fromTo("#pop-input", { opacity: 0, x: mob ? 0 : 140, y: 60, scale: 0.75 }, { opacity: 1, x: mob ? 0 : -10, y: mob ? -24 : 38, scale: 1, duration: 0.65 }, 1.28)
+        .fromTo("#pop-pills", { opacity: 0, x: mob ? 0 : 140, y: 120, scale: 0.75 }, { opacity: 1, x: mob ? 0 : -20, y: mob ? 30 : 112, scale: 1, duration: 0.6 }, 1.36)
+        .fromTo("#copy-3", { opacity: 0, x: mob ? 0 : -40, y: mob ? 22 : 0 }, { opacity: 1, x: 0, y: 0, duration: 0.62 }, 1.28);
+
+      // 2 -> 3 : Beat 04 (Hydration & Steps)
+      tl.to(["#pop-meal", "#pop-input", "#pop-pills", "#copy-3"], { opacity: 0, duration: 0.35 }, 2.0)
+        .to("#scr-log", { opacity: 0, duration: 0.4 }, 2.08)
+        .to("#scr-home", { opacity: 1, duration: 0.4 }, 2.08)
+        .to("#phone-rig", { x: 0, y: mob ? -26 : 34, rotateY: 0, rotateX: 0, scale: mob ? 0.82 : 0.90, duration: 0.75 }, 2.05)
+        .fromTo("#pop-hydra", { opacity: 0, x: mob ? -160 : -340, y: 30, rotateZ: -6 }, { opacity: 1, x: mob ? -84 : -270, y: mob ? -20 : 28, rotateZ: -2, duration: 0.7 }, 2.18)
+        .fromTo("#pop-steps", { opacity: 0, x: mob ? 160 : 340, y: 30, rotateZ: 6 }, { opacity: 1, x: mob ? 84 : 270, y: mob ? -20 : 28, rotateZ: 2, duration: 0.7 }, 2.18)
+        .fromTo("#copy-4", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.62 }, 2.26);
+
+      // 3 -> 4 : Beat 05 (AI Nutrition Coach)
+      tl.to(["#pop-hydra", "#pop-steps", "#copy-4"], { opacity: 0, duration: 0.35 }, 3.0)
+        .to("#aurora", { filter: "blur(32px) hue-rotate(28deg)", scale: 1.08, duration: 0.8 }, 3.05)
+        .to("#scr-home", { opacity: 0, duration: 0.4 }, 3.08)
+        .fromTo("#scr-chat", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.45 }, 3.08)
+        .to("#phone-rig", { x: mob ? 0 : -230, y: mob ? -34 : 0, rotateY: mob ? 0 : 16, rotateX: 3, scale: mob ? 0.84 : 0.92, duration: 0.8 }, 3.05)
+        .fromTo("#pop-coach", { opacity: 0, x: mob ? 0 : -160, scale: 0.72, rotateY: -18 }, { opacity: 1, x: mob ? 0 : -20, y: mob ? -76 : -8, scale: 1, rotateY: 0, duration: 0.7 }, 3.2)
+        .fromTo("#copy-5", { opacity: 0, x: mob ? 0 : 40, y: mob ? 22 : 0 }, { opacity: 1, x: 0, y: 0, duration: 0.62 }, 3.28);
+
+      // 4 -> 5 : Beat 06 (Online & Offline Exploded Stack)
+      tl.to(["#pop-coach", "#copy-5"], { opacity: 0, duration: 0.35 }, 4.0)
+        .to("#aurora", { filter: "blur(28px) hue-rotate(0deg)", scale: 1.0, duration: 0.7 }, 4.05)
+        .to("#phone-rig", { opacity: 0.08, scale: 0.72, duration: 0.5 }, 4.05)
+        .fromTo("#copy-6", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.62 }, 4.18)
+        .fromTo("#ex-1", { opacity: 0, x: 0, y: 30, rotateY: 0, scale: 0.78 }, { opacity: 0.96, x: mob ? -105 : -270, y: mob ? -12 : 42, rotateY: 22, rotateZ: -4, scale: mob ? 0.76 : 0.92, duration: 0.75 }, 4.15)
+        .fromTo("#ex-2", { opacity: 0, x: 0, y: 30, rotateY: 0, scale: 0.78 }, { opacity: 0.98, x: mob ? -36 : -90, y: mob ? -24 : 26, rotateY: 12, rotateZ: -1, scale: mob ? 0.82 : 0.98, duration: 0.75 }, 4.2)
+        .fromTo("#ex-3", { opacity: 0, x: 0, y: 30, rotateY: 0, scale: 0.78 }, { opacity: 0.98, x: mob ? 36 : 90, y: mob ? -24 : 26, rotateY: -12, rotateZ: 1, scale: mob ? 0.82 : 0.98, duration: 0.75 }, 4.24)
+        .fromTo("#ex-4", { opacity: 0, x: 0, y: 30, rotateY: 0, scale: 0.78 }, { opacity: 0.96, x: mob ? 105 : 270, y: mob ? -12 : 42, rotateY: -22, rotateZ: 4, scale: mob ? 0.76 : 0.92, duration: 0.75 }, 4.28);
+
+      // 5 -> 6 : Beat 07 (Weekly Trends)
+      tl.to(["#ex-1", "#ex-2", "#ex-3", "#ex-4", "#copy-6"], { opacity: 0, duration: 0.35 }, 5.0)
+        .to("#scr-chat", { opacity: 0, duration: 0.35 }, 5.08)
+        .fromTo("#scr-hist", { opacity: 0 }, { opacity: 1, duration: 0.45 }, 5.08)
+        .to("#phone-rig", { opacity: 1, x: mob ? 0 : 220, y: mob ? -30 : 0, rotateY: mob ? 0 : -16, rotateX: 2, scale: mob ? 0.84 : 0.92, duration: 0.75 }, 5.05)
+        .fromTo("#pop-chart", { opacity: 0, x: mob ? 0 : 160, y: 40, scale: 0.72 }, { opacity: 1, x: mob ? 0 : 26, y: mob ? -62 : 0, scale: 1, duration: 0.7 }, 5.2)
+        .fromTo("#copy-7", { opacity: 0, x: mob ? 0 : -40, y: mob ? 22 : 0 }, { opacity: 1, x: 0, y: 0, duration: 0.62 }, 5.28);
+
+      // 6 -> 7 : Beat 08 (Finale)
+      tl.to(["#pop-chart", "#copy-7"], { opacity: 0, duration: 0.35 }, 6.0)
+        .to("#scr-hist", { opacity: 0, duration: 0.4 }, 6.08)
+        .to("#scr-home", { opacity: 1, duration: 0.4 }, 6.08)
+        .to("#phone-rig", { x: mob ? 0 : -220, y: mob ? -58 : 0, rotateY: mob ? 0 : 14, rotateX: -2, scale: mob ? 0.80 : 0.96, duration: 0.8 }, 6.05)
+        .fromTo("#aura-ring", { scale: 0.72, opacity: 0 }, { scale: 1.15, opacity: 0.72, duration: 0.7 }, 6.1)
+        .fromTo("#copy-8", { opacity: 0, x: mob ? 0 : 42, y: mob ? 28 : 0 }, { opacity: 1, x: 0, y: 0, duration: 0.68 }, 6.24);
+
+      // Smooth virtual scroll controller (no page scroll, pure steady-stage playback)
+      let targetT = 0;
+      let currentT = 0;
       const dots = BEAT_NAMES.map((name, i) => {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "beat-dot" + (i === 0 ? " is-active" : "");
         b.title = `Beat 0${i + 1}: ${name}`;
         b.setAttribute("aria-label", `Jump to beat ${i + 1}: ${name}`);
-        b.addEventListener("click", () => {
-          const rect = track.getBoundingClientRect();
-          const trackTop = window.scrollY + rect.top;
-          const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
-          const targetY = trackTop + scrollable * ((i + 0.12) / BEAT_NAMES.length);
-          window.scrollTo({ top: targetY, behavior: "smooth" });
-        });
+        b.addEventListener("click", () => { targetT = i; });
         rail.appendChild(b);
         return b;
       });
 
-      // Smooth Lenis scrolling synced with ScrollTrigger
-      if (typeof Lenis !== "undefined" && typeof ScrollTrigger !== "undefined") {
-        const lenis = new Lenis({ duration: 1.05, smoothWheel: true });
-        lenis.on("scroll", ScrollTrigger.update);
-        gsap.ticker.add((time) => lenis.raf(time * 1000));
-        gsap.ticker.lagSmoothing(0);
-      }
+      const syncHUD = (val) => {
+        const pct = (val / MAX_T) * 100;
+        progressBar.style.width = `${pct.toFixed(2)}%`;
+        const idx = Math.max(0, Math.min(MAX_T, Math.round(val)));
+        beatInd.textContent = `0${idx + 1} / 08`;
+        beatName.textContent = BEAT_NAMES[idx];
+        dots.forEach((d, i) => d.classList.toggle("is-active", i === idx));
+        btnPrev.disabled = idx === 0;
+        btnNext.disabled = idx === MAX_T;
+      };
 
-      gsap.registerPlugin(ScrollTrigger);
+      const render = () => {
+        const diff = targetT - currentT;
+        if (Math.abs(diff) > 0.0008) {
+          currentT += diff * 0.11;
+          tl.time(currentT, true);
+          syncHUD(currentT);
+        }
+        requestAnimationFrame(render);
+      };
 
-      const mob = isMobile();
-      const px = mob ? 0 : 1; // Horizontal shift multiplier for desktop vs mobile
+      tl.time(0, true);
+      syncHUD(0);
+      requestAnimationFrame(render);
 
-      // Master 8-beat scrubbed timeline (0 -> 8 seconds normalized)
-      const tl = gsap.timeline({
-        defaults: { ease: "power2.inOut" },
-        scrollTrigger: {
-          trigger: "#story-track",
-          start: "top top",
-          end: "bottom bottom",
-          scrub: 0.65,
-          onUpdate: (self) => {
-            const p = self.progress;
-            progressBar.style.width = `${(p * 100).toFixed(2)}%`;
-            const idx = Math.min(BEAT_NAMES.length - 1, Math.floor(p * BEAT_NAMES.length));
-            beatInd.textContent = `0${idx + 1} / 08`;
-            beatName.textContent = BEAT_NAMES[idx];
-            dots.forEach((d, i) => d.classList.toggle("is-active", i === idx));
-          }
+      // Mouse wheel / trackpad scrubs smoothly in place
+      window.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const delta = Math.max(-180, Math.min(180, e.deltaY)) * 0.0048;
+        targetT = Math.max(0, Math.min(MAX_T, targetT + delta));
+      }, { passive: false });
+
+      // Touch drag / swipe on phone scrubs smoothly in place
+      let touchY = null;
+      window.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 1) touchY = e.touches[0].clientY;
+      }, { passive: true });
+      window.addEventListener("touchmove", (e) => {
+        if (touchY === null || e.touches.length !== 1) return;
+        e.preventDefault();
+        const dy = touchY - e.touches[0].clientY;
+        touchY = e.touches[0].clientY;
+        targetT = Math.max(0, Math.min(MAX_T, targetT + dy * 0.0085));
+      }, { passive: false });
+      window.addEventListener("touchend", () => { touchY = null; });
+
+      // Arrow keys & Prev/Next buttons jump cleanly beat by beat
+      btnPrev.addEventListener("click", () => { targetT = Math.max(0, Math.round(targetT) - 1); });
+      btnNext.addEventListener("click", () => { targetT = Math.min(MAX_T, Math.round(targetT) + 1); });
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown" || e.key === "ArrowRight" || e.key === " ") {
+          e.preventDefault();
+          targetT = Math.min(MAX_T, Math.round(targetT) + 1);
+        } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          targetT = Math.max(0, Math.round(targetT) - 1);
         }
       });
-
-      // ---- BEAT 1 (0.0 -> 1.0): Opening Reveal ----
-      tl.fromTo("#giant-word", { scale: 0.82, opacity: 0, y: 40 }, { scale: 1.05, opacity: 0.9, y: -12, duration: 0.6 }, 0)
-        .fromTo("#phone-rig", { y: 180, rotateX: 26, rotateY: -10, scale: 0.78 }, { y: mob ? -24 : 38, rotateX: 0, rotateY: 0, scale: mob ? 0.88 : 0.94, duration: 0.7 }, 0)
-        .fromTo("#copy-1", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.45 }, 0.15)
-        .to("#giant-word", { opacity: 0, scale: 1.25, duration: 0.4 }, 0.75)
-        .to("#copy-1", { opacity: 0, y: -26, duration: 0.35 }, 0.85);
-
-      // ---- BEAT 2 (1.0 -> 2.0): Calorie Ring Pop-Out ----
-      tl.to("#phone-rig", { x: mob ? 0 : -230, y: mob ? -34 : 0, rotateY: mob ? 0 : 18, rotateX: 4, scale: mob ? 0.86 : 0.92, duration: 0.55 }, 1.0)
-        .fromTo("#aura-ring", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 0.85, duration: 0.5 }, 1.05)
-        .fromTo("#pop-ring", { opacity: 0, x: mob ? 0 : -220, y: mob ? -40 : -30, scale: 0.65, rotateY: -16 }, { opacity: 1, x: mob ? 0 : -26, y: mob ? -90 : -14, scale: 1, rotateY: 0, duration: 0.55 }, 1.1)
-        .fromTo("#copy-2", { opacity: 0, x: mob ? 0 : 40, y: mob ? 22 : 0 }, { opacity: 1, x: 0, y: 0, duration: 0.42 }, 1.18)
-        .to(["#pop-ring", "#copy-2", "#aura-ring"], { opacity: 0, duration: 0.35 }, 1.82);
-
-      // ---- BEAT 3 (2.0 -> 3.0): Instant Meal Logging ----
-      tl.to("#scr-home", { opacity: 0, duration: 0.3 }, 2.0)
-        .fromTo("#scr-log", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.35 }, 2.0)
-        .to("#phone-rig", { x: mob ? 0 : 220, y: mob ? -30 : 0, rotateY: mob ? 0 : -18, rotateX: -3, duration: 0.55 }, 2.0)
-        .fromTo("#pop-meal", { opacity: 0, x: mob ? 0 : 180, y: -20, scale: 0.72 }, { opacity: 1, x: mob ? 0 : 20, y: mob ? -115 : -82, scale: 1, duration: 0.5 }, 2.12)
-        .fromTo("#pop-input", { opacity: 0, x: mob ? 0 : 160, y: 60, scale: 0.75 }, { opacity: 1, x: mob ? 0 : -10, y: mob ? -24 : 38, scale: 1, duration: 0.45 }, 2.22)
-        .fromTo("#pop-pills", { opacity: 0, x: mob ? 0 : 160, y: 120, scale: 0.75 }, { opacity: 1, x: mob ? 0 : -20, y: mob ? 30 : 112, scale: 1, duration: 0.42 }, 2.32)
-        .fromTo("#copy-3", { opacity: 0, x: mob ? 0 : -40, y: mob ? 22 : 0 }, { opacity: 1, x: 0, y: 0, duration: 0.42 }, 2.18)
-        .to(["#pop-meal", "#pop-input", "#pop-pills", "#copy-3"], { opacity: 0, duration: 0.35 }, 2.85);
-
-      // ---- BEAT 4 (3.0 -> 4.0): Hydration & Steps ----
-      tl.to("#scr-log", { opacity: 0, duration: 0.3 }, 3.0)
-        .to("#scr-home", { opacity: 1, duration: 0.3 }, 3.0)
-        .to("#phone-rig", { x: 0, y: mob ? -26 : 34, rotateY: 0, rotateX: 0, scale: mob ? 0.84 : 0.90, duration: 0.5 }, 3.0)
-        .fromTo("#pop-hydra", { opacity: 0, x: mob ? -180 : -340, y: 30, rotateZ: -6 }, { opacity: 1, x: mob ? -86 : -270, y: mob ? -20 : 28, rotateZ: -2, duration: 0.52 }, 3.12)
-        .fromTo("#pop-steps", { opacity: 0, x: mob ? 180 : 340, y: 30, rotateZ: 6 }, { opacity: 1, x: mob ? 86 : 270, y: mob ? -20 : 28, rotateZ: 2, duration: 0.52 }, 3.12)
-        .fromTo("#copy-4", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.42 }, 3.15)
-        .to(["#pop-hydra", "#pop-steps", "#copy-4"], { opacity: 0, duration: 0.35 }, 3.85);
-
-      // ---- BEAT 5 (4.0 -> 5.0): AI Nutrition Coach ----
-      tl.to("#aurora", { filter: "blur(32px) hue-rotate(28deg)", scale: 1.08, duration: 0.6 }, 4.0)
-        .to("#scr-home", { opacity: 0, duration: 0.3 }, 4.0)
-        .fromTo("#scr-chat", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.35 }, 4.0)
-        .to("#phone-rig", { x: mob ? 0 : -230, y: mob ? -34 : 0, rotateY: mob ? 0 : 16, rotateX: 3, scale: mob ? 0.86 : 0.92, duration: 0.55 }, 4.0)
-        .fromTo("#pop-coach", { opacity: 0, x: mob ? 0 : -180, scale: 0.72, rotateY: -18 }, { opacity: 1, x: mob ? 0 : -20, y: mob ? -76 : -8, scale: 1, rotateY: 0, duration: 0.55 }, 4.14)
-        .fromTo("#copy-5", { opacity: 0, x: mob ? 0 : 40, y: mob ? 22 : 0 }, { opacity: 1, x: 0, y: 0, duration: 0.42 }, 4.18)
-        .to(["#pop-coach", "#copy-5"], { opacity: 0, duration: 0.35 }, 4.85);
-
-      // ---- BEAT 6 (5.0 -> 6.0): Online & Offline Exploded Stack ----
-      tl.to("#aurora", { filter: "blur(28px) hue-rotate(0deg)", scale: 1.0, duration: 0.6 }, 5.0)
-        .to("#phone-rig", { opacity: 0.08, scale: 0.72, duration: 0.4 }, 5.0)
-        .fromTo("#copy-6", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.42 }, 5.08)
-        .fromTo("#ex-1", { opacity: 0, x: 0, y: 30, rotateY: 0, scale: 0.8 }, { opacity: 0.96, x: mob ? -105 : -270, y: mob ? -12 : 42, rotateY: 22, rotateZ: -4, scale: mob ? 0.78 : 0.92, duration: 0.55 }, 5.1)
-        .fromTo("#ex-2", { opacity: 0, x: 0, y: 30, rotateY: 0, scale: 0.8 }, { opacity: 0.98, x: mob ? -36 : -90, y: mob ? -24 : 26, rotateY: 12, rotateZ: -1, scale: mob ? 0.84 : 0.98, duration: 0.55 }, 5.14)
-        .fromTo("#ex-3", { opacity: 0, x: 0, y: 30, rotateY: 0, scale: 0.8 }, { opacity: 0.98, x: mob ? 36 : 90, y: mob ? -24 : 26, rotateY: -12, rotateZ: 1, scale: mob ? 0.84 : 0.98, duration: 0.55 }, 5.18)
-        .fromTo("#ex-4", { opacity: 0, x: 0, y: 30, rotateY: 0, scale: 0.8 }, { opacity: 0.96, x: mob ? 105 : 270, y: mob ? -12 : 42, rotateY: -22, rotateZ: 4, scale: mob ? 0.78 : 0.92, duration: 0.55 }, 5.22)
-        .to(["#ex-1", "#ex-2", "#ex-3", "#ex-4", "#copy-6"], { opacity: 0, duration: 0.35 }, 5.85);
-
-      // ---- BEAT 7 (6.0 -> 7.0): Weekly Trends ----
-      tl.to("#scr-chat", { opacity: 0, duration: 0.25 }, 6.0)
-        .fromTo("#scr-hist", { opacity: 0 }, { opacity: 1, duration: 0.35 }, 6.0)
-        .to("#phone-rig", { opacity: 1, x: mob ? 0 : 220, y: mob ? -30 : 0, rotateY: mob ? 0 : -16, rotateX: 2, scale: mob ? 0.86 : 0.92, duration: 0.52 }, 6.0)
-        .fromTo("#pop-chart", { opacity: 0, x: mob ? 0 : 180, y: 40, scale: 0.72 }, { opacity: 1, x: mob ? 0 : 26, y: mob ? -62 : 0, scale: 1, duration: 0.52 }, 6.14)
-        .fromTo("#copy-7", { opacity: 0, x: mob ? 0 : -40, y: mob ? 22 : 0 }, { opacity: 1, x: 0, y: 0, duration: 0.42 }, 6.18)
-        .to(["#pop-chart", "#copy-7"], { opacity: 0, duration: 0.35 }, 6.85);
-
-      // ---- BEAT 8 (7.0 -> 8.0): Finale ----
-      tl.to("#scr-hist", { opacity: 0, duration: 0.35 }, 7.0)
-        .to("#scr-home", { opacity: 1, duration: 0.35 }, 7.0)
-        .to("#phone-rig", { x: mob ? 0 : -220, y: mob ? -58 : 0, rotateY: mob ? 0 : 14, rotateX: -2, scale: mob ? 0.82 : 0.96, duration: 0.6 }, 7.0)
-        .fromTo("#aura-ring", { scale: 0.75, opacity: 0 }, { scale: 1.15, opacity: 0.7, duration: 0.55 }, 7.05)
-        .fromTo("#copy-8", { opacity: 0, x: mob ? 0 : 42, y: mob ? 28 : 0 }, { opacity: 1, x: 0, y: 0, duration: 0.5 }, 7.18);
     })();
   </script>
 </body>
