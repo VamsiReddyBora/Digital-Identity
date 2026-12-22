@@ -967,8 +967,8 @@ html[data-theme="light"] .nav-theme .icon-moon { display: none; }
   transform: translate3d(0, -4px, 0) scale(1);
 }
 
-/* Single-card scroll-linked full-edge paper-peel demo */
-.proj-card.proj-card-peel-demo {
+/* Scroll-linked full-edge paper-peel curl across all project cards */
+.proj-card.proj-card-peel {
   position: relative;
   opacity: 1;
   will-change: transform, opacity, box-shadow;
@@ -978,7 +978,7 @@ html[data-theme="light"] .nav-theme .icon-moon { display: none; }
   overflow: hidden;
 }
 
-.proj-card.proj-card-peel-demo.is-inview:hover {
+.proj-card.proj-card-peel.is-inview:hover {
   border-color: rgba(var(--pri-rgb), 0.45);
 }
 
