@@ -278,6 +278,144 @@
     });
   }
 
+  const FX_LABELS = {
+    peel: "Edge Peel",
+    carpet: "Carpet Unfold",
+    book: "Page Flip",
+    origami: "Corner Tuck",
+    curtain: "Curtain",
+    float: "Depth Lift",
+    wave: "Wave Tilt",
+  };
+  let activeCardFx = "peel";
+  try {
+    const savedFx = localStorage.getItem("di_card_fx");
+    if (savedFx && FX_LABELS[savedFx]) activeCardFx = savedFx;
+  } catch (e) {}
+
+  function applyCardFxStyle(card, idx, peel, eased, signed) {
+    const shadowSpread = (eased * 28).toFixed(1);
+    card.style.clipPath = "none";
+    card.style.webkitClipPath = "none";
+    card.style.removeProperty("--peel-bg");
+
+    if (activeCardFx === "carpet") {
+      // Special diagonal unfold: rolls out from bottom-right corner -> top-left corner
+      const u = Math.max(0.06, 1 - eased);
+      const d = 200 * (1 - u);
+      let poly;
+      if (d >= 100) {
+        const k = (d - 100).toFixed(2);
+        poly = `polygon(${k}% 100%, 100% 100%, 100% ${k}%)`;
+      } else {
+        const k = d.toFixed(2);
+        poly = `polygon(0% ${k}%, ${k}% 0%, 100% 0%, 100% 100%, 0% 100%)`;
+      }
+      card.style.clipPath = poly;
+      card.style.webkitClipPath = poly;
+      card.style.transformOrigin = "100% 100%";
+      const rotX = (-signed * 14).toFixed(2);
+      const rotY = (signed * 14).toFixed(2);
+      const shift = (eased * 14).toFixed(2);
+      const scale = (1 - eased * 0.04).toFixed(4);
+      card.style.transform = `translate3d(${shift}px, ${shift}px, ${(-eased * 34).toFixed(1)}px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(${scale})`;
+      card.style.opacity = (1 - eased * 0.16).toFixed(3);
+      const foldPos = Math.max(0, Math.min(100, d / 2));
+      card.style.setProperty("--peel-bg", `linear-gradient(135deg, rgba(255,255,255,0) ${Math.max(0, foldPos - 14).toFixed(1)}%, rgba(255,255,255,0.28) ${foldPos.toFixed(1)}%, rgba(0,0,0,0.45) ${Math.min(100, foldPos + 12).toFixed(1)}%, rgba(0,0,0,0) ${Math.min(100, foldPos + 28).toFixed(1)}%)`);
+      card.style.setProperty("--peel-sheen", (eased * 0.95).toFixed(3));
+      card.style.boxShadow = `0 ${(10 + eased * 24).toFixed(1)}px ${(24 + eased * 36).toFixed(1)}px -6px rgba(0, 0, 0, ${(0.34 + eased * 0.34).toFixed(3)}), 0 0 ${shadowSpread}px rgba(var(--pri-rgb), ${(eased * 0.22).toFixed(3)})`;
+      return;
+    }
+
+    if (activeCardFx === "book") {
+      // Left-hinged 3D hardcover page flip
+      card.style.transformOrigin = "0% 50%";
+      const rotY = (signed * 42).toFixed(2);
+      const skewY = (-signed * 3.5).toFixed(2);
+      const shiftX = (-eased * 18).toFixed(2);
+      const scale = (1 - eased * 0.05).toFixed(4);
+      card.style.transform = `translate3d(${shiftX}px, 0, ${(-eased * 48).toFixed(1)}px) rotateY(${rotY}deg) skewY(${skewY}deg) scale(${scale})`;
+      card.style.opacity = (1 - eased * 0.32).toFixed(3);
+      card.style.setProperty("--peel-bg", `linear-gradient(90deg, rgba(0,0,0,0.52) 0%, rgba(255,255,255,0.12) 48%, rgba(255,255,255,0) 75%)`);
+      card.style.setProperty("--peel-sheen", (eased * 0.72).toFixed(3));
+      card.style.boxShadow = `${(eased * 22).toFixed(1)}px ${(10 + eased * 18).toFixed(1)}px ${(26 + eased * 32).toFixed(1)}px -8px rgba(0, 0, 0, ${(0.32 + eased * 0.34).toFixed(3)})`;
+      return;
+    }
+
+    if (activeCardFx === "origami") {
+      // Alternating printed-card fan & twist
+      const dir = idx % 2 === 0 ? 1 : -1;
+      card.style.transformOrigin = dir > 0 ? "15% 15%" : "85% 15%";
+      const rotZ = (dir * signed * 7.5).toFixed(2);
+      const rotX = (-signed * 22).toFixed(2);
+      const shiftY = (signed * 28).toFixed(2);
+      const scale = (1 - eased * 0.08).toFixed(4);
+      card.style.transform = `translate3d(${(dir * eased * 16).toFixed(1)}px, ${shiftY}px, ${(-eased * 30).toFixed(1)}px) rotateX(${rotX}deg) rotateZ(${rotZ}deg) scale(${scale})`;
+      card.style.opacity = (1 - eased * 0.28).toFixed(3);
+      card.style.setProperty("--peel-dir", dir > 0 ? "145deg" : "215deg");
+      card.style.setProperty("--peel-sheen", (eased * 0.55).toFixed(3));
+      card.style.boxShadow = `0 ${(10 + eased * 22).toFixed(1)}px ${(24 + eased * 34).toFixed(1)}px -6px rgba(0, 0, 0, ${(0.32 + eased * 0.32).toFixed(3)})`;
+      return;
+    }
+
+    if (activeCardFx === "curtain") {
+      // Center vertical split curtain reveal
+      const insetY = (eased * 36).toFixed(2);
+      const poly = `inset(${insetY}% 0% ${insetY}% 0% round 14px)`;
+      card.style.clipPath = poly;
+      card.style.webkitClipPath = poly;
+      card.style.transformOrigin = "50% 50%";
+      const scale = (1 + eased * 0.05).toFixed(4);
+      card.style.transform = `translate3d(0, ${(signed * 14).toFixed(1)}px, 0) scale(${scale})`;
+      card.style.opacity = (1 - eased * 0.25).toFixed(3);
+      card.style.setProperty("--peel-bg", `linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(255,255,255,0.08) 50%, rgba(0,0,0,0.45) 100%)`);
+      card.style.setProperty("--peel-sheen", (eased * 0.65).toFixed(3));
+      card.style.boxShadow = `0 14px 36px -8px rgba(0, 0, 0, ${(0.3 + eased * 0.25).toFixed(3)})`;
+      return;
+    }
+
+    if (activeCardFx === "float") {
+      // Clean Apple-style Z-depth emergence
+      card.style.transformOrigin = "50% 50%";
+      const scale = (1 - eased * 0.11).toFixed(4);
+      const shiftY = (signed * 38).toFixed(2);
+      card.style.transform = `translate3d(0, ${shiftY}px, ${(-eased * 140).toFixed(1)}px) scale(${scale})`;
+      card.style.opacity = (1 - eased * 0.38).toFixed(3);
+      card.style.setProperty("--peel-sheen", "0");
+      card.style.boxShadow = `0 ${(12 + eased * 30).toFixed(1)}px ${(28 + eased * 44).toFixed(1)}px -10px rgba(0, 0, 0, ${(0.35 + eased * 0.3).toFixed(3)}), 0 0 ${shadowSpread}px rgba(var(--pri-rgb), ${(eased * 0.18).toFixed(3)})`;
+      return;
+    }
+
+    if (activeCardFx === "wave") {
+      // Sweeping diagonal wave glide
+      const dir = idx % 2 === 0 ? 1 : -1;
+      card.style.transformOrigin = "50% 50%";
+      const shiftX = (dir * signed * 34).toFixed(2);
+      const shiftY = (signed * 22).toFixed(2);
+      const rotY = (-dir * signed * 18).toFixed(2);
+      const scale = (1 - eased * 0.045).toFixed(4);
+      card.style.transform = `translate3d(${shiftX}px, ${shiftY}px, ${(-eased * 26).toFixed(1)}px) rotateY(${rotY}deg) scale(${scale})`;
+      card.style.opacity = (1 - eased * 0.28).toFixed(3);
+      card.style.setProperty("--peel-dir", dir > 0 ? "115deg" : "245deg");
+      card.style.setProperty("--peel-sheen", (eased * 0.5).toFixed(3));
+      card.style.boxShadow = `${(dir * eased * 18).toFixed(1)}px ${(10 + eased * 20).toFixed(1)}px ${(24 + eased * 34).toFixed(1)}px -6px rgba(0, 0, 0, ${(0.32 + eased * 0.3).toFixed(3)})`;
+      return;
+    }
+
+    // Default: "peel" — original full-edge 3D paper curl
+    card.style.transformOrigin = peel >= 0 ? "50% 0%" : "50% 100%";
+    const rotX = (-signed * 36).toFixed(2);
+    const liftY = (signed * 20).toFixed(2);
+    const depthZ = (-eased * 42).toFixed(2);
+    const scale = (1 - eased * 0.035).toFixed(4);
+    card.style.transform = `translate3d(0, ${liftY}px, ${depthZ}px) rotateX(${rotX}deg) scale(${scale})`;
+    card.style.opacity = (1 - eased * 0.28).toFixed(3);
+    card.style.setProperty("--peel-amt", eased.toFixed(3));
+    card.style.setProperty("--peel-dir", peel >= 0 ? "180deg" : "0deg");
+    card.style.setProperty("--peel-sheen", (eased * 0.65).toFixed(3));
+    card.style.boxShadow = `0 ${(10 + eased * 24).toFixed(1)}px ${(24 + eased * 36).toFixed(1)}px -${(8 - eased * 2).toFixed(1)}px rgba(0, 0, 0, ${(0.32 + eased * 0.36).toFixed(3)}), 0 0 ${shadowSpread}px rgba(var(--pri-rgb), ${(eased * 0.14).toFixed(3)})`;
+  }
+
   function initPeelCards() {
     if (reduced || !grid) return;
     const cards = Array.from(grid.querySelectorAll(".proj-card-peel"));
@@ -289,9 +427,9 @@
       const enterEnd = vh * 0.42;
       const exitStart = vh * 0.50;
 
-      for (const card of cards) {
+      for (let i = 0; i < cards.length; i++) {
+        const card = cards[i];
         const rect = card.getBoundingClientRect();
-        // Skip off-screen cards to keep scroll at a locked 60fps
         if (rect.top > vh + 120 || rect.bottom < -120) continue;
 
         const exitEnd = -rect.height * 0.15;
@@ -307,25 +445,11 @@
         const absP = Math.abs(peel);
         const eased = absP * absP * (3 - 2 * absP);
         const signed = peel < 0 ? -eased : eased;
-
-        card.style.transformOrigin = peel >= 0 ? "50% 0%" : "50% 100%";
-        const rotX = (-signed * 36).toFixed(2);
-        const liftY = (signed * 20).toFixed(2);
-        const depthZ = (-eased * 42).toFixed(2);
-        const scale = (1 - eased * 0.035).toFixed(4);
-        const opacity = (1 - eased * 0.28).toFixed(3);
-        const sheenOpacity = (eased * 0.65).toFixed(3);
-        const shadowSpread = (eased * 28).toFixed(1);
-
-        card.style.transform = `translate3d(0, ${liftY}px, ${depthZ}px) rotateX(${rotX}deg) scale(${scale})`;
-        card.style.opacity = opacity;
-        card.style.setProperty("--peel-amt", eased.toFixed(3));
-        card.style.setProperty("--peel-dir", peel >= 0 ? "180deg" : "0deg");
-        card.style.setProperty("--peel-sheen", sheenOpacity);
-        card.style.boxShadow = `0 ${(10 + eased * 24).toFixed(1)}px ${(24 + eased * 36).toFixed(1)}px -${(8 - eased * 2).toFixed(1)}px rgba(0, 0, 0, ${(0.32 + eased * 0.36).toFixed(3)}), 0 0 ${shadowSpread}px rgba(var(--pri-rgb), ${(eased * 0.14).toFixed(3)})`;
+        applyCardFxStyle(card, i, peel, eased, signed);
       }
     };
 
+    window.__kevinRefreshCardFx = update;
     let rafId = 0;
     const onScroll = () => {
       if (rafId) return;
@@ -345,6 +469,57 @@
     };
     update();
   }
+
+  function setupFxPicker() {
+    const toggle = document.getElementById("fx-toggle");
+    const menu = document.getElementById("fx-menu");
+    const label = document.getElementById("fx-current-label");
+    if (!toggle || !menu) return;
+    const opts = Array.from(menu.querySelectorAll("[data-fx]"));
+
+    const syncUI = () => {
+      if (label) label.textContent = FX_LABELS[activeCardFx] || "Edge Peel";
+      opts.forEach((b) => {
+        const on = b.getAttribute("data-fx") === activeCardFx;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-checked", on ? "true" : "false");
+      });
+    };
+
+    toggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = menu.hidden;
+      menu.hidden = !willOpen;
+      toggle.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    });
+
+    opts.forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const fx = btn.getAttribute("data-fx");
+        if (!fx || !FX_LABELS[fx]) return;
+        activeCardFx = fx;
+        try {
+          localStorage.setItem("di_card_fx", fx);
+        } catch (err) {}
+        syncUI();
+        menu.hidden = true;
+        toggle.setAttribute("aria-expanded", "false");
+        if (window.__kevinRefreshCardFx) window.__kevinRefreshCardFx();
+        if (typeof showToast === "function") showToast(`FX: ${FX_LABELS[fx]}`);
+      });
+    });
+
+    document.addEventListener("click", () => {
+      if (!menu.hidden) {
+        menu.hidden = true;
+        toggle.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    syncUI();
+  }
+  setupFxPicker();
 
   let cardObserver = null;
   function observeCards() {
