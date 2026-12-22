@@ -986,10 +986,12 @@ html[data-theme="light"] .nav-theme .icon-moon { display: none; }
 }
 
 .proj-media img,
+.proj-media video,
 .proj-blueprint {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
   transform: scale(1.01);
   transition: transform 600ms var(--ease), filter 400ms ease;
 }
@@ -1008,8 +1010,9 @@ html[data-theme="light"] .nav-theme .icon-moon { display: none; }
 
 @media (hover: hover) and (pointer: fine) {
   .proj-card:hover .proj-media img,
+  .proj-card:hover .proj-media video,
   .proj-card:hover .proj-blueprint {
-    transform: scale(1.07);
+    transform: scale(1.05);
   }
   .proj-card:hover .proj-media::after {
     opacity: 1;

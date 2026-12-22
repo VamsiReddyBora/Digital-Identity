@@ -38,7 +38,8 @@ window.PORTFOLIO_PROJECTS = [
     lang: "Kotlin · Compose",
     visibility: "public",
     featured: true,
-    thumb: "assets/images/thumb-macrobite.jpg",
+    thumb: "assets/videos/macrobite-poster.jpg",
+    video: "assets/videos/macrobite-intro.mp4",
     summary:
       "Zero-ad, offline-first Android calorie & macro tracker built with 100% Jetpack Compose, Room DB, ML Kit barcode scanning, Health Connect sync, and pluggable LLM backends.",
     architecture:

@@ -255,9 +255,11 @@
   };
 
   const getMediaMarkup = (proj) =>
-    proj.thumb
-      ? `<img src="${proj.thumb}" alt="${proj.title} preview" loading="lazy" decoding="async" width="640" height="360">`
-      : BLUEPRINTS[proj.blueprint] || BLUEPRINTS.orb;
+    proj.video
+      ? `<video src="${proj.video}" poster="${proj.thumb || ""}" autoplay muted loop playsinline preload="metadata" aria-label="${proj.title} intro video"></video>`
+      : proj.thumb
+        ? `<img src="${proj.thumb}" alt="${proj.title} preview" loading="lazy" decoding="async" width="640" height="360">`
+        : BLUEPRINTS[proj.blueprint] || BLUEPRINTS.orb;
 
   /* ------------------------------------------------------------------------
      7. Project Catalog Rendering & Filtering
