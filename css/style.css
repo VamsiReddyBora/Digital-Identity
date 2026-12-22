@@ -1141,8 +1141,10 @@ html[data-theme="light"] .nav-theme .icon-moon { display: none; }
 .drawer-close:hover { border-color: var(--pri); color: var(--pri); transform: rotate(90deg); }
 
 .drawer-scroll { padding: 22px 24px 36px; overflow-y: auto; flex: 1; }
-.drawer-media { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); margin-bottom: 20px; background: #0a0c12; }
-.drawer-media img { width: 100%; height: 100%; object-fit: cover; }
+.drawer-media { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); margin-bottom: 20px; background: #050507; }
+.drawer-media img,
+.drawer-media video { width: 100%; height: 100%; display: block; object-fit: cover; }
+.drawer-media video { object-fit: contain; background: #050507; }
 
 .drawer-eyebrow { font-size: 10.5px; color: var(--pri); letter-spacing: 0.1em; margin-bottom: 6px; }
 .drawer-head h2 { margin: 0 0 4px; font-family: "Space Grotesk", sans-serif; font-size: 1.75rem; line-height: 1.15; }
