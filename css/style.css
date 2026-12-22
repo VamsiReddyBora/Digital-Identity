@@ -527,8 +527,7 @@ html[data-theme="light"] .nav-theme .icon-moon { display: none; }
 
 .hero-grid {
   display: grid;
-  grid-template-columns: 1fr; /* restore to 1.32fr 0.68fr when portrait is re-enabled */
-  max-width: 880px;
+  grid-template-columns: 1.32fr 0.68fr;
   gap: clamp(28px, 4vw, 64px);
   align-items: center;
 }
