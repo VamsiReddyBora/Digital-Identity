@@ -165,7 +165,8 @@ window.PORTFOLIO_PROJECTS = [
     lang: "Kotlin · MQTT",
     visibility: "public",
     featured: false,
-    thumb: "assets/images/thumb-bingo.jpg",
+    thumb: "assets/videos/bingo-poster.jpg",
+    video: "assets/videos/bingo-intro.mp4",
     summary:
       "Multiplayer Bingo across Android and web featuring AI lobby bots, Nearby Network offline play, MQTT real-time sync, friends system, and in-app APK updates.",
     architecture:
