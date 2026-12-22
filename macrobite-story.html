@@ -18,7 +18,8 @@
       --ink: #fdf9f2;
       --muted: #b8a68e;
       --line: rgba(253, 163, 11, 0.20);
-      --phone-h: min(74svh, 660px);
+      /* Framed at ~75% viewport for crisp cinema balance */
+      --phone-h: min(60svh, 520px);
       --phone-w: calc(var(--phone-h) * 0.468);
     }
 
@@ -388,22 +389,22 @@
     .beat-lane.is-live { pointer-events: auto; }
 
     .lane-left {
-      left: clamp(28px, 5vw, 88px);
-      width: min(560px, 46vw);
+      left: 12.5vw;
+      width: min(440px, 34vw);
       align-items: flex-start;
     }
     .lane-right {
-      right: clamp(42px, 5.5vw, 96px);
-      width: min(560px, 46vw);
+      right: 12.5vw;
+      width: min(440px, 34vw);
       align-items: flex-start;
     }
     .lane-center {
-      left: clamp(24px, 5vw, 80px);
-      right: clamp(42px, 5vw, 88px);
+      left: 12.5vw;
+      right: 12.5vw;
       align-items: center;
       text-align: center;
       justify-content: flex-start;
-      padding-top: calc(64px + env(safe-area-inset-top, 0px));
+      padding-top: calc(74px + env(safe-area-inset-top, 0px));
     }
 
     .kicker {
@@ -426,7 +427,7 @@
 
     .headline {
       font-family: "Space Grotesk", sans-serif;
-      font-size: clamp(2.15rem, 4.4vw, 4.05rem);
+      font-size: clamp(1.95rem, 3.6vw, 3.35rem);
       font-weight: 700;
       line-height: 1.02;
       letter-spacing: -0.036em;
@@ -520,9 +521,9 @@
       width: 100%;
     }
     .fan-item {
-      width: min(210px, 19vw);
+      width: min(176px, 16vw);
       aspect-ratio: 9 / 19.3;
-      border-radius: 22px;
+      border-radius: 20px;
       overflow: hidden;
       border: 1px solid rgba(var(--amber-rgb), 0.42);
       box-shadow: 0 30px 68px rgba(0, 0, 0, 0.85), 0 0 32px -10px rgba(var(--amber-rgb), 0.3);
@@ -532,7 +533,7 @@
     }
     .fan-item img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
     .coach-bar {
-      width: min(440px, 82vw);
+      width: min(390px, 76vw);
     }
 
     /* Chips & CTAs */
@@ -827,60 +828,66 @@
         }
       };
 
-      // Butter-smooth 5-beat continuous GSAP timeline (NO jittery polygon transitions!)
-      const tl = gsap.timeline({ paused: true, defaults: { ease: "power2.inOut", force3D: true } });
-      const phoneXLeft = mob ? 0 : "-24vw";
-      const phoneXRight = mob ? 0 : "24vw";
-      const phoneYMob = "26svh";
+      // Expressive, butter-smooth 3D card & phone transitions (pure GPU, zero clip-path noise)
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.inOut", force3D: true } });
+      const phoneXLeft = mob ? 0 : "-19vw";
+      const phoneXRight = mob ? 0 : "19vw";
+      const phoneYMob = "25svh";
 
       // Initial Frame 0 (Beat 01)
-      tl.set("#phone-chassis", { x: 0, y: mob ? "16svh" : "12svh", rotateY: -4, rotateX: 5, scale: mob ? 0.96 : 0.86, opacity: 1 }, 0)
-        .set("#lane-1", { opacity: 1, y: 0 }, 0)
+      tl.set("#phone-chassis", { x: 0, y: mob ? "14svh" : "10svh", rotateY: -6, rotateX: 8, scale: mob ? 0.94 : 0.88, opacity: 1 }, 0)
+        .set("#lane-1", { opacity: 1, y: 0, scale: 1 }, 0)
         .set("#watermark", { opacity: 0.92, scale: 1 }, 0)
-        .set("#hud-rings", { scale: 1, x: 0, opacity: 0.44 }, 0);
+        .set("#hud-rings", { scale: 0.92, x: 0, opacity: 0.44 }, 0);
 
       // Gentle ambient drift across entire journey
       tl.to("#vol-amber", { x: "20vw", y: "14vh", duration: 4, ease: "sine.inOut" }, 0)
         .to("#vol-berry", { x: "-18vw", y: "-12vh", duration: 4, ease: "sine.inOut" }, 0)
-        .to(phoneChassis, { "--rim-angle": "420deg", duration: 4, ease: "none" }, 0);
+        .to(phoneChassis, { "--rim-angle": "540deg", duration: 4, ease: "none" }, 0);
 
-      // ---- 0 -> 1 : BEAT 02 (Phone LEFT | Ring + Hydration + Steps RIGHT) ----
-      tl.to("#watermark", { opacity: 0, scale: 1.24, duration: 0.45 }, 0.04)
-        .to("#lane-1", { opacity: 0, y: -24, duration: 0.36 }, 0.02)
-        .to("#hud-rings", { x: mob ? 0 : "-24vw", scale: 0.88, duration: 0.82 }, 0.06)
-        .to("#phone-chassis", { x: phoneXLeft, y: mob ? phoneYMob : 0, rotateY: mob ? 0 : 16, rotateX: 3, scale: mob ? 0.88 : 0.98, duration: 0.85 }, 0.06)
-        .fromTo("#lane-2", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.56, ease: "power3.out" }, 0.24)
-        .fromTo(".b2-card", { opacity: 0, y: 22, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.52, stagger: 0.08, ease: "power3.out" }, 0.30);
+      // ---- 0 -> 1 : BEAT 02 (Sweeping 3D bank LEFT | Ring, Hydration, Steps flip-arc in RIGHT) ----
+      tl.to("#watermark", { opacity: 0, scale: 1.38, y: -40, duration: 0.48 }, 0.03)
+        .to("#lane-1", { opacity: 0, y: -44, scale: 0.94, rotateX: 16, duration: 0.38 }, 0.02)
+        .to("#hud-rings", { x: mob ? 0 : "-19vw", scale: 0.82, rotate: 45, duration: 0.88 }, 0.06)
+        .to("#phone-chassis", { x: phoneXLeft, y: mob ? phoneYMob : "2svh", rotateY: mob ? 0 : 24, rotateX: 6, rotateZ: mob ? 0 : -2.5, scale: mob ? 0.88 : 1.0, duration: 0.88 }, 0.06)
+        .fromTo("#lane-2", { opacity: 0, x: 54, rotateY: -14, scale: 0.94 }, { opacity: 1, x: 0, rotateY: 0, scale: 1, duration: 0.62, ease: "power3.out" }, 0.22)
+        .fromTo(".b2-card", { opacity: 0, x: 64, y: 36, rotateY: -24, rotateX: 14, scale: 0.82 }, { opacity: 1, x: 0, y: 0, rotateY: 0, rotateX: 0, scale: 1, duration: 0.68, stagger: 0.09, ease: "back.out(1.25)" }, 0.26);
 
-      // ---- 1 -> 2 : BEAT 03 (Phone RIGHT + Laser Crossfade to Log Screen | Meal + Input + Pills LEFT) ----
-      tl.to("#lane-2", { opacity: 0, y: -24, duration: 0.36 }, 1.02)
-        .to("#hud-rings", { x: mob ? 0 : "24vw", scale: 0.92, duration: 0.82 }, 1.06)
-        .to("#phone-chassis", { x: phoneXRight, y: mob ? phoneYMob : 0, rotateY: mob ? 0 : -16, rotateX: -2, scale: mob ? 0.88 : 0.96, duration: 0.85 }, 1.06)
-        .fromTo("#scr-log", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.55 }, 1.18)
-        .fromTo("#scan-laser", { y: "0vh", opacity: 0 }, { y: "66vh", opacity: 0.95, duration: 0.45, ease: "sine.inOut" }, 1.15)
-        .to("#scan-laser", { opacity: 0, duration: 0.22 }, 1.56)
-        .fromTo("#lane-3", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.56, ease: "power3.out" }, 1.24)
-        .fromTo(".b3-card", { opacity: 0, y: 22, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.52, stagger: 0.08, ease: "power3.out" }, 1.30);
+      // ---- 1 -> 2 : BEAT 03 (3D swing RIGHT + Laser Sweep | Meal, Input, Pills cascade in LEFT) ----
+      tl.to(".b2-card", { opacity: 0, x: 70, rotateY: 22, scale: 0.86, stagger: 0.05, duration: 0.36, ease: "power2.in" }, 1.0)
+        .to("#lane-2", { opacity: 0, x: 44, rotateY: 10, duration: 0.38 }, 1.04)
+        .to("#hud-rings", { x: mob ? 0 : "19vw", scale: 0.86, rotate: 95, duration: 0.88 }, 1.06)
+        .to("#phone-chassis", { x: phoneXRight, y: mob ? phoneYMob : "2svh", rotateY: mob ? 0 : -24, rotateX: -4, rotateZ: mob ? 0 : 2.5, scale: mob ? 0.88 : 0.98, duration: 0.88 }, 1.06)
+        .fromTo("#scr-log", { opacity: 0, scale: 1.08, y: 16 }, { opacity: 1, scale: 1, y: 0, duration: 0.54 }, 1.18)
+        .fromTo("#scan-laser", { y: "0vh", opacity: 0 }, { y: "58vh", opacity: 1, duration: 0.46, ease: "sine.inOut" }, 1.16)
+        .to("#scan-laser", { opacity: 0, duration: 0.18 }, 1.60)
+        .fromTo("#lane-3", { opacity: 0, x: -54, rotateY: 14, scale: 0.94 }, { opacity: 1, x: 0, rotateY: 0, scale: 1, duration: 0.62, ease: "power3.out" }, 1.22)
+        .fromTo(".b3-card", { opacity: 0, x: -72, y: 28, rotateY: 26, rotateZ: -3, scale: 0.82 }, { opacity: 1, x: 0, y: 0, rotateY: 0, rotateZ: 0, scale: 1, duration: 0.68, stagger: 0.09, ease: "back.out(1.25)" }, 1.26);
 
-      // ---- 2 -> 3 : BEAT 04 (Phone Recedes | 4-Screen Full Fan + AI Coach Card CENTER) ----
-      tl.to("#lane-3", { opacity: 0, y: -24, duration: 0.36 }, 2.02)
-        .to("#hud-rings", { x: 0, scale: 1.14, duration: 0.82 }, 2.06)
-        .to("#phone-chassis", { x: 0, y: "4svh", scale: 0.62, opacity: 0, duration: 0.48 }, 2.04)
-        .fromTo("#lane-4", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.54, ease: "power3.out" }, 2.22)
-        .fromTo(".f1", { opacity: 0, y: 36, rotateY: 0 }, { opacity: 1, y: 0, rotateY: 16, duration: 0.6, ease: "power3.out" }, 2.26)
-        .fromTo(".f2", { opacity: 0, y: 36, rotateY: 0 }, { opacity: 1, y: -12, rotateY: 8, duration: 0.6, ease: "power3.out" }, 2.31)
-        .fromTo(".f3", { opacity: 0, y: 36, rotateY: 0 }, { opacity: 1, y: -12, rotateY: -8, duration: 0.6, ease: "power3.out" }, 2.36)
-        .fromTo(".f4", { opacity: 0, y: 36, rotateY: 0 }, { opacity: 1, y: 0, rotateY: -16, duration: 0.6, ease: "power3.out" }, 2.41)
-        .fromTo(".f5", { opacity: 0, y: 26, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.58, ease: "power3.out" }, 2.46);
+      // ---- 2 -> 3 : BEAT 04 (Phone flips deep | 4-Screen 3D Orbital Fan + Coach rises in) ----
+      tl.to(".b3-card", { opacity: 0, x: -68, rotateY: -22, scale: 0.86, stagger: 0.05, duration: 0.36, ease: "power2.in" }, 2.0)
+        .to("#lane-3", { opacity: 0, x: -44, rotateY: -10, duration: 0.38 }, 2.04)
+        .to("#hud-rings", { x: 0, scale: 1.08, rotate: 155, duration: 0.88 }, 2.06)
+        .to("#phone-chassis", { x: 0, y: "6svh", scale: 0.52, rotateX: 38, rotateY: 18, opacity: 0, duration: 0.52 }, 2.04)
+        .fromTo("#lane-4", { opacity: 0, y: 34, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.56, ease: "power3.out" }, 2.22)
+        .fromTo(".f1", { opacity: 0, x: 140, y: 70, rotateY: -36, rotateZ: -12, scale: 0.72 }, { opacity: 1, x: 0, y: 0, rotateY: 20, rotateZ: -3, scale: 1, duration: 0.72, ease: "back.out(1.18)" }, 2.24)
+        .fromTo(".f2", { opacity: 0, x: 60, y: 80, rotateY: -22, rotateZ: -6, scale: 0.76 }, { opacity: 1, x: 0, y: -14, rotateY: 10, rotateZ: -1, scale: 1.04, duration: 0.72, ease: "back.out(1.18)" }, 2.30)
+        .fromTo(".f3", { opacity: 0, x: -60, y: 80, rotateY: 22, rotateZ: 6, scale: 0.76 }, { opacity: 1, x: 0, y: -14, rotateY: -10, rotateZ: 1, scale: 1.04, duration: 0.72, ease: "back.out(1.18)" }, 2.36)
+        .fromTo(".f4", { opacity: 0, x: -140, y: 70, rotateY: 36, rotateZ: 12, scale: 0.72 }, { opacity: 1, x: 0, y: 0, rotateY: -20, rotateZ: 3, scale: 1, duration: 0.72, ease: "back.out(1.18)" }, 2.42)
+        .fromTo(".f5", { opacity: 0, y: 54, rotateX: -28, scale: 0.84 }, { opacity: 1, y: 0, rotateX: 0, scale: 1, duration: 0.68, ease: "back.out(1.2)" }, 2.46);
 
-      // ---- 3 -> 4 : BEAT 05 (Phone Returns LEFT w/ History Screen | Chart + CTA RIGHT) ----
-      tl.to("#lane-4", { opacity: 0, y: -24, duration: 0.36 }, 3.02)
-        .to("#hud-rings", { x: mob ? 0 : "-24vw", scale: 0.96, duration: 0.82 }, 3.06)
+      // ---- 3 -> 4 : BEAT 05 (Fan collapses to center | History Phone zooms LEFT | Chart flips in RIGHT) ----
+      tl.to([".f1", ".f2", ".f3", ".f4"], { opacity: 0, y: -50, scale: 0.72, stagger: 0.04, duration: 0.36, ease: "power2.in" }, 3.0)
+        .to(".f5", { opacity: 0, y: 40, scale: 0.86, duration: 0.34, ease: "power2.in" }, 3.02)
+        .to("#lane-4", { opacity: 0, y: -32, duration: 0.38 }, 3.04)
+        .to("#hud-rings", { x: mob ? 0 : "-19vw", scale: 0.90, rotate: 215, duration: 0.88 }, 3.06)
         .set("#scr-log", { opacity: 0 }, 3.08)
-        .fromTo("#scr-hist", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.55 }, 3.12)
-        .to("#phone-chassis", { opacity: 1, x: phoneXLeft, y: mob ? phoneYMob : 0, rotateY: mob ? 0 : 14, rotateX: -2, scale: mob ? 0.88 : 1.0, duration: 0.82 }, 3.10)
-        .fromTo("#lane-5", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.56, ease: "power3.out" }, 3.26)
-        .fromTo(".b5-card", { opacity: 0, y: 22, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.54, ease: "power3.out" }, 3.34);
+        .fromTo("#scr-hist", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.56 }, 3.14)
+        .fromTo("#scan-laser", { y: "58vh", opacity: 0 }, { y: "0vh", opacity: 1, duration: 0.44, ease: "sine.inOut" }, 3.14)
+        .to("#scan-laser", { opacity: 0, duration: 0.18 }, 3.56)
+        .to("#phone-chassis", { opacity: 1, x: phoneXLeft, y: mob ? phoneYMob : "2svh", rotateY: mob ? 0 : 20, rotateX: -3, rotateZ: mob ? 0 : -2, scale: mob ? 0.88 : 1.02, duration: 0.86 }, 3.10)
+        .fromTo("#lane-5", { opacity: 0, x: 54, rotateY: -12, scale: 0.94 }, { opacity: 1, x: 0, rotateY: 0, scale: 1, duration: 0.62, ease: "power3.out" }, 3.24)
+        .fromTo(".b5-card", { opacity: 0, x: 70, y: 34, rotateY: -26, rotateX: 16, scale: 0.80 }, { opacity: 1, x: 0, y: 0, rotateY: 0, rotateX: 0, scale: 1, duration: 0.72, ease: "back.out(1.25)" }, 3.30);
 
       // Beat Rail Dots
       let targetT = 0, currentT = 0, mouseX = 0, mouseY = 0, tiltX = 0, tiltY = 0;
