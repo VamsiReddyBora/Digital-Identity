@@ -527,7 +527,8 @@ html[data-theme="light"] .nav-theme .icon-moon { display: none; }
 
 .hero-grid {
   display: grid;
-  grid-template-columns: 1.32fr 0.68fr;
+  grid-template-columns: 1fr; /* restore to 1.32fr 0.68fr when portrait is re-enabled */
+  max-width: 880px;
   gap: clamp(28px, 4vw, 64px);
   align-items: center;
 }
@@ -945,7 +946,6 @@ html[data-theme="light"] .nav-theme .icon-moon { display: none; }
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr));
   gap: 22px;
-  perspective: 1200px;
 }
 
 .proj-card {
@@ -954,17 +954,17 @@ html[data-theme="light"] .nav-theme .icon-moon { display: none; }
   cursor: pointer;
   outline: none;
   opacity: 0;
-  transform: perspective(1100px) translate3d(0, 32px, 0) scale(0.972);
-  transition: opacity 540ms var(--ease), transform 620ms var(--ease), border-color 260ms var(--ease), box-shadow 260ms var(--ease);
+  transform: translate3d(0, 32px, 0) scale(0.972);
+  transition: opacity 540ms var(--ease), transform 420ms var(--ease), border-color 260ms var(--ease), box-shadow 260ms var(--ease);
 }
 
 .proj-card.is-inview {
   opacity: 1;
-  transform: perspective(1100px) translate3d(0, var(--ty, 0px), 0) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
-.proj-card.is-tilting {
-  transition: opacity 540ms var(--ease), transform 130ms ease-out, border-color 200ms var(--ease), box-shadow 200ms var(--ease);
+.proj-card.is-inview:hover {
+  transform: translate3d(0, -4px, 0) scale(1);
 }
 
 .proj-card:focus-visible {

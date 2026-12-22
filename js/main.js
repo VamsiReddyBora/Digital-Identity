@@ -488,14 +488,6 @@
         const py = ev.clientY - r.top;
         card.style.setProperty("--mx", `${px.toFixed(0)}px`);
         card.style.setProperty("--my", `${py.toFixed(0)}px`);
-        if (card.classList.contains("proj-card")) {
-          const rx = ((py - r.height / 2) / (r.height / 2)) * -5.4;
-          const ry = ((px - r.width / 2) / (r.width / 2)) * 5.4;
-          card.classList.add("is-tilting");
-          card.style.setProperty("--rx", `${rx.toFixed(2)}deg`);
-          card.style.setProperty("--ry", `${ry.toFixed(2)}deg`);
-          card.style.setProperty("--ty", "-4px");
-        }
       }
 
       // Magnetic button pull
