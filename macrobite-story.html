@@ -16,8 +16,8 @@
       --ink: #f4faf7;
       --muted: #93afa2;
       --line: rgba(255, 255, 255, 0.12);
-      --phone-w: min(300px, 66vw);
-      --phone-h: calc(var(--phone-w) * 2.13);
+      --phone-w: min(350px, 72vw);
+      --phone-h: calc(var(--phone-w) * 2.10);
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -198,14 +198,14 @@
     /* Center 3D Phone Rig */
     .rig-wrap {
       position: relative;
-      width: 100%;
-      max-width: 1240px;
-      height: 100%;
+      width: 100vw;
+      max-width: none;
+      height: 100svh;
       display: flex;
       align-items: center;
       justify-content: center;
       transform-style: preserve-3d;
-      padding: 0 28px;
+      padding: 0 3vw;
     }
 
     .phone-rig {
@@ -304,27 +304,27 @@
       z-index: 22;
     }
     .pop-card img { display: block; width: 100%; height: auto; }
-    .pop-ring { width: min(300px, 72vw); }
-    .pop-meal { width: min(290px, 70vw); }
-    .pop-input { width: min(270px, 66vw); border-radius: 14px; }
-    .pop-pills { width: min(250px, 62vw); border-radius: 12px; }
-    .pop-hydra { width: min(240px, 56vw); }
-    .pop-steps { width: min(240px, 56vw); }
-    .pop-coach { width: min(300px, 70vw); }
-    .pop-chart { width: min(340px, 76vw); }
+    .pop-ring { width: min(360px, 78vw); }
+    .pop-meal { width: min(340px, 76vw); }
+    .pop-input { width: min(310px, 72vw); border-radius: 14px; }
+    .pop-pills { width: min(290px, 68vw); border-radius: 12px; }
+    .pop-hydra { width: min(290px, 58vw); }
+    .pop-steps { width: min(290px, 58vw); }
+    .pop-coach { width: min(350px, 76vw); }
+    .pop-chart { width: min(410px, 80vw); }
 
     /* Animated Beat Copy Blocks */
     .beat-copy {
       position: absolute;
       z-index: 26;
-      max-width: 410px;
+      max-width: min(520px, 38vw);
       opacity: 0;
       pointer-events: none;
       will-change: transform, opacity;
     }
-    .beat-copy.pos-left { left: clamp(24px, 6vw, 90px); top: 50%; transform: translateY(-50%); }
-    .beat-copy.pos-right { right: clamp(46px, 6vw, 96px); top: 50%; transform: translateY(-50%); text-align: left; }
-    .beat-copy.pos-top { top: calc(68px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); text-align: center; max-width: 720px; width: calc(100% - 48px); }
+    .beat-copy.pos-left { left: clamp(32px, 5vw, 96px); top: 50%; transform: translateY(-50%); }
+    .beat-copy.pos-right { right: clamp(48px, 5vw, 108px); top: 50%; transform: translateY(-50%); text-align: left; }
+    .beat-copy.pos-top { top: calc(64px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); text-align: center; max-width: 860px; width: calc(100% - 48px); }
 
     .beat-num {
       display: inline-flex;
@@ -339,10 +339,10 @@
     .beat-num::before { content: ""; width: 22px; height: 1px; background: var(--accent); }
     .beat-copy h2 {
       font-family: "Space Grotesk", sans-serif;
-      font-size: clamp(2rem, 4.4vw, 3.6rem);
-      line-height: 1.03;
-      letter-spacing: -0.03em;
-      margin-bottom: 12px;
+      font-size: clamp(2.2rem, 5.2vw, 4.4rem);
+      line-height: 1.01;
+      letter-spacing: -0.032em;
+      margin-bottom: 14px;
     }
     .beat-copy h2 .grad {
       background: linear-gradient(120deg, #6ee7b7, #2dd4bf 55%, #f0fdf4);
@@ -703,8 +703,8 @@
 
       const render = () => {
         const diff = targetT - currentT;
-        if (Math.abs(diff) > 0.0008) {
-          currentT += diff * 0.11;
+        if (Math.abs(diff) > 0.0005) {
+          currentT += diff * 0.065;
           tl.time(currentT, true);
           syncHUD(currentT);
         }
@@ -715,14 +715,14 @@
       syncHUD(0);
       requestAnimationFrame(render);
 
-      // Mouse wheel / trackpad scrubs smoothly in place
+      // Mouse wheel / trackpad scrubs slowly and smoothly in place
       window.addEventListener("wheel", (e) => {
         e.preventDefault();
-        const delta = Math.max(-180, Math.min(180, e.deltaY)) * 0.0048;
+        const delta = Math.max(-140, Math.min(140, e.deltaY)) * 0.0011;
         targetT = Math.max(0, Math.min(MAX_T, targetT + delta));
       }, { passive: false });
 
-      // Touch drag / swipe on phone scrubs smoothly in place
+      // Touch drag / swipe on phone scrubs slowly and smoothly in place
       let touchY = null;
       window.addEventListener("touchstart", (e) => {
         if (e.touches.length === 1) touchY = e.touches[0].clientY;
@@ -732,7 +732,7 @@
         e.preventDefault();
         const dy = touchY - e.touches[0].clientY;
         touchY = e.touches[0].clientY;
-        targetT = Math.max(0, Math.min(MAX_T, targetT + dy * 0.0085));
+        targetT = Math.max(0, Math.min(MAX_T, targetT + dy * 0.0021));
       }, { passive: false });
       window.addEventListener("touchend", () => { touchY = null; });
 
