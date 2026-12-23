@@ -143,6 +143,7 @@
       color: transparent;
       -webkit-text-stroke: 1.2px rgba(var(--amber-rgb), 0.16);
       z-index: 5;
+      opacity: 0.90;
       pointer-events: none;
       will-change: transform, opacity;
     }
@@ -1072,10 +1073,14 @@
         tl.fromTo(".b5-meta", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.20, ease: "power3.out", immediateRender: false }, 3.66)
           .fromTo(".b5-cta", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.22, ease: "power3.out", immediateRender: false }, 3.72);
 
-        tl.time(currentT, true);
         if (currentT === 0) {
+          // GSAP skips tl.set(..., 0) when playhead starts at 0; nudge once so Frame 0 matches first scroll pixel-for-pixel.
+          tl.time(0.0001, true);
+          tl.time(0, true);
           gsap.set("#lane-1", { opacity: 1 });
           gsap.set("#phone-chassis", { opacity: 1 });
+        } else {
+          tl.time(currentT, true);
         }
         syncLiveUI(currentT);
       };
