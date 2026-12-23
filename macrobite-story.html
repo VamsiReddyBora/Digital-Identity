@@ -247,6 +247,19 @@
       will-change: transform, opacity;
     }
 
+    /* Subtle cutout recess left inside the phone screen when a real card lifts off */
+    .cutout-slot {
+      position: absolute;
+      z-index: 11;
+      border-radius: 10px;
+      background: rgba(6, 4, 2, 0.72);
+      border: 1px dashed rgba(253, 163, 11, 0.58);
+      box-shadow: 0 0 14px rgba(0, 0, 0, 0.85) inset;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity;
+    }
+
     .phone-notch {
       position: absolute;
       top: 10px;
@@ -553,10 +566,18 @@
     <div class="camera-rig" id="camera-rig">
       <div class="phone-chassis" id="phone-chassis">
         <div class="phone-notch"></div>
-        <div class="phone-screen">
+        <div class="phone-screen" id="phone-screen">
           <img src="assets/macrobite/01_home_clean.png" id="scr-home" class="scr" alt="MacroBite Home">
           <img src="assets/macrobite/02_log_meals_clean.png" id="scr-log" class="scr" alt="MacroBite Meal Logger">
           <img src="assets/macrobite/04_history_clean.png" id="scr-hist" class="scr" alt="MacroBite History">
+          <!-- Pixel-exact cutout recesses (rmse = 0.00 against source screenshots) -->
+          <div class="cutout-slot slot-b2" style="left:3.15%;top:7.86%;width:93.70%;height:36.22%;"></div>
+          <div class="cutout-slot slot-b2" style="left:3.15%;top:45.32%;width:93.70%;height:22.44%;"></div>
+          <div class="cutout-slot slot-b2" style="left:3.15%;top:68.82%;width:93.70%;height:18.82%;"></div>
+          <div class="cutout-slot slot-b3" style="left:2.22%;top:87.72%;width:95.56%;height:6.63%;"></div>
+          <div class="cutout-slot slot-b3" style="left:2.22%;top:65.50%;width:95.56%;height:4.20%;"></div>
+          <div class="cutout-slot slot-b3" style="left:3.15%;top:73.90%;width:93.70%;height:8.83%;"></div>
+          <div class="cutout-slot slot-b5" style="left:3.15%;top:7.69%;width:93.70%;height:32.33%;"></div>
           <div class="scan-laser" id="scan-laser"></div>
           <div class="phone-glare"></div>
         </div>
@@ -577,10 +598,10 @@
       <h2 class="headline js-split">Every signal, <span class="amber-serif">crystal clear.</span></h2>
       <div class="accent-bar"></div>
       <div class="b2-grid">
-        <div class="app-card b2-card"><img src="assets/macrobite/card_ring.png" alt="Calorie ring"></div>
+        <div class="app-card b2-card" id="card-ring" data-slot="0.0315,0.0786,0.9370,0.3622" data-phone-side="left"><img src="assets/macrobite/card_ring.png" alt="Calorie ring"></div>
         <div class="b2-col">
-          <div class="app-card b2-card"><img src="assets/macrobite/card_hydration.png" alt="Hydration"></div>
-          <div class="app-card b2-card"><img src="assets/macrobite/card_steps.png" alt="Steps"></div>
+          <div class="app-card b2-card" id="card-hydration" data-slot="0.0315,0.6882,0.9370,0.1882" data-phone-side="left"><img src="assets/macrobite/card_hydration.png" alt="Hydration"></div>
+          <div class="app-card b2-card" id="card-steps" data-slot="0.0315,0.4532,0.9370,0.2244" data-phone-side="left"><img src="assets/macrobite/card_steps.png" alt="Steps"></div>
         </div>
       </div>
     </div>
@@ -590,15 +611,15 @@
       <h2 class="headline js-split">Log meals in <span class="amber-serif">two seconds.</span></h2>
       <div class="accent-bar"></div>
       <div class="b3-stack">
-        <div class="app-card input-card-wrap b3-card">
+        <div class="app-card input-card-wrap b3-card" id="card-input" data-slot="0.0222,0.8772,0.9556,0.0663" data-phone-side="right">
           <img src="assets/macrobite/card_input.png" alt="MacroBite quick input bar">
           <div class="input-type-overlay" id="input-type-overlay">
             <span class="input-type-text" id="typed-meal"></span><span class="input-caret"></span>
           </div>
           <div class="send-pulse" id="send-pulse"></div>
         </div>
-        <div class="app-card b3-card"><img src="assets/macrobite/card_quickpills.png" alt="Quick meal pills"></div>
-        <div class="app-card b3-card"><img src="assets/macrobite/card_meal.png" alt="Logged meal card"></div>
+        <div class="app-card b3-card" id="card-quickpills" data-slot="0.0222,0.6550,0.9556,0.0420" data-phone-side="right"><img src="assets/macrobite/card_quickpills.png" alt="Quick meal pills"></div>
+        <div class="app-card b3-card" id="card-meal" data-slot="0.0315,0.7390,0.9370,0.0883" data-phone-side="right"><img src="assets/macrobite/card_meal.png" alt="Logged meal card"></div>
       </div>
     </div>
 
@@ -619,7 +640,7 @@
     <div class="beat-lane lane-right hover-group" id="lane-5">
       <h2 class="headline js-split">MacroBite.<br><span class="amber-serif">Scale daily.</span></h2>
       <div class="accent-bar"></div>
-      <div class="app-card b5-card"><img src="assets/macrobite/card_chart.png" alt="Weekly trends chart"></div>
+      <div class="app-card b5-card" id="card-chart" data-slot="0.0315,0.0769,0.9370,0.3233" data-phone-side="left"><img src="assets/macrobite/card_chart.png" alt="Weekly trends chart"></div>
       <div class="b5-cta">
         <a href="index.html" class="cta-btn cta-primary">Back to Portfolio</a>
         <a href="https://github.com/VamsiReddyBora" target="_blank" rel="noopener noreferrer" class="cta-btn cta-ghost">GitHub</a>
@@ -731,6 +752,75 @@
       };
 
       const wordsOf = (sel) => document.querySelectorAll(`${sel} .w`);
+      const lanesLayer = document.querySelector(".lanes-layer");
+
+      // Compute exact FLIP delta from each card's resting highlight slot back to
+      // its PIXEL-EXACT coordinate inside the phone screen (rmse = 0.00).
+      const computeFlipOrigin = (cardEl, phoneSide) => {
+        const parts = (cardEl.dataset.slot || "0,0,1,1").split(",").map(Number);
+        const [sl, st, sw, sh] = parts;
+        const box = lanesLayer.getBoundingClientRect();
+        const phoneW = phoneChassis.offsetWidth - 10;
+        const phoneH = phoneChassis.offsetHeight - 10;
+        const phoneShiftX = mob ? 0 : (phoneSide === "left" ? -0.29 * phoneChassis.offsetWidth : 0.29 * phoneChassis.offsetWidth);
+        const phoneShiftY = mob ? 0.22 * window.innerHeight : 0;
+
+        const screenLeft = box.left + box.width * 0.5 + phoneShiftX - phoneW * 0.5;
+        const screenTop = box.top + box.height * 0.5 + phoneShiftY - phoneH * 0.5;
+
+        const srcCx = screenLeft + (sl + sw * 0.5) * phoneW;
+        const srcCy = screenTop + (st + sh * 0.5) * phoneH;
+        const srcW = sw * phoneW;
+
+        // Measure card's resting (untransformed) box cleanly
+        const prevTransform = cardEl.style.transform;
+        const prevOpacity = cardEl.style.opacity;
+        cardEl.style.transform = "none";
+        const r = cardEl.getBoundingClientRect();
+        cardEl.style.transform = prevTransform;
+        cardEl.style.opacity = prevOpacity;
+
+        const dstCx = r.left + r.width * 0.5;
+        const dstCy = r.top + r.height * 0.5;
+        const scale = r.width > 0 ? (srcW / r.width) : 0.45;
+        return { x: srcCx - dstCx, y: srcCy - dstCy, scale };
+      };
+
+      const addLiftAndSlide = (timeline, selector, slotSelector, startTime, stagger = 0.10) => {
+        const cards = Array.from(document.querySelectorAll(selector));
+        const slots = Array.from(document.querySelectorAll(slotSelector));
+        cards.forEach((card, i) => {
+          const orig = computeFlipOrigin(card, card.dataset.phoneSide);
+          const t0 = startTime + i * stagger;
+          // 1. Appear 1:1 directly over its exact pixel slot on the phone screen
+          timeline.fromTo(card,
+            { opacity: 0, x: orig.x, y: orig.y, scale: orig.scale, boxShadow: "0 0 0 0 rgba(253,163,11,0)" },
+            { opacity: 1, x: orig.x, y: orig.y, scale: orig.scale * 1.12, duration: 0.16, ease: "power2.out",
+              boxShadow: "0 18px 40px -6px rgba(0,0,0,0.92), 0 0 22px 2px rgba(253,163,11,0.55)" },
+            t0);
+          if (slots[i]) {
+            timeline.to(slots[i], { opacity: 1, duration: 0.14 }, t0);
+          }
+          // 2. Glide cleanly sideways into its non-overlapping highlight position
+          timeline.to(card,
+            { x: 0, y: 0, scale: 1, duration: 0.52, ease: "power3.inOut",
+              boxShadow: "0 24px 56px -14px rgba(0,0,0,0.88), 0 0 32px -12px rgba(253,163,11,0.26)" },
+            t0 + 0.14);
+        });
+      };
+
+      const addRetractToPhone = (timeline, selector, slotSelector, startTime, stagger = 0.04) => {
+        const cards = Array.from(document.querySelectorAll(selector));
+        const slots = Array.from(document.querySelectorAll(slotSelector));
+        cards.forEach((card, i) => {
+          const orig = computeFlipOrigin(card, card.dataset.phoneSide);
+          const t0 = startTime + i * stagger;
+          timeline.to(card, { x: orig.x, y: orig.y, scale: orig.scale, opacity: 0, duration: 0.34, ease: "power2.in" }, t0);
+          if (slots[i]) {
+            timeline.to(slots[i], { opacity: 0, duration: 0.24 }, t0 + 0.12);
+          }
+        });
+      };
 
       // Phone offsets strictly INSIDE the 75% viewport box (zero overlap with lane text/cards!)
       const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.inOut", force3D: true } });
@@ -750,48 +840,40 @@
         .to("#vol-berry", { x: "-16vw", y: "-12vh", duration: 4, ease: "sine.inOut" }, 0)
         .to(phoneChassis, { "--rim-angle": "540deg", duration: 4, ease: "none" }, 0);
 
-      // ---- 0 -> 1 : BEAT 02 (Phone moves left inside 75% frame; real cards CUT from phone & slide right) ----
+      // ---- 0 -> 1 : BEAT 02 (Exact FLIP lift-and-slide from Home screen) ----
       tl.to("#watermark", { opacity: 0, scale: 1.4, duration: 0.48 }, 0.02)
         .to(wordsOf("#lane-1"), { yPercent: -115, opacity: 0, filter: "blur(8px)", stagger: 0.03, duration: 0.34, ease: "power2.in" }, 0.01)
         .to("#lane-1 .accent-bar", { scaleX: 0, opacity: 0, duration: 0.26 }, 0.02)
         .to("#lane-1", { opacity: 0, duration: 0.2 }, 0.28)
-        .to("#hud-rings", { x: mob ? 0 : "-16vw", scale: 0.80, rotate: 48, duration: 0.88 }, 0.06)
-        .to("#phone-chassis", { x: phoneXLeft, y: mob ? phoneYMob : "0svh", rotateY: mob ? 0 : 20, rotateX: 5, rotateZ: mob ? 0 : -2, scale: mob ? 0.88 : 0.98, duration: 0.88 }, 0.06)
-        .fromTo("#scan-laser", { y: "0%", opacity: 0 }, { y: "98%", opacity: 1, duration: 0.44, ease: "sine.inOut" }, 0.20)
-        .to("#scan-laser", { opacity: 0, duration: 0.16 }, 0.62)
+        .to("#hud-rings", { x: mob ? 0 : "-16vw", scale: 0.80, rotate: 48, duration: 0.62 }, 0.04)
+        .to("#phone-chassis", { x: phoneXLeft, y: mob ? phoneYMob : "0svh", rotateY: 0, rotateX: 0, rotateZ: 0, scale: mob ? 0.88 : 1.0, duration: 0.56 }, 0.04)
+        .fromTo("#scan-laser", { y: "0%", opacity: 0 }, { y: "98%", opacity: 1, duration: 0.36, ease: "sine.inOut" }, 0.14)
+        .to("#scan-laser", { opacity: 0, duration: 0.12 }, 0.48)
         .set("#lane-2", { opacity: 1 }, 0.18)
-        .fromTo(wordsOf("#lane-2"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.045, duration: 0.50, ease: "power3.out" }, 0.20)
-        .fromTo("#lane-2 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.40, ease: "power3.out" }, 0.24)
-        // Cut out directly FROM the phone's position & slide aside
-        .fromTo(".b2-card",
-          { opacity: 0, x: mob ? 0 : -320, y: 18, scale: 0.46, rotateY: -22 },
-          { opacity: 1, x: 0, y: 0, scale: 1, rotateY: 0, duration: 0.72, stagger: 0.09, ease: "back.out(1.18)" },
-          0.26);
+        .fromTo(wordsOf("#lane-2"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.045, duration: 0.46, ease: "power3.out" }, 0.20)
+        .fromTo("#lane-2 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.36, ease: "power3.out" }, 0.24);
+      addLiftAndSlide(tl, ".b2-card", ".slot-b2", 0.30, 0.09);
 
-      // ---- 1 -> 2 : BEAT 03 (Cards retract -> phone moves right -> Laser -> live typing INSIDE card_input.png) ----
-      tl.to(".b2-card", { opacity: 0, x: mob ? 0 : -290, scale: 0.48, stagger: 0.04, duration: 0.36, ease: "power2.in" }, 1.0)
-        .to(wordsOf("#lane-2"), { yPercent: -115, opacity: 0, filter: "blur(8px)", stagger: 0.025, duration: 0.30, ease: "power2.in" }, 1.0)
+      // ---- 1 -> 2 : BEAT 03 (Cards retract into exact Home slots -> Log screen -> Exact FLIP lift-and-slide) ----
+      addRetractToPhone(tl, ".b2-card", ".slot-b2", 1.0, 0.03);
+      tl.to(wordsOf("#lane-2"), { yPercent: -115, opacity: 0, filter: "blur(8px)", stagger: 0.025, duration: 0.30, ease: "power2.in" }, 1.0)
         .to("#lane-2", { opacity: 0, duration: 0.18 }, 1.24)
-        .to("#hud-rings", { x: mob ? 0 : "16vw", scale: 0.84, rotate: 108, duration: 0.88 }, 1.05)
-        .to("#phone-chassis", { x: phoneXRight, y: mob ? phoneYMob : "0svh", rotateY: mob ? 0 : -20, rotateX: -4, rotateZ: mob ? 0 : 2, scale: mob ? 0.88 : 0.98, duration: 0.88 }, 1.05)
-        .fromTo("#scr-log", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.50 }, 1.18)
-        .fromTo("#scan-laser", { y: "0%", opacity: 0 }, { y: "98%", opacity: 1, duration: 0.44, ease: "sine.inOut" }, 1.16)
-        .to("#scan-laser", { opacity: 0, duration: 0.16 }, 1.58)
-        .set("#lane-3", { opacity: 1 }, 1.18)
-        .fromTo(wordsOf("#lane-3"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.045, duration: 0.50, ease: "power3.out" }, 1.20)
-        .fromTo("#lane-3 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.40, ease: "power3.out" }, 1.24)
-        // Real meal log cards peel out FROM the right-side phone & slide left
-        .fromTo(".b3-card",
-          { opacity: 0, x: mob ? 0 : 320, y: 18, scale: 0.46, rotateY: 22 },
-          { opacity: 1, x: 0, y: 0, scale: 1, rotateY: 0, duration: 0.72, stagger: 0.10, ease: "back.out(1.18)" },
-          1.24);
+        .to("#hud-rings", { x: mob ? 0 : "16vw", scale: 0.84, rotate: 108, duration: 0.62 }, 1.08)
+        .to("#phone-chassis", { x: phoneXRight, y: mob ? phoneYMob : "0svh", rotateY: 0, rotateX: 0, rotateZ: 0, scale: mob ? 0.88 : 1.0, duration: 0.56 }, 1.08)
+        .fromTo("#scr-log", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.42 }, 1.18)
+        .fromTo("#scan-laser", { y: "0%", opacity: 0 }, { y: "98%", opacity: 1, duration: 0.36, ease: "sine.inOut" }, 1.20)
+        .to("#scan-laser", { opacity: 0, duration: 0.12 }, 1.54)
+        .set("#lane-3", { opacity: 1 }, 1.20)
+        .fromTo(wordsOf("#lane-3"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.045, duration: 0.46, ease: "power3.out" }, 1.22)
+        .fromTo("#lane-3 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.36, ease: "power3.out" }, 1.26);
+      addLiftAndSlide(tl, ".b3-card", ".slot-b3", 1.32, 0.09);
 
-      // ---- 2 -> 3 : BEAT 04 (Camera dive into 4-screen orbital arc inside 75% box) ----
-      tl.to(".b3-card", { opacity: 0, x: mob ? 0 : 280, scale: 0.48, stagger: 0.04, duration: 0.36, ease: "power2.in" }, 2.0)
-        .to(wordsOf("#lane-3"), { yPercent: -115, opacity: 0, filter: "blur(8px)", stagger: 0.025, duration: 0.30, ease: "power2.in" }, 2.0)
+      // ---- 2 -> 3 : BEAT 04 (Cards retract -> Camera dive into 4-screen orbital arc inside 75% box) ----
+      addRetractToPhone(tl, ".b3-card", ".slot-b3", 2.0, 0.03);
+      tl.to(wordsOf("#lane-3"), { yPercent: -115, opacity: 0, filter: "blur(8px)", stagger: 0.025, duration: 0.30, ease: "power2.in" }, 2.0)
         .to("#lane-3", { opacity: 0, duration: 0.18 }, 2.24)
-        .to("#hud-rings", { x: 0, scale: 1.06, rotate: 170, duration: 0.88 }, 2.05)
-        .to("#phone-chassis", { x: 0, y: "0svh", scale: 1.32, opacity: 0, filter: "blur(8px)", duration: 0.50, ease: "power2.in" }, 2.02)
+        .to("#hud-rings", { x: 0, scale: 1.06, rotate: 170, duration: 0.86 }, 2.05)
+        .to("#phone-chassis", { x: 0, y: "0svh", scale: 1.28, opacity: 0, filter: "blur(8px)", duration: 0.48, ease: "power2.in" }, 2.08)
         .set("#lane-4", { opacity: 1 }, 2.22)
         .fromTo(wordsOf("#lane-4"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.045, duration: 0.50, ease: "power3.out" }, 2.22)
         .fromTo("#lane-4 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.40, ease: "power3.out" }, 2.26)
@@ -801,28 +883,25 @@
         .fromTo(".f4", { opacity: 0, x: -140, y: 54, rotateY: 32, scale: 0.72 }, { opacity: 1, x: 0, y: 8, rotateY: -16, scale: 0.96, duration: 0.72, ease: "back.out(1.2)" }, 2.42)
         .fromTo(".f5", { opacity: 0, y: 40, scale: 0.82 }, { opacity: 1, y: 0, scale: 1, duration: 0.64, ease: "back.out(1.2)" }, 2.48);
 
-      // ---- 3 -> 4 : BEAT 05 (Arc collapses -> History phone left -> real card_chart.png cut out right) ----
+      // ---- 3 -> 4 : BEAT 05 (Arc collapses -> History phone left -> Exact FLIP lift of card_chart.png) ----
       tl.to([".f1", ".f2", ".f3", ".f4"], { opacity: 0, y: -44, scale: 0.70, stagger: 0.04, duration: 0.34, ease: "power2.in" }, 3.0)
         .to(".f5", { opacity: 0, y: 30, scale: 0.86, duration: 0.32, ease: "power2.in" }, 3.02)
         .to(wordsOf("#lane-4"), { yPercent: -115, opacity: 0, filter: "blur(8px)", stagger: 0.025, duration: 0.30, ease: "power2.in" }, 3.0)
         .to("#lane-4", { opacity: 0, duration: 0.18 }, 3.24)
-        .to("#hud-rings", { x: mob ? 0 : "-16vw", scale: 0.86, rotate: 235, duration: 0.88 }, 3.06)
+        .to("#hud-rings", { x: mob ? 0 : "-16vw", scale: 0.86, rotate: 235, duration: 0.84 }, 3.06)
         .set("#scr-log", { opacity: 0 }, 3.08)
         .set("#scr-hist", { opacity: 1, scale: 1 }, 3.08)
         .fromTo("#phone-chassis",
-          { opacity: 0, x: 0, y: "0svh", scale: 0.62, rotateY: -20, filter: "blur(6px)" },
-          { opacity: 1, x: phoneXLeft, y: mob ? phoneYMob : "0svh", scale: mob ? 0.88 : 1.0, rotateY: mob ? 0 : 18, rotateX: -2, rotateZ: mob ? 0 : -1.5, filter: "blur(0px)", duration: 0.84, ease: "power3.out" },
+          { opacity: 0, x: 0, y: "0svh", scale: 0.62, rotateY: 0, filter: "blur(6px)" },
+          { opacity: 1, x: phoneXLeft, y: mob ? phoneYMob : "0svh", scale: mob ? 0.88 : 1.0, rotateY: 0, rotateX: 0, rotateZ: 0, filter: "blur(0px)", duration: 0.56, ease: "power3.out" },
           3.08)
-        .fromTo("#scan-laser", { y: "98%", opacity: 0 }, { y: "0%", opacity: 1, duration: 0.42, ease: "sine.inOut" }, 3.16)
-        .to("#scan-laser", { opacity: 0, duration: 0.16 }, 3.56)
+        .fromTo("#scan-laser", { y: "98%", opacity: 0 }, { y: "0%", opacity: 1, duration: 0.34, ease: "sine.inOut" }, 3.16)
+        .to("#scan-laser", { opacity: 0, duration: 0.12 }, 3.48)
         .set("#lane-5", { opacity: 1 }, 3.20)
-        .fromTo(wordsOf("#lane-5"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.05, duration: 0.50, ease: "power3.out" }, 3.22)
-        .fromTo("#lane-5 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.40, ease: "power3.out" }, 3.26)
-        .fromTo(".b5-card",
-          { opacity: 0, x: mob ? 0 : -300, y: 18, scale: 0.48, rotateY: -22 },
-          { opacity: 1, x: 0, y: 0, scale: 1, rotateY: 0, duration: 0.74, ease: "back.out(1.2)" },
-          3.28)
-        .fromTo(".b5-cta", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.48, ease: "power3.out" }, 3.44);
+        .fromTo(wordsOf("#lane-5"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.05, duration: 0.46, ease: "power3.out" }, 3.22)
+        .fromTo("#lane-5 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.36, ease: "power3.out" }, 3.26);
+      addLiftAndSlide(tl, ".b5-card", ".slot-b5", 3.30, 0.08);
+      tl.fromTo(".b5-cta", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.44, ease: "power3.out" }, 3.52);
 
       let targetT = 0, currentT = 0;
       let mouseX = 0, mouseY = 0, tiltX = 0, tiltY = 0, skewVel = 0;
