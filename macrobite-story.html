@@ -300,12 +300,12 @@
     .beat-lane.is-live { pointer-events: auto; }
     /* Hero lane is immediately visible on first paint before any scroll */
     #lane-1 { opacity: 1; }
-    #lane-2 .w, #lane-3 .w, #lane-4 .w, #lane-5 .w {
+    #lane-2 .w, #lane-3 .w, #lane-4 .w, #lane-5 .w, #lane-6 .w {
       opacity: 0;
       filter: blur(9px);
       transform: translateY(20px);
     }
-    #lane-2 .accent-bar, #lane-3 .accent-bar, #lane-4 .accent-bar, #lane-5 .accent-bar {
+    #lane-2 .accent-bar, #lane-3 .accent-bar, #lane-4 .accent-bar, #lane-5 .accent-bar, #lane-6 .accent-bar {
       transform: scaleX(0);
     }
 
@@ -512,22 +512,10 @@
       margin: 22px auto 0;
     }
 
-    /* Beat 5 cinematic finale styling */
-    .finale-halo {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: min(860px, 120%);
-      height: min(560px, 120%);
-      transform: translate(-50%, -50%);
-      background: radial-gradient(ellipse at center, rgba(var(--amber-rgb), 0.16), rgba(192, 54, 77, 0.08) 45%, transparent 72%);
-      pointer-events: none;
-      z-index: -1;
-      opacity: 0;
-    }
+    /* Beat 5 clean trends slide */
     .b5-sub {
       margin-top: 2px;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
       font-size: clamp(13px, 1.1vw, 15px);
       font-weight: 500;
       color: rgba(253, 246, 233, 0.68);
@@ -536,34 +524,67 @@
       max-width: 440px;
       opacity: 0;
     }
-    .b5-card { width: min(100%, 416px); }
-    .b5-meta {
+    .b5-card { width: min(100%, 440px); }
+
+    /* Beat 6 Mirror Hero Bookend (matches Beat 1 symmetry) */
+    .lane-finale {
+      inset: 0;
       display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+    .b6-head {
+      width: min(760px, 96%);
+      text-align: center;
+    }
+    .b6-head .accent-bar {
+      margin-left: auto;
+      margin-right: auto;
+      transform-origin: center;
+      margin-bottom: 0;
+    }
+    .finale-halo {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(820px, 118%);
+      height: min(560px, 112%);
+      transform: translate(-50%, -50%);
+      background: radial-gradient(ellipse at center, rgba(var(--amber-rgb), 0.18), rgba(192, 54, 77, 0.09) 45%, transparent 72%);
+      pointer-events: none;
+      z-index: -1;
+      opacity: 0;
+    }
+    .b6-foot {
+      display: flex;
+      flex-direction: column;
       align-items: center;
       gap: 14px;
-      margin-top: 18px;
-      padding-top: 16px;
-      border-top: 1px solid rgba(253, 163, 11, 0.18);
-      max-width: 416px;
+    }
+    .b6-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
       font-family: "JetBrains Mono", monospace;
       font-size: 11px;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: rgba(253, 246, 233, 0.56);
+      color: rgba(253, 246, 233, 0.60);
       opacity: 0;
     }
-    .b5-meta span + span::before {
+    .b6-meta span + span::before {
       content: "·";
       margin-right: 14px;
       color: rgba(var(--amber-rgb), 0.65);
     }
-
-    /* Beat 5 CTAs */
-    .b5-cta {
+    .b6-cta {
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 12px;
-      margin-top: 16px;
       flex-wrap: wrap;
       opacity: 0;
     }
@@ -623,9 +644,9 @@
       .lane-right .accent-bar, .lane-left .accent-bar { margin-left: auto; margin-right: auto; }
       .fan-item { width: 20vw; border-radius: 12px; }
       .coach-bar { width: 92%; margin-top: 14px; }
-      .b5-cta { justify-content: center; }
-      .b5-sub, .b5-meta { margin-left: auto; margin-right: auto; text-align: center; justify-content: center; }
+      .b5-sub { margin-left: auto; margin-right: auto; text-align: center; }
       .b5-card { margin-left: auto; margin-right: auto; }
+      .b6-foot { gap: 10px; }
       .input-type-text { font-size: 11px; }
     }
   </style>
@@ -739,20 +760,30 @@
       <div class="app-card coach-bar f5"><img src="assets/macrobite/card_coach.png" width="1000" height="230" alt="AI Coach"></div>
     </div>
 
-    <!-- BEAT 05: Cinematic Finale Slide -->
+    <!-- BEAT 05: Clean Weekly Trends Feature Slide -->
     <div class="beat-lane lane-right hover-group" id="lane-5">
-      <div class="finale-halo" id="finale-halo" aria-hidden="true"></div>
-      <h2 class="headline js-split">MacroBite.<br><span class="amber-serif">Scale daily.</span></h2>
+      <h2 class="headline js-split">Trends,<br><span class="amber-serif">in focus.</span></h2>
       <div class="accent-bar"></div>
-      <p class="b5-sub">Native speed, exact macros, and adaptive weekly insight — built to log in seconds and run offline every day.</p>
+      <p class="b5-sub">Weekly intake at a glance — spot drift before it compounds.</p>
       <div class="app-card b5-card" id="card-chart" data-slot="0.037037,0.081714,0.925926,0.316254" data-slot-id="slot-chart" data-phone-side="left"><img src="assets/macrobite/card_chart.png" width="1000" height="716" alt="Weekly trends chart"></div>
-      <div class="b5-meta">
-        <span>MacroBite</span><span>Designed &amp; Built by Vamsi Reddy</span>
+    </div>
+
+    <!-- BEAT 06: Mirror Hero Bookend Finale -->
+    <div class="beat-lane lane-finale" id="lane-6">
+      <div class="finale-halo" id="finale-halo" aria-hidden="true"></div>
+      <div class="b6-head">
+        <h2 class="headline js-split">Track less. <span class="amber-serif">Live more.</span></h2>
+        <div class="accent-bar"></div>
       </div>
-      <div class="b5-cta">
-        <a href="index.html" class="cta-btn cta-primary">Back to Portfolio</a>
-        <a href="https://github.com/VamsiReddyBora" target="_blank" rel="noopener noreferrer" class="cta-btn cta-ghost">GitHub</a>
-        <button type="button" class="cta-replay" id="btn-replay">↑ Replay</button>
+      <div class="b6-foot">
+        <div class="b6-meta">
+          <span>MacroBite</span><span>Designed &amp; Built by Vamsi Reddy</span>
+        </div>
+        <div class="b6-cta">
+          <a href="index.html" class="cta-btn cta-primary">Back to Portfolio</a>
+          <a href="https://github.com/VamsiReddyBora" target="_blank" rel="noopener noreferrer" class="cta-btn cta-ghost">GitHub</a>
+          <button type="button" class="cta-replay" id="btn-replay">↑ Replay</button>
+        </div>
       </div>
     </div>
   </div>
@@ -760,7 +791,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script>
     (() => {
-      const MAX_T = 4;
+      const MAX_T = 5;
       const MEAL_STR = "2 chapati + dal + curd";
       let mob = window.matchMedia("(max-width: 900px)").matches;
 
@@ -977,7 +1008,7 @@
           "#phone-chassis", "#watermark", "#hud-rings", "#finale-halo",
           "#vol-amber", "#vol-berry", "#scr-home", "#scr-log", "#scr-hist",
           ".beat-lane", ".w", ".accent-bar", ".app-card", ".cutout-slot",
-          ".f1", ".f2", ".f3", ".f4", ".f5", ".b5-cta", ".b5-sub", ".b5-meta"
+          ".f1", ".f2", ".f3", ".f4", ".f5", ".b5-sub", ".b6-meta", ".b6-cta"
         ], { clearProps: "transform,opacity,filter,boxShadow" });
         void lanesLayer.offsetHeight;
 
@@ -995,16 +1026,16 @@
           .set("#lane-1", { opacity: 1 }, 0)
           .set(wordsOf("#lane-1"), { y: 0, opacity: 1, filter: "blur(0px)" }, 0)
           .set("#lane-1 .accent-bar", { scaleX: 1, opacity: 1 }, 0)
-          .set("#lane-2 .w, #lane-3 .w, #lane-4 .w, #lane-5 .w", { y: 20, opacity: 0, filter: "blur(9px)" }, 0)
-          .set(["#lane-2 .accent-bar", "#lane-3 .accent-bar", "#lane-4 .accent-bar", "#lane-5 .accent-bar"], { scaleX: 0 }, 0)
-          .set(["#lane-2", "#lane-3", "#lane-4", "#lane-5", ".app-card", ".cutout-slot", ".fan-item", ".coach-bar", ".b5-sub", ".b5-meta", ".b5-cta", "#finale-halo"], { opacity: 0 }, 0)
+          .set("#lane-2 .w, #lane-3 .w, #lane-4 .w, #lane-5 .w, #lane-6 .w", { y: 20, opacity: 0, filter: "blur(9px)" }, 0)
+          .set(["#lane-2 .accent-bar", "#lane-3 .accent-bar", "#lane-4 .accent-bar", "#lane-5 .accent-bar", "#lane-6 .accent-bar"], { scaleX: 0 }, 0)
+          .set(["#lane-2", "#lane-3", "#lane-4", "#lane-5", "#lane-6", ".app-card", ".cutout-slot", ".fan-item", ".coach-bar", ".b5-sub", ".b6-meta", ".b6-cta", "#finale-halo"], { opacity: 0 }, 0)
           .set("#watermark", { opacity: 0.90, scale: 1 }, 0)
           .set("#hud-rings", { scale: 0.90, x: 0, opacity: 0.42 }, 0);
 
         // Gentle ambient drift across entire timeline
-        tl.to("#vol-amber", { x: "18vw", y: "14vh", duration: 4, ease: "sine.inOut" }, 0)
-          .to("#vol-berry", { x: "-16vw", y: "-12vh", duration: 4, ease: "sine.inOut" }, 0)
-          .to(phoneChassis, { "--rim-angle": "540deg", duration: 4, ease: "none" }, 0);
+        tl.to("#vol-amber", { x: "18vw", y: "14vh", duration: 5, ease: "sine.inOut" }, 0)
+          .to("#vol-berry", { x: "-16vw", y: "-12vh", duration: 5, ease: "sine.inOut" }, 0)
+          .to(phoneChassis, { "--rim-angle": "630deg", duration: 5, ease: "none" }, 0);
 
         // ---- 0 -> 1 : BEAT 02 (Lane 1 fully exits by 0.22 -> phone parks left 0.20..0.44 -> Lane 2 reveals 0.28 -> cards lift 0.48..0.904) ----
         tl.to("#watermark", { opacity: 0, scale: 1.4, duration: 0.22 }, 0.00)
@@ -1050,7 +1081,7 @@
           .fromTo(".f4", { opacity: 0, x: -140, y: 54, rotateY: 32, scale: 0.72 }, { opacity: 1, x: 0, y: 8, rotateY: -16, scale: 0.96, duration: 0.34, ease: "back.out(1.2)", immediateRender: false }, 2.54)
           .fromTo(".f5", { opacity: 0, y: 40, scale: 0.82 }, { opacity: 1, y: 0, scale: 1, duration: 0.30, ease: "back.out(1.2)", immediateRender: false }, 2.58);
 
-        // ---- 3 -> 4 : BEAT 05 (Arc collapses 3.00..3.22 & Lane 4 exits by 3.20 -> History phone parks 3.22..3.44 -> Lane 5 reveals 3.26 -> chart lifts 3.46..3.784 -> Finale settled 3.94) ----
+        // ---- 3 -> 4 : BEAT 05 (Arc collapses 3.00..3.22 & Lane 4 exits by 3.20 -> History phone parks 3.22..3.44 -> Clean Trends slide settled 3.80) ----
         tl.to([".f1", ".f2", ".f3", ".f4"], { opacity: 0, y: -44, scale: 0.70, stagger: 0.02, duration: 0.16, ease: "power2.in", immediateRender: false }, 3.00)
           .to(".f5", { opacity: 0, y: 30, scale: 0.86, duration: 0.16, ease: "power2.in", immediateRender: false }, 3.00)
           .to(wordsOf("#lane-4"), { y: -22, opacity: 0, filter: "blur(8px)", stagger: 0.012, duration: 0.15, ease: "power2.in" }, 3.00)
@@ -1065,13 +1096,28 @@
             { opacity: 1, x: phoneXLeft, y: mob ? phoneYMob : "0svh", scale: mob ? 0.88 : 1.0, rotateY: 0, rotateX: 0, rotateZ: 0, filter: "blur(0px)", duration: 0.22, ease: "power3.out", immediateRender: false },
             3.22)
           .set("#lane-5", { opacity: 1 }, 3.26)
-          .fromTo("#finale-halo", { opacity: 0, scale: 0.82 }, { opacity: 1, scale: 1, duration: 0.42, ease: "power2.out", immediateRender: false }, 3.26)
           .fromTo(wordsOf("#lane-5"), { y: 20, opacity: 0, filter: "blur(9px)" }, { y: 0, opacity: 1, filter: "blur(0px)", stagger: 0.03, duration: 0.24, ease: "power3.out", immediateRender: false }, 3.26)
           .fromTo("#lane-5 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.20, ease: "power3.out", immediateRender: false }, 3.30)
           .fromTo(".b5-sub", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.22, ease: "power3.out", immediateRender: false }, 3.36);
         addLiftAndSlide(tl, ".b5-card", ".slot-b5", 3.46, 0.05, 0.08, 0.26);
-        tl.fromTo(".b5-meta", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.20, ease: "power3.out", immediateRender: false }, 3.66)
-          .fromTo(".b5-cta", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.22, ease: "power3.out", immediateRender: false }, 3.72);
+
+        // ---- 4 -> 5 : BEAT 06 (Mirror Hero Bookend — chart retracts 4.00..4.16 & Lane 5 exits by 4.20 -> phone returns center 4.20..4.50 -> Lane 6 reveals 4.34..4.92) ----
+        addRetractToPhone(tl, ".b5-card", ".slot-b5", 4.00, 0.02, 0.16);
+        tl.to(wordsOf("#lane-5"), { y: -22, opacity: 0, filter: "blur(8px)", stagger: 0.015, duration: 0.15, ease: "power2.in" }, 4.00)
+          .to("#lane-5 .accent-bar", { scaleX: 0, opacity: 0, duration: 0.12 }, 4.00)
+          .to(".b5-sub", { opacity: 0, y: -12, duration: 0.14, ease: "power2.in" }, 4.00)
+          .to("#lane-5", { opacity: 0, duration: 0.06, immediateRender: false }, 4.14)
+          .set("#lane-5", { opacity: 0 }, 4.20)
+          .to("#hud-rings", { x: 0, scale: 0.92, rotate: 300, opacity: 0.48, duration: 0.36 }, 4.20)
+          .to("#phone-chassis", { x: 0, y: mob ? "-2svh" : "-1.5svh", rotateY: 6, rotateX: 9, rotateZ: 0, scale: 0.76, opacity: 1, filter: "blur(0px)", duration: 0.30, ease: "power3.out" }, 4.20)
+          .to("#scr-hist", { opacity: 0, duration: 0.20, ease: "power2.inOut" }, 4.24)
+          .to("#watermark", { opacity: 0.90, scale: 1, duration: 0.36, ease: "power3.out", immediateRender: false }, 4.26)
+          .set("#lane-6", { opacity: 1 }, 4.34)
+          .fromTo("#finale-halo", { opacity: 0, scale: 0.84 }, { opacity: 1, scale: 1, duration: 0.44, ease: "power2.out", immediateRender: false }, 4.34)
+          .fromTo(wordsOf("#lane-6"), { y: 20, opacity: 0, filter: "blur(9px)" }, { y: 0, opacity: 1, filter: "blur(0px)", stagger: 0.025, duration: 0.24, ease: "power3.out", immediateRender: false }, 4.34)
+          .fromTo("#lane-6 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.20, ease: "power3.out", immediateRender: false }, 4.38)
+          .fromTo(".b6-meta", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.22, ease: "power3.out", immediateRender: false }, 4.60)
+          .fromTo(".b6-cta", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.24, ease: "power3.out", immediateRender: false }, 4.68);
 
         if (currentT === 0) {
           // GSAP skips tl.set(..., 0) when playhead starts at 0; nudge once so Frame 0 matches first scroll pixel-for-pixel.
@@ -1103,7 +1149,8 @@
           || (currentT > 0.98 && currentT < 1.22)
           || (currentT > 1.42 && currentT < 1.90)
           || (currentT > 1.98 && currentT < 2.20)
-          || (currentT > 3.42 && currentT < 3.82);
+          || (currentT > 3.42 && currentT < 3.82)
+          || (currentT > 3.98 && currentT < 4.20);
         const tiltMult = lifting ? 0 : 1;
         tiltX += (mouseY * -4.2 * tiltMult - tiltX) * 0.08;
         tiltY += (mouseX * 5.0 * tiltMult - tiltY) * 0.08;
