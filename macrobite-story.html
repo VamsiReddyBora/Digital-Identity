@@ -799,40 +799,40 @@
         return { x: srcCx - dstCx, y: srcCy - dstCy, scale };
       };
 
-      const addLiftAndSlide = (timeline, selector, slotSelector, startTime, stagger = 0.10) => {
+      const addLiftAndSlide = (timeline, selector, slotSelector, startTime, stagger = 0.06, liftDur = 0.10, slideDur = 0.34) => {
         const cards = Array.from(document.querySelectorAll(selector));
         const fallbackSlots = Array.from(document.querySelectorAll(slotSelector));
         cards.forEach((card, i) => {
           const orig = computeFlipOrigin(card, card.dataset.phoneSide);
           const slot = (card.dataset.slotId && document.getElementById(card.dataset.slotId)) || fallbackSlots[i];
           const t0 = startTime + i * stagger;
-          // 1. Appear 1:1 directly over its exact pixel slot on the phone screen
+          // 1. Appear EXACT 1:1 directly over its pixel slot on the parked phone screen
           timeline.fromTo(card,
             { opacity: 0, x: orig.x, y: orig.y, scale: orig.scale, boxShadow: "0 0 0 0 rgba(253,163,11,0)" },
-            { opacity: 1, x: orig.x, y: orig.y, scale: orig.scale * 1.12, duration: 0.16, ease: "power2.out",
+            { opacity: 1, x: orig.x, y: orig.y, scale: orig.scale * 1.03, duration: liftDur, ease: "power2.out",
               boxShadow: "0 18px 40px -6px rgba(0,0,0,0.92), 0 0 22px 2px rgba(253,163,11,0.55)" },
             t0);
           if (slot) {
-            timeline.to(slot, { opacity: 1, duration: 0.14 }, t0);
+            timeline.to(slot, { opacity: 1, duration: liftDur * 0.85 }, t0);
           }
           // 2. Glide cleanly sideways into its non-overlapping highlight position
           timeline.to(card,
-            { x: 0, y: 0, scale: 1, duration: 0.52, ease: "power3.inOut",
+            { x: 0, y: 0, scale: 1, duration: slideDur, ease: "power3.inOut",
               boxShadow: "0 24px 56px -14px rgba(0,0,0,0.88), 0 0 32px -12px rgba(253,163,11,0.26)" },
-            t0 + 0.14);
+            t0 + liftDur * 0.8);
         });
       };
 
-      const addRetractToPhone = (timeline, selector, slotSelector, startTime, stagger = 0.04) => {
+      const addRetractToPhone = (timeline, selector, slotSelector, startTime, stagger = 0.03, dur = 0.22) => {
         const cards = Array.from(document.querySelectorAll(selector));
         const fallbackSlots = Array.from(document.querySelectorAll(slotSelector));
         cards.forEach((card, i) => {
           const orig = computeFlipOrigin(card, card.dataset.phoneSide);
           const slot = (card.dataset.slotId && document.getElementById(card.dataset.slotId)) || fallbackSlots[i];
           const t0 = startTime + i * stagger;
-          timeline.to(card, { x: orig.x, y: orig.y, scale: orig.scale, opacity: 0, duration: 0.34, ease: "power2.in" }, t0);
+          timeline.to(card, { x: orig.x, y: orig.y, scale: orig.scale, opacity: 0, duration: dur, ease: "power2.in" }, t0);
           if (slot) {
-            timeline.to(slot, { opacity: 0, duration: 0.24 }, t0 + 0.12);
+            timeline.to(slot, { opacity: 0, duration: dur * 0.7 }, t0 + dur * 0.3);
           }
         });
       };
@@ -855,68 +855,68 @@
         .to("#vol-berry", { x: "-16vw", y: "-12vh", duration: 4, ease: "sine.inOut" }, 0)
         .to(phoneChassis, { "--rim-angle": "540deg", duration: 4, ease: "none" }, 0);
 
-      // ---- 0 -> 1 : BEAT 02 (Exact FLIP lift-and-slide from Home screen) ----
-      tl.to("#watermark", { opacity: 0, scale: 1.4, duration: 0.48 }, 0.02)
-        .to(wordsOf("#lane-1"), { yPercent: -115, opacity: 0, filter: "blur(8px)", stagger: 0.03, duration: 0.34, ease: "power2.in" }, 0.01)
-        .to("#lane-1 .accent-bar", { scaleX: 0, opacity: 0, duration: 0.26 }, 0.02)
-        .to("#lane-1", { opacity: 0, duration: 0.2 }, 0.28)
-        .to("#hud-rings", { x: mob ? 0 : "-16vw", scale: 0.80, rotate: 48, duration: 0.62 }, 0.04)
-        .to("#phone-chassis", { x: phoneXLeft, y: mob ? phoneYMob : "0svh", rotateY: 0, rotateX: 0, rotateZ: 0, scale: mob ? 0.88 : 1.0, duration: 0.56 }, 0.04)
-        .fromTo("#scan-laser", { y: "0%", opacity: 0 }, { y: "98%", opacity: 1, duration: 0.36, ease: "sine.inOut" }, 0.14)
-        .to("#scan-laser", { opacity: 0, duration: 0.12 }, 0.48)
-        .set("#lane-2", { opacity: 1 }, 0.18)
-        .fromTo(wordsOf("#lane-2"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.045, duration: 0.46, ease: "power3.out" }, 0.20)
-        .fromTo("#lane-2 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.36, ease: "power3.out" }, 0.24);
-      addLiftAndSlide(tl, ".b2-card", ".slot-b2", 0.30, 0.09);
+      // ---- 0 -> 1 : BEAT 02 (Phone parks first at t=0.34 -> exact 1:1 FLIP lift -> all settled by t=0.90) ----
+      tl.to("#watermark", { opacity: 0, scale: 1.4, duration: 0.36 }, 0.02)
+        .to(wordsOf("#lane-1"), { yPercent: -115, opacity: 0, filter: "blur(8px)", stagger: 0.025, duration: 0.26, ease: "power2.in" }, 0.01)
+        .to("#lane-1 .accent-bar", { scaleX: 0, opacity: 0, duration: 0.20 }, 0.02)
+        .to("#lane-1", { opacity: 0, duration: 0.14 }, 0.22)
+        .to("#hud-rings", { x: mob ? 0 : "-16vw", scale: 0.80, rotate: 48, duration: 0.44 }, 0.02)
+        .to("#phone-chassis", { x: phoneXLeft, y: mob ? phoneYMob : "0svh", rotateY: 0, rotateX: 0, rotateZ: 0, scale: mob ? 0.88 : 1.0, duration: 0.32, ease: "power3.out" }, 0.02)
+        .fromTo("#scan-laser", { y: "0%", opacity: 0 }, { y: "98%", opacity: 1, duration: 0.24, ease: "sine.inOut" }, 0.12)
+        .to("#scan-laser", { opacity: 0, duration: 0.10 }, 0.34)
+        .set("#lane-2", { opacity: 1 }, 0.16)
+        .fromTo(wordsOf("#lane-2"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.04, duration: 0.38, ease: "power3.out" }, 0.18)
+        .fromTo("#lane-2 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.28, ease: "power3.out" }, 0.22);
+      addLiftAndSlide(tl, ".b2-card", ".slot-b2", 0.36, 0.06, 0.10, 0.34);
 
-      // ---- 1 -> 2 : BEAT 03 (Cards retract into exact Home slots -> Log screen -> Exact FLIP lift-and-slide) ----
-      addRetractToPhone(tl, ".b2-card", ".slot-b2", 1.0, 0.03);
-      tl.to(wordsOf("#lane-2"), { yPercent: -115, opacity: 0, filter: "blur(8px)", stagger: 0.025, duration: 0.30, ease: "power2.in" }, 1.0)
-        .to("#lane-2", { opacity: 0, duration: 0.18 }, 1.24)
-        .to("#hud-rings", { x: mob ? 0 : "16vw", scale: 0.84, rotate: 108, duration: 0.62 }, 1.08)
-        .to("#phone-chassis", { x: phoneXRight, y: mob ? phoneYMob : "0svh", rotateY: 0, rotateX: 0, rotateZ: 0, scale: mob ? 0.88 : 1.0, duration: 0.56 }, 1.08)
-        .fromTo("#scr-log", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.42 }, 1.18)
-        .fromTo("#scan-laser", { y: "0%", opacity: 0 }, { y: "98%", opacity: 1, duration: 0.36, ease: "sine.inOut" }, 1.20)
-        .to("#scan-laser", { opacity: 0, duration: 0.12 }, 1.54)
+      // ---- 1 -> 2 : BEAT 03 (Cards retract into exact Home slots -> phone parks at t=1.42 -> exact FLIP lift -> settled by t=1.93) ----
+      addRetractToPhone(tl, ".b2-card", ".slot-b2", 1.0, 0.02, 0.18);
+      tl.to(wordsOf("#lane-2"), { yPercent: -115, opacity: 0, filter: "blur(8px)", stagger: 0.02, duration: 0.24, ease: "power2.in" }, 1.0)
+        .to("#lane-2", { opacity: 0, duration: 0.12 }, 1.20)
+        .to("#hud-rings", { x: mob ? 0 : "16vw", scale: 0.84, rotate: 108, duration: 0.44 }, 1.12)
+        .to("#phone-chassis", { x: phoneXRight, y: mob ? phoneYMob : "0svh", rotateY: 0, rotateX: 0, rotateZ: 0, scale: mob ? 0.88 : 1.0, duration: 0.30, ease: "power3.out" }, 1.12)
+        .fromTo("#scr-log", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.24 }, 1.18)
+        .fromTo("#scan-laser", { y: "0%", opacity: 0 }, { y: "98%", opacity: 1, duration: 0.24, ease: "sine.inOut" }, 1.22)
+        .to("#scan-laser", { opacity: 0, duration: 0.10 }, 1.44)
         .set("#lane-3", { opacity: 1 }, 1.20)
-        .fromTo(wordsOf("#lane-3"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.045, duration: 0.46, ease: "power3.out" }, 1.22)
-        .fromTo("#lane-3 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.36, ease: "power3.out" }, 1.26);
-      addLiftAndSlide(tl, ".b3-card", ".slot-b3", 1.32, 0.09);
+        .fromTo(wordsOf("#lane-3"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.04, duration: 0.36, ease: "power3.out" }, 1.22)
+        .fromTo("#lane-3 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.26, ease: "power3.out" }, 1.26);
+      addLiftAndSlide(tl, ".b3-card", ".slot-b3", 1.44, 0.05, 0.09, 0.32);
 
       // ---- 2 -> 3 : BEAT 04 (Cards retract -> Camera dive into 4-screen orbital arc inside 75% box) ----
-      addRetractToPhone(tl, ".b3-card", ".slot-b3", 2.0, 0.03);
-      tl.to(wordsOf("#lane-3"), { yPercent: -115, opacity: 0, filter: "blur(8px)", stagger: 0.025, duration: 0.30, ease: "power2.in" }, 2.0)
-        .to("#lane-3", { opacity: 0, duration: 0.18 }, 2.24)
-        .to("#hud-rings", { x: 0, scale: 1.06, rotate: 170, duration: 0.86 }, 2.05)
-        .to("#phone-chassis", { x: 0, y: "0svh", scale: 1.28, opacity: 0, filter: "blur(8px)", duration: 0.48, ease: "power2.in" }, 2.08)
+      addRetractToPhone(tl, ".b3-card", ".slot-b3", 2.0, 0.02, 0.18);
+      tl.to(wordsOf("#lane-3"), { yPercent: -115, opacity: 0, filter: "blur(8px)", stagger: 0.025, duration: 0.28, ease: "power2.in" }, 2.0)
+        .to("#lane-3", { opacity: 0, duration: 0.16 }, 2.22)
+        .to("#hud-rings", { x: 0, scale: 1.06, rotate: 170, duration: 0.78 }, 2.05)
+        .to("#phone-chassis", { x: 0, y: "0svh", scale: 1.28, opacity: 0, filter: "blur(8px)", duration: 0.44, ease: "power2.in" }, 2.08)
         .set("#lane-4", { opacity: 1 }, 2.22)
-        .fromTo(wordsOf("#lane-4"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.045, duration: 0.50, ease: "power3.out" }, 2.22)
-        .fromTo("#lane-4 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.40, ease: "power3.out" }, 2.26)
-        .fromTo(".f1", { opacity: 0, x: 140, y: 54, rotateY: -32, scale: 0.72 }, { opacity: 1, x: 0, y: 8, rotateY: 16, scale: 0.96, duration: 0.72, ease: "back.out(1.2)" }, 2.24)
-        .fromTo(".f2", { opacity: 0, x: 54, y: 64, rotateY: -18, scale: 0.78 }, { opacity: 1, x: 0, y: -12, rotateY: 7, scale: 1.04, duration: 0.72, ease: "back.out(1.2)" }, 2.30)
-        .fromTo(".f3", { opacity: 0, x: -54, y: 64, rotateY: 18, scale: 0.78 }, { opacity: 1, x: 0, y: -12, rotateY: -7, scale: 1.04, duration: 0.72, ease: "back.out(1.2)" }, 2.36)
-        .fromTo(".f4", { opacity: 0, x: -140, y: 54, rotateY: 32, scale: 0.72 }, { opacity: 1, x: 0, y: 8, rotateY: -16, scale: 0.96, duration: 0.72, ease: "back.out(1.2)" }, 2.42)
-        .fromTo(".f5", { opacity: 0, y: 40, scale: 0.82 }, { opacity: 1, y: 0, scale: 1, duration: 0.64, ease: "back.out(1.2)" }, 2.48);
+        .fromTo(wordsOf("#lane-4"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.04, duration: 0.42, ease: "power3.out" }, 2.22)
+        .fromTo("#lane-4 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.32, ease: "power3.out" }, 2.26)
+        .fromTo(".f1", { opacity: 0, x: 140, y: 54, rotateY: -32, scale: 0.72 }, { opacity: 1, x: 0, y: 8, rotateY: 16, scale: 0.96, duration: 0.56, ease: "back.out(1.2)" }, 2.24)
+        .fromTo(".f2", { opacity: 0, x: 54, y: 64, rotateY: -18, scale: 0.78 }, { opacity: 1, x: 0, y: -12, rotateY: 7, scale: 1.04, duration: 0.56, ease: "back.out(1.2)" }, 2.30)
+        .fromTo(".f3", { opacity: 0, x: -54, y: 64, rotateY: 18, scale: 0.78 }, { opacity: 1, x: 0, y: -12, rotateY: -7, scale: 1.04, duration: 0.56, ease: "back.out(1.2)" }, 2.36)
+        .fromTo(".f4", { opacity: 0, x: -140, y: 54, rotateY: 32, scale: 0.72 }, { opacity: 1, x: 0, y: 8, rotateY: -16, scale: 0.96, duration: 0.56, ease: "back.out(1.2)" }, 2.42)
+        .fromTo(".f5", { opacity: 0, y: 40, scale: 0.82 }, { opacity: 1, y: 0, scale: 1, duration: 0.50, ease: "back.out(1.2)" }, 2.46);
 
-      // ---- 3 -> 4 : BEAT 05 (Arc collapses -> History phone left -> Exact FLIP lift of card_chart.png) ----
-      tl.to([".f1", ".f2", ".f3", ".f4"], { opacity: 0, y: -44, scale: 0.70, stagger: 0.04, duration: 0.34, ease: "power2.in" }, 3.0)
-        .to(".f5", { opacity: 0, y: 30, scale: 0.86, duration: 0.32, ease: "power2.in" }, 3.02)
-        .to(wordsOf("#lane-4"), { yPercent: -115, opacity: 0, filter: "blur(8px)", stagger: 0.025, duration: 0.30, ease: "power2.in" }, 3.0)
-        .to("#lane-4", { opacity: 0, duration: 0.18 }, 3.24)
-        .to("#hud-rings", { x: mob ? 0 : "-16vw", scale: 0.86, rotate: 235, duration: 0.84 }, 3.06)
-        .set("#scr-log", { opacity: 0 }, 3.08)
-        .set("#scr-hist", { opacity: 1, scale: 1 }, 3.08)
+      // ---- 3 -> 4 : BEAT 05 (Arc collapses -> History phone parks at t=3.38 -> Exact FLIP lift -> settled by t=3.82) ----
+      tl.to([".f1", ".f2", ".f3", ".f4"], { opacity: 0, y: -44, scale: 0.70, stagger: 0.03, duration: 0.28, ease: "power2.in" }, 3.0)
+        .to(".f5", { opacity: 0, y: 30, scale: 0.86, duration: 0.26, ease: "power2.in" }, 3.02)
+        .to(wordsOf("#lane-4"), { yPercent: -115, opacity: 0, filter: "blur(8px)", stagger: 0.02, duration: 0.26, ease: "power2.in" }, 3.0)
+        .to("#lane-4", { opacity: 0, duration: 0.14 }, 3.20)
+        .to("#hud-rings", { x: mob ? 0 : "-16vw", scale: 0.86, rotate: 235, duration: 0.62 }, 3.06)
+        .set("#scr-log", { opacity: 0 }, 3.06)
+        .set("#scr-hist", { opacity: 1, scale: 1 }, 3.06)
         .fromTo("#phone-chassis",
           { opacity: 0, x: 0, y: "0svh", scale: 0.62, rotateY: 0, filter: "blur(6px)" },
-          { opacity: 1, x: phoneXLeft, y: mob ? phoneYMob : "0svh", scale: mob ? 0.88 : 1.0, rotateY: 0, rotateX: 0, rotateZ: 0, filter: "blur(0px)", duration: 0.56, ease: "power3.out" },
-          3.08)
-        .fromTo("#scan-laser", { y: "98%", opacity: 0 }, { y: "0%", opacity: 1, duration: 0.34, ease: "sine.inOut" }, 3.16)
-        .to("#scan-laser", { opacity: 0, duration: 0.12 }, 3.48)
-        .set("#lane-5", { opacity: 1 }, 3.20)
-        .fromTo(wordsOf("#lane-5"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.05, duration: 0.46, ease: "power3.out" }, 3.22)
-        .fromTo("#lane-5 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.36, ease: "power3.out" }, 3.26);
-      addLiftAndSlide(tl, ".b5-card", ".slot-b5", 3.30, 0.08);
-      tl.fromTo(".b5-cta", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.44, ease: "power3.out" }, 3.52);
+          { opacity: 1, x: phoneXLeft, y: mob ? phoneYMob : "0svh", scale: mob ? 0.88 : 1.0, rotateY: 0, rotateX: 0, rotateZ: 0, filter: "blur(0px)", duration: 0.32, ease: "power3.out" },
+          3.06)
+        .fromTo("#scan-laser", { y: "98%", opacity: 0 }, { y: "0%", opacity: 1, duration: 0.24, ease: "sine.inOut" }, 3.14)
+        .to("#scan-laser", { opacity: 0, duration: 0.10 }, 3.36)
+        .set("#lane-5", { opacity: 1 }, 3.18)
+        .fromTo(wordsOf("#lane-5"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.04, duration: 0.36, ease: "power3.out" }, 3.20)
+        .fromTo("#lane-5 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.28, ease: "power3.out" }, 3.24);
+      addLiftAndSlide(tl, ".b5-card", ".slot-b5", 3.40, 0.06, 0.10, 0.34);
+      tl.fromTo(".b5-cta", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 3.58);
 
       let targetT = 0, currentT = 0;
       let mouseX = 0, mouseY = 0, tiltX = 0, tiltY = 0, skewVel = 0;
