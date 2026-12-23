@@ -478,6 +478,9 @@
       margin: 22px auto 0;
     }
 
+    /* Beat 5 chart card sizing (balanced next to phone, not oversized) */
+    .b5-card { width: min(100%, 440px); }
+
     /* Beat 5 CTAs */
     .b5-cta {
       display: flex;
@@ -573,8 +576,8 @@
           <img src="assets/macrobite/04_history_clean.png" id="scr-hist" class="scr" alt="MacroBite History">
           <!-- Pixel-exact cutout recesses (rmse = 0.00 against 1080x2264 source screenshots) -->
           <div class="cutout-slot slot-b2" id="slot-ring" style="left:3.1481%;top:7.8622%;width:93.7037%;height:36.2191%;"></div>
-          <div class="cutout-slot slot-b2" id="slot-hydration" style="left:3.1481%;top:68.8163%;width:93.7037%;height:18.8163%;"></div>
           <div class="cutout-slot slot-b2" id="slot-steps" style="left:3.1481%;top:45.3180%;width:93.7037%;height:22.4382%;"></div>
+          <div class="cutout-slot slot-b2" id="slot-hydration" style="left:3.1481%;top:68.8163%;width:93.7037%;height:18.8163%;"></div>
           <div class="cutout-slot slot-b3" id="slot-input" style="left:2.22%;top:87.72%;width:95.56%;height:6.63%;"></div>
           <div class="cutout-slot slot-b3" id="slot-quickpills" style="left:2.22%;top:65.50%;width:95.56%;height:4.20%;"></div>
           <div class="cutout-slot slot-b3" id="slot-meal" style="left:3.15%;top:73.90%;width:93.70%;height:8.83%;"></div>
@@ -601,8 +604,8 @@
       <div class="b2-grid">
         <div class="app-card b2-card" id="card-ring" data-slot="0.031481,0.078622,0.937037,0.362191" data-slot-id="slot-ring" data-phone-side="left"><img src="assets/macrobite/card_ring.png" alt="Calorie ring"></div>
         <div class="b2-col">
-          <div class="app-card b2-card" id="card-hydration" data-slot="0.031481,0.688163,0.937037,0.188163" data-slot-id="slot-hydration" data-phone-side="left"><img src="assets/macrobite/card_hydration.png" alt="Hydration"></div>
           <div class="app-card b2-card" id="card-steps" data-slot="0.031481,0.453180,0.937037,0.224382" data-slot-id="slot-steps" data-phone-side="left"><img src="assets/macrobite/card_steps.png" alt="Steps"></div>
+          <div class="app-card b2-card" id="card-hydration" data-slot="0.031481,0.688163,0.937037,0.188163" data-slot-id="slot-hydration" data-phone-side="left"><img src="assets/macrobite/card_hydration.png" alt="Hydration"></div>
         </div>
       </div>
     </div>
