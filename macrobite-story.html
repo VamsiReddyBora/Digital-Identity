@@ -628,11 +628,19 @@
 
     @media (max-width: 900px) {
       :root {
-        --frame-w: 88vw;
-        --frame-h: 82svh;
-        --phone-h: min(42svh, 350px);
+        --frame-w: 92vw;
+        --frame-h: 88svh;
+        --phone-h: min(44svh, 360px);
         --phone-w: calc((var(--phone-h) - 10px) * 0.47703 + 10px);
       }
+      html, body { touch-action: none; }
+      .watermark {
+        font-size: clamp(46px, 16vw, 96px);
+        -webkit-text-stroke: 1px rgba(var(--amber-rgb), 0.22);
+      }
+      .hud-rings { width: min(86vw, 380px); height: min(86vw, 380px); }
+      .headline { font-size: clamp(24px, 6.8vw, 34px); line-height: 1.08; }
+      .accent-bar { width: 38px; margin: 10px auto 14px; }
       .lane-right, .lane-left {
         top: 0;
         left: 50%;
@@ -642,11 +650,33 @@
       }
       .lane-right .headline, .lane-left .headline { text-align: center; }
       .lane-right .accent-bar, .lane-left .accent-bar { margin-left: auto; margin-right: auto; }
-      .fan-item { width: 20vw; border-radius: 12px; }
-      .coach-bar { width: 92%; margin-top: 14px; }
-      .b5-sub { margin-left: auto; margin-right: auto; text-align: center; }
-      .b5-card { margin-left: auto; margin-right: auto; }
-      .b6-foot { gap: 10px; }
+      .b2-grid { grid-template-columns: 1.05fr 0.95fr; gap: 10px; }
+      .b2-col { gap: 10px; }
+      .b3-stack { gap: 11px; }
+      .app-card { border-radius: 9px; }
+      .cutout-slot { border-radius: 6px; }
+      .fan-stage { gap: 6px; margin-top: 4px; }
+      .fan-item { width: 21.5vw; border-radius: 11px; }
+      .coach-bar { width: 96%; margin-top: 14px; }
+      .b5-sub {
+        margin: 0 auto 12px;
+        font-size: 12.5px;
+        max-width: 300px;
+        text-align: center;
+      }
+      .b5-card { width: min(100%, 268px); margin-left: auto; margin-right: auto; }
+      .b6-head .headline { font-size: clamp(24px, 6.8vw, 34px); }
+      .b6-foot { gap: 10px; padding-bottom: env(safe-area-inset-bottom, 0px); }
+      .b6-meta {
+        font-size: 9.5px;
+        gap: 8px;
+        flex-wrap: nowrap;
+        white-space: nowrap;
+      }
+      .b6-meta span + span::before { margin-right: 8px; }
+      .b6-cta { gap: 8px; flex-wrap: nowrap; }
+      .cta-btn { height: 36px; padding: 0 14px; font-size: 12px; white-space: nowrap; }
+      .cta-replay { font-size: 11px; padding: 6px 8px; white-space: nowrap; }
       .input-type-text { font-size: 11px; }
     }
   </style>
@@ -912,10 +942,11 @@
         const [sl, st, sw, sh] = parts;
         const box = lanesLayer.getBoundingClientRect();
         const sr = scrEl.getBoundingClientRect();
-        const phoneW = sr.width;
-        const phoneH = sr.height;
+        const pScale = mob ? 0.88 : 1.0;
+        const phoneW = sr.width * pScale;
+        const phoneH = sr.height * pScale;
         const phoneShiftX = getPhoneShiftX(phoneSide);
-        const phoneShiftY = mob ? 0.22 * window.innerHeight : 0;
+        const phoneShiftY = mob ? 0.24 * window.innerHeight : 0;
 
         const screenLeft = box.left + box.width * 0.5 + phoneShiftX - phoneW * 0.5;
         const screenTop = box.top + box.height * 0.5 + phoneShiftY - phoneH * 0.5;
@@ -1014,12 +1045,12 @@
 
         const phoneXLeft = getPhoneShiftX("left");
         const phoneXRight = getPhoneShiftX("right");
-        const phoneYMob = "22svh";
+        const phoneYMob = "24svh";
 
         tl = gsap.timeline({ paused: true, defaults: { ease: "power3.inOut", force3D: true } });
 
         // Beat 1 is immediately visible on first paint — all later lanes strictly hidden at t=0
-        tl.set("#phone-chassis", { x: 0, y: mob ? "14svh" : "9svh", rotateY: -6, rotateX: 9, scale: 0.92, opacity: 1, filter: "blur(0px)" }, 0)
+        tl.set("#phone-chassis", { x: 0, y: mob ? "10svh" : "9svh", rotateY: -6, rotateX: 9, scale: mob ? 1.02 : 0.92, opacity: 1, filter: "blur(0px)" }, 0)
           .set("#scr-home", { opacity: 1 }, 0)
           .set("#scr-log", { opacity: 0 }, 0)
           .set("#scr-hist", { opacity: 0 }, 0)
@@ -1109,7 +1140,7 @@
           .to("#lane-5", { opacity: 0, duration: 0.06, immediateRender: false }, 4.14)
           .set("#lane-5", { opacity: 0 }, 4.20)
           .to("#hud-rings", { x: 0, scale: 0.92, rotate: 300, opacity: 0.48, duration: 0.36 }, 4.20)
-          .to("#phone-chassis", { x: 0, y: mob ? "-2svh" : "-1.5svh", rotateY: 6, rotateX: 9, rotateZ: 0, scale: 0.76, opacity: 1, filter: "blur(0px)", duration: 0.30, ease: "power3.out" }, 4.20)
+          .to("#phone-chassis", { x: 0, y: mob ? "0svh" : "-1.5svh", rotateY: 6, rotateX: 9, rotateZ: 0, scale: mob ? 0.90 : 0.76, opacity: 1, filter: "blur(0px)", duration: 0.30, ease: "power3.out" }, 4.20)
           .to("#scr-hist", { opacity: 0, duration: 0.20, ease: "power2.inOut" }, 4.24)
           .to("#watermark", { opacity: 0.90, scale: 1, duration: 0.36, ease: "power3.out", immediateRender: false }, 4.26)
           .set("#lane-6", { opacity: 1 }, 4.34)
@@ -1208,7 +1239,7 @@
         e.preventDefault();
         const dy = touchY - e.touches[0].clientY;
         touchY = e.touches[0].clientY;
-        targetT = Math.max(0, Math.min(MAX_T, targetT + dy * 0.0018));
+        targetT = Math.max(0, Math.min(MAX_T, targetT + dy * 0.0032));
       }, { passive: false });
       window.addEventListener("touchend", () => { touchY = null; });
 
