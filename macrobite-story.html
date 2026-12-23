@@ -282,15 +282,15 @@
       position: relative;
       width: var(--phone-w);
       height: var(--phone-h);
-      border-radius: 32px;
-      padding: 11px 9px;
+      border-radius: 26px;
+      padding: 5px;
       transform-style: preserve-3d;
       backface-visibility: hidden;
       will-change: transform, opacity;
-      background: linear-gradient(155deg, #3a2d1d 0%, #0e0a06 42%, #291e12 100%);
+      background: linear-gradient(155deg, #4b3923 0%, #120d08 42%, #362818 100%);
       box-shadow:
         0 44px 110px -18px rgba(0, 0, 0, 0.92),
-        0 0 0 1px rgba(255, 224, 168, 0.24) inset,
+        0 0 0 1px rgba(255, 224, 168, 0.26) inset,
         0 0 80px -16px rgba(var(--amber-rgb), 0.34);
     }
 
@@ -298,7 +298,7 @@
       content: "";
       position: absolute;
       inset: -1px;
-      border-radius: 33px;
+      border-radius: 27px;
       padding: 1.5px;
       background: linear-gradient(var(--rim-angle, 130deg), rgba(253, 163, 11, 0.72), transparent 34%, transparent 66%, rgba(192, 54, 77, 0.45));
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -311,21 +311,20 @@
       position: relative;
       width: 100%;
       height: 100%;
-      border-radius: 22px;
+      border-radius: 21px;
       overflow: hidden;
       background: #080503;
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
       transform: translateZ(0);
     }
 
-    /* Smooth GPU crossfade + micro-zoom screen layers (contain = zero edge truncation) */
+    /* Smooth GPU crossfade + micro-zoom screen layers (zero polygon raster noise!) */
     .scr {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: contain;
-      object-position: center center;
+      object-fit: cover;
+      object-position: top center;
       backface-visibility: hidden;
       transform: translateZ(0);
       will-change: opacity, transform;
@@ -350,11 +349,11 @@
 
     .phone-notch {
       position: absolute;
-      top: 16px;
+      top: 10px;
       left: 50%;
       transform: translateX(-50%);
-      width: 7px;
-      height: 7px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: #050301;
       border: 1px solid rgba(255, 224, 168, 0.22);
