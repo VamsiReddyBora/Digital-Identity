@@ -12,13 +12,12 @@
     :root {
       --bg: #080503;
       --ink: #fdf6e9;
-      --muted: rgba(253, 246, 233, 0.62);
       --amber: #fda30b;
       --amber-rgb: 253, 163, 11;
-      --amber-soft: #ffcf6e;
       --berry: #c0364d;
-      --line: rgba(253, 163, 11, 0.24);
-      --phone-h: min(64svh, 540px);
+      --frame-w: min(76vw, 1080px);
+      --frame-h: min(76svh, 660px);
+      --phone-h: min(56svh, 480px);
       --phone-w: calc(var(--phone-h) * 0.44985);
       --glare-x: 50%;
       --glare-y: 35%;
@@ -37,9 +36,8 @@
       overscroll-behavior: none;
       user-select: none;
     }
-    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
 
-    /* Single hairline scroll momentum indicator (zero chrome) */
+    /* Hairline top scroll progress bar only */
     .progress-rail {
       position: fixed;
       top: 0;
@@ -52,26 +50,24 @@
       pointer-events: none;
     }
 
-    /* Fullscreen pinned interactive stage */
+    /* Fixed full-bleed ambient backdrop (NO transform-style here so z-index is strictly respected!) */
     .stage {
       position: fixed;
       inset: 0;
       overflow: hidden;
-      perspective: 1650px;
       background:
-        radial-gradient(62vw 58vh at 50% 42%, rgba(var(--amber-rgb), 0.14), transparent 68%),
-        radial-gradient(50vw 44vh at 80% 82%, rgba(192, 54, 77, 0.14), transparent 66%),
+        radial-gradient(62vw 58vh at 50% 42%, rgba(var(--amber-rgb), 0.13), transparent 68%),
+        radial-gradient(50vw 44vh at 80% 82%, rgba(192, 54, 77, 0.13), transparent 66%),
         radial-gradient(48vw 46vh at 16% 14%, rgba(253, 163, 11, 0.09), transparent 64%),
         linear-gradient(180deg, #0b0704 0%, #070402 52%, #0e0704 100%);
     }
 
-    /* Subtle tactile cursor spotlight across the entire stage */
     .cursor-aura {
       position: absolute;
       inset: 0;
       z-index: 1;
       pointer-events: none;
-      background: radial-gradient(420px circle at var(--glare-x) var(--glare-y), rgba(var(--amber-rgb), 0.095), transparent 62%);
+      background: radial-gradient(400px circle at var(--glare-x) var(--glare-y), rgba(var(--amber-rgb), 0.09), transparent 62%);
       mix-blend-mode: screen;
     }
 
@@ -90,34 +86,33 @@
       filter: blur(115px);
       pointer-events: none;
       z-index: 1;
-      will-change: transform, opacity;
+      will-change: transform;
     }
     .vol-amber {
-      width: 48vw;
-      height: 48vw;
-      background: radial-gradient(circle, rgba(var(--amber-rgb), 0.28), transparent 68%);
-      top: -16vw;
+      width: 46vw;
+      height: 46vw;
+      background: radial-gradient(circle, rgba(var(--amber-rgb), 0.26), transparent 68%);
+      top: -15vw;
       left: 6vw;
     }
     .vol-berry {
-      width: 42vw;
-      height: 42vw;
-      background: radial-gradient(circle, rgba(192, 54, 77, 0.22), transparent 68%);
+      width: 40vw;
+      height: 40vw;
+      background: radial-gradient(circle, rgba(192, 54, 77, 0.20), transparent 68%);
       bottom: -14vw;
       right: 4vw;
     }
 
-    /* Orbital HUD rings */
     .hud-rings {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: min(80vmin, 760px);
-      height: min(80vmin, 760px);
+      width: min(72vmin, 660px);
+      height: min(72vmin, 660px);
       transform: translate(-50%, -50%);
       z-index: 3;
       pointer-events: none;
-      opacity: 0.45;
+      opacity: 0.42;
       will-change: transform, opacity;
     }
     .hud-rings svg { width: 100%; height: 100%; overflow: visible; }
@@ -134,33 +129,43 @@
       background: radial-gradient(ellipse at center, transparent 48%, rgba(4, 2, 1, 0.72) 100%);
     }
 
-    /* Velocity-reactive giant typography */
     .watermark {
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      font-size: clamp(72px, 16vw, 230px);
+      font-size: clamp(64px, 14.5vw, 200px);
       font-weight: 800;
       letter-spacing: -0.055em;
       line-height: 0.88;
       white-space: nowrap;
       color: transparent;
       -webkit-text-stroke: 1.2px rgba(var(--amber-rgb), 0.16);
-      text-shadow: 0 0 60px rgba(var(--amber-rgb), 0.08);
       z-index: 5;
       pointer-events: none;
       will-change: transform, opacity;
     }
 
-    /* ---- Continuous 3D Camera Rig & Motorola Edge 60 Pro Slim Frame ---- */
+    /* Strictly framed 75% viewport container */
+    .viewport-box {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: var(--frame-w);
+      height: var(--frame-h);
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* Phone layer: strictly BELOW beat-lanes (z-index 10 < 30) */
     .camera-rig {
       position: absolute;
       inset: 0;
       display: grid;
       place-items: center;
-      transform-style: preserve-3d;
-      z-index: 12;
+      perspective: 1450px;
+      z-index: 10;
       pointer-events: none;
       will-change: transform;
     }
@@ -176,9 +181,9 @@
       will-change: transform, opacity, filter;
       background: linear-gradient(155deg, #4b3923 0%, #120d08 42%, #362818 100%);
       box-shadow:
-        0 44px 110px -18px rgba(0, 0, 0, 0.94),
+        0 38px 90px -16px rgba(0, 0, 0, 0.94),
         0 0 0 1px rgba(255, 224, 168, 0.26) inset,
-        0 0 85px -14px rgba(var(--amber-rgb), 0.36);
+        0 0 74px -14px rgba(var(--amber-rgb), 0.34);
     }
 
     .phone-chassis::before {
@@ -192,19 +197,6 @@
       -webkit-mask-composite: xor;
       mask-composite: exclude;
       pointer-events: none;
-    }
-
-    /* Subtle cast shadow layer behind the phone for Z-depth explosion */
-    .phone-depth-plate {
-      position: absolute;
-      inset: 14px -10px -18px 10px;
-      border-radius: 28px;
-      background: rgba(var(--amber-rgb), 0.06);
-      border: 1px solid rgba(var(--amber-rgb), 0.14);
-      transform: translateZ(-44px);
-      pointer-events: none;
-      opacity: 0;
-      will-change: opacity, transform;
     }
 
     .phone-screen {
@@ -232,13 +224,12 @@
     #scr-log  { z-index: 2; opacity: 0; }
     #scr-hist { z-index: 3; opacity: 0; }
 
-    /* Cursor-reactive VisionOS glass glare */
     .phone-glare {
       position: absolute;
       inset: 0;
       z-index: 14;
       pointer-events: none;
-      background: radial-gradient(280px circle at var(--glare-x) var(--glare-y), rgba(255, 244, 214, 0.17), transparent 58%);
+      background: radial-gradient(240px circle at var(--glare-x) var(--glare-y), rgba(255, 244, 214, 0.16), transparent 58%);
       mix-blend-mode: screen;
     }
 
@@ -252,7 +243,7 @@
       opacity: 0;
       pointer-events: none;
       background: linear-gradient(90deg, transparent, #fda30b, #fff9de, #fda30b, transparent);
-      box-shadow: 0 0 26px 6px rgba(var(--amber-rgb), 0.78);
+      box-shadow: 0 0 24px 5px rgba(var(--amber-rgb), 0.78);
       will-change: transform, opacity;
     }
 
@@ -269,59 +260,62 @@
       z-index: 16;
     }
 
-    /* ---- Exploded Z-Space Beat Lanes ---- */
+    /* Text & real cut-out UI cards layer: STRICTLY z-index: 30 (never goes under phone!) */
+    .lanes-layer {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: var(--frame-w);
+      height: var(--frame-h);
+      z-index: 30;
+      pointer-events: none;
+    }
+
     .beat-lane {
       position: absolute;
-      z-index: 20;
-      pointer-events: none;
       opacity: 0;
-      transform-style: preserve-3d;
+      pointer-events: none;
       will-change: transform, opacity;
     }
     .beat-lane.is-live { pointer-events: auto; }
 
-    /* Beat 1: Hero centered above the tilted phone */
+    /* Non-overlapping layout strictly inside the 75% viewport box */
     .lane-hero {
-      top: 8.5svh;
+      top: 0;
       left: 50%;
       transform: translateX(-50%);
+      width: min(760px, 96%);
       text-align: center;
-      width: min(820px, 88vw);
     }
-
-    /* Beat 2: Right side exploded telemetry widgets */
     .lane-right {
       top: 50%;
-      right: clamp(28px, 6.5vw, 96px);
+      right: 0;
       transform: translateY(-50%);
-      width: min(460px, 42vw);
+      width: 56%;
     }
-
-    /* Beat 3: Left side live AI typing & meal burst */
     .lane-left {
       top: 50%;
-      left: clamp(28px, 6.5vw, 96px);
+      left: 0;
       transform: translateY(-50%);
-      width: min(450px, 42vw);
+      width: 56%;
     }
-
-    /* Beat 4: Centered orbital screen fan */
     .lane-center {
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: min(1040px, 88vw);
+      width: 100%;
       text-align: center;
     }
 
-    /* Masked kinetic typography (rise + blur-to-sharp) */
+    /* Masked kinetic headline typography */
     .headline {
-      font-size: clamp(30px, 4.2vw, 58px);
+      font-size: clamp(28px, 3.6vw, 50px);
       font-weight: 800;
-      line-height: 1.04;
+      line-height: 1.05;
       letter-spacing: -0.04em;
       color: var(--ink);
-      text-shadow: 0 18px 46px rgba(0, 0, 0, 0.72);
+      text-shadow: 0 12px 34px rgba(0, 0, 0, 0.78);
     }
     .headline .w-mask {
       display: inline-block;
@@ -345,10 +339,10 @@
       padding-right: 0.08em;
     }
     .accent-bar {
-      width: 52px;
+      width: 48px;
       height: 2.5px;
       border-radius: 2px;
-      margin: 14px 0 22px;
+      margin: 12px 0 20px;
       background: linear-gradient(90deg, var(--amber), var(--berry));
       box-shadow: 0 0 14px rgba(var(--amber-rgb), 0.72);
       transform-origin: left center;
@@ -356,228 +350,169 @@
     .lane-hero .accent-bar,
     .lane-center .accent-bar { margin-left: auto; margin-right: auto; transform-origin: center; }
 
-    /* ---- Magnetic Glass Floating Widget Cards (#1 Exploded UI + #5 Hover) ---- */
-    .float-card {
+    /* Real MacroBite UI Cut-Out Cards ONLY (no fake cards!) */
+    .app-card {
       position: relative;
       border-radius: 16px;
       overflow: hidden;
       border: 1px solid rgba(253, 163, 11, 0.28);
-      background: rgba(16, 10, 5, 0.78);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: #100c08;
       box-shadow:
-        0 26px 60px -16px rgba(0, 0, 0, 0.88),
-        0 0 36px -14px rgba(var(--amber-rgb), 0.26);
-      transform-style: preserve-3d;
+        0 24px 56px -14px rgba(0, 0, 0, 0.88),
+        0 0 32px -12px rgba(var(--amber-rgb), 0.26);
       will-change: transform, opacity;
-      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 260ms ease, box-shadow 260ms ease, opacity 260ms ease;
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease, box-shadow 260ms ease, opacity 240ms ease;
     }
-    .float-card::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: linear-gradient(125deg, rgba(255, 240, 200, 0.14), transparent 42%);
-      opacity: 0.65;
-    }
-    .float-card img { display: block; width: 100%; height: auto; }
-
-    /* Magnetic sibling dimming on hover */
-    .hover-group:hover .float-card:not(:hover) { opacity: 0.56; }
-    .float-card:hover {
-      border-color: rgba(253, 163, 11, 0.78);
+    .app-card img { display: block; width: 100%; height: auto; }
+    .hover-group:hover .app-card:not(:hover) { opacity: 0.62; }
+    .app-card:hover {
+      border-color: rgba(253, 163, 11, 0.82);
       box-shadow:
-        0 34px 72px -14px rgba(0, 0, 0, 0.92),
-        0 0 44px -8px rgba(var(--amber-rgb), 0.52);
+        0 30px 68px -12px rgba(0, 0, 0, 0.94),
+        0 0 42px -8px rgba(var(--amber-rgb), 0.50);
       z-index: 40;
     }
 
-    /* Live scroll-scrubbed telemetry strip (Beat 2) */
+    /* Beat 2 grid (real home screen cards cut out) */
     .b2-grid {
       display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
+      grid-template-columns: 1.04fr 0.96fr;
       gap: 12px;
       align-items: start;
     }
     .b2-col { display: flex; flex-direction: column; gap: 12px; }
-    .live-ring-wrap {
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .ring-svg { width: 66px; height: 66px; flex: 0 0 66px; transform: rotate(-90deg); }
-    .ring-track { fill: none; stroke: rgba(253, 163, 11, 0.16); stroke-width: 7; }
-    .ring-fill {
-      fill: none;
-      stroke: url(#amberGrad);
-      stroke-width: 7;
-      stroke-linecap: round;
-      stroke-dasharray: 169.65;
-      stroke-dashoffset: 169.65;
-      filter: drop-shadow(0 0 8px rgba(253, 163, 11, 0.65));
-    }
-    .live-metrics { flex: 1; display: flex; flex-direction: column; gap: 6px; }
-    .live-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-    .live-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-    .live-val { font-size: 17px; font-weight: 700; color: var(--amber-soft); font-variant-numeric: tabular-nums; }
-    .bar-track {
-      height: 5px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.08);
-      overflow: hidden;
-    }
-    .bar-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 99px;
-      background: linear-gradient(90deg, #fda30b, #ffdf8c);
-      box-shadow: 0 0 10px rgba(var(--amber-rgb), 0.7);
-    }
-    .wave-bar {
-      height: 100%;
-      width: 0%;
-      border-radius: 99px;
-      background: linear-gradient(90deg, #38bdf8, #7dd3fc);
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
-    }
 
-    /* Live scroll-scrubbed AI meal typing demo (Beat 3) */
+    /* Beat 3 stack (real input card with live typing INSIDE it + quickpills + meal card) */
     .b3-stack { display: flex; flex-direction: column; gap: 12px; }
-    .type-box {
-      padding: 13px 15px;
+    .input-card-wrap { position: relative; }
+    .input-type-overlay {
+      position: absolute;
+      left: 11.4%;
+      right: 29.5%;
+      top: 19%;
+      bottom: 19%;
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 13.5px;
-      color: var(--ink);
+      background: #111111;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+      padding: 0 2px;
     }
-    .type-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--amber);
-      box-shadow: 0 0 12px var(--amber);
-      flex: 0 0 8px;
+    .input-type-text {
+      color: #f6f2ea;
+      font-size: clamp(11px, 1.15vw, 15px);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      letter-spacing: -0.01em;
     }
-    .type-text { min-height: 1.3em; font-weight: 600; letter-spacing: -0.01em; }
-    .caret {
+    .input-caret {
       display: inline-block;
       width: 2px;
       height: 1.05em;
-      background: var(--amber);
-      vertical-align: text-bottom;
-      margin-left: 2px;
-      animation: blink 0.9s step-end infinite;
+      background: #fda30b;
+      margin-left: 1px;
+      flex: 0 0 2px;
+      animation: blink 0.85s step-end infinite;
     }
     @keyframes blink { 50% { opacity: 0; } }
 
-    .macro-burst {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .macro-pill {
-      padding: 6px 11px;
+    .send-pulse {
+      position: absolute;
+      right: 1.2%;
+      top: 12%;
+      bottom: 12%;
+      width: 10.5%;
       border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      color: #fff8ea;
-      background: rgba(253, 163, 11, 0.14);
-      border: 1px solid rgba(253, 163, 11, 0.42);
-      box-shadow: 0 8px 24px -8px rgba(var(--amber-rgb), 0.45);
-      will-change: transform, opacity;
-      font-variant-numeric: tabular-nums;
+      border: 2px solid rgba(253, 163, 11, 0.9);
+      box-shadow: 0 0 18px 4px rgba(253, 163, 11, 0.65);
+      opacity: 0;
+      pointer-events: none;
     }
-    .macro-pill.is-pro { border-color: rgba(56, 189, 248, 0.55); background: rgba(56, 189, 248, 0.14); }
-    .macro-pill.is-fat { border-color: rgba(225, 75, 102, 0.55); background: rgba(225, 75, 102, 0.14); }
 
-    /* Beat 4: 4-Screen Orbital Fan with Reflections */
+    /* Beat 4: 4-Screen orbital fan with amber reflections */
     .fan-stage {
-      position: relative;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      gap: clamp(10px, 1.8vw, 22px);
-      margin-top: 10px;
-      perspective: 1350px;
-      transform-style: preserve-3d;
+      gap: clamp(8px, 1.5vw, 18px);
+      margin-top: 8px;
+      perspective: 1250px;
     }
     .fan-item {
-      position: relative;
-      width: clamp(118px, 15.2vw, 188px);
-      border-radius: 18px;
+      width: clamp(104px, 13.8vw, 168px);
+      border-radius: 17px;
       overflow: hidden;
       border: 1px solid rgba(253, 163, 11, 0.34);
       background: #0d0804;
       box-shadow:
-        0 30px 70px -18px rgba(0, 0, 0, 0.92),
-        0 0 38px -12px rgba(var(--amber-rgb), 0.32);
+        0 26px 60px -16px rgba(0, 0, 0, 0.92),
+        0 0 34px -12px rgba(var(--amber-rgb), 0.30);
       will-change: transform, opacity;
-      -webkit-box-reflect: below 8px linear-gradient(transparent 72%, rgba(253, 163, 11, 0.18));
-      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease;
+      -webkit-box-reflect: below 6px linear-gradient(transparent 72%, rgba(253, 163, 11, 0.16));
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease;
     }
-    .fan-item:hover { border-color: rgba(253, 163, 11, 0.85); z-index: 30; }
+    .fan-item:hover { border-color: rgba(253, 163, 11, 0.85); z-index: 35; }
     .fan-item img { width: 100%; height: auto; display: block; }
     .coach-bar {
-      width: min(460px, 76vw);
-      margin: 26px auto 0;
+      width: min(440px, 78%);
+      margin: 22px auto 0;
     }
 
-    /* Beat 5: Finale Chart + CTAs */
+    /* Beat 5 CTAs */
     .b5-cta {
       display: flex;
       gap: 12px;
-      margin-top: 18px;
+      margin-top: 16px;
       flex-wrap: wrap;
     }
     .cta-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      height: 42px;
+      height: 40px;
       padding: 0 20px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 700;
       text-decoration: none;
-      letter-spacing: 0.01em;
       transition: transform 200ms ease, box-shadow 220ms ease, border-color 220ms ease;
     }
     .cta-primary {
       color: #0b0703;
       background: linear-gradient(120deg, #ffda83, #fda30b);
-      box-shadow: 0 12px 30px -10px rgba(var(--amber-rgb), 0.65);
+      box-shadow: 0 12px 30px -10px rgba(var(--amber-rgb), 0.62);
     }
-    .cta-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 38px -10px rgba(var(--amber-rgb), 0.85); }
+    .cta-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 36px -10px rgba(var(--amber-rgb), 0.85); }
     .cta-ghost {
       color: var(--ink);
       border: 1px solid rgba(253, 163, 11, 0.38);
-      background: rgba(16, 10, 5, 0.62);
+      background: rgba(16, 10, 5, 0.66);
       backdrop-filter: blur(14px);
     }
     .cta-ghost:hover { border-color: var(--amber); transform: translateY(-2px); }
 
     @media (max-width: 900px) {
       :root {
-        --phone-h: min(48svh, 400px);
+        --frame-w: 88vw;
+        --frame-h: 82svh;
+        --phone-h: min(42svh, 350px);
         --phone-w: calc(var(--phone-h) * 0.44985);
       }
-      .lane-hero { top: 6svh; }
       .lane-right, .lane-left {
-        top: 6svh;
+        top: 0;
         left: 50%;
         right: auto;
         transform: translateX(-50%);
-        width: 88vw;
+        width: 100%;
       }
-      .lane-right .accent-bar, .lane-left .accent-bar { margin-left: auto; margin-right: auto; }
       .lane-right .headline, .lane-left .headline { text-align: center; }
-      .b2-grid { grid-template-columns: 1fr 1fr; }
-      .fan-item { width: 21.5vw; border-radius: 13px; }
-      .coach-bar { width: 84vw; margin-top: 16px; }
+      .lane-right .accent-bar, .lane-left .accent-bar { margin-left: auto; margin-right: auto; }
+      .fan-item { width: 20vw; border-radius: 12px; }
+      .coach-bar { width: 92%; margin-top: 14px; }
       .b5-cta { justify-content: center; }
+      .input-type-text { font-size: 11px; }
     }
   </style>
 </head>
@@ -607,11 +542,12 @@
 
     <div class="vignette"></div>
     <div class="watermark" id="watermark">MACROBITE</div>
+  </main>
 
-    <!-- Continuous 3D Camera Rig & Motorola Edge 60 Pro Slim Frame -->
+  <!-- 75% Viewport Framed Phone Layer (strictly z-index: 10) -->
+  <div class="viewport-box">
     <div class="camera-rig" id="camera-rig">
       <div class="phone-chassis" id="phone-chassis">
-        <div class="phone-depth-plate" id="depth-plate"></div>
         <div class="phone-notch"></div>
         <div class="phone-screen">
           <img src="assets/macrobite/01_home_clean.png" id="scr-home" class="scr" alt="MacroBite Home">
@@ -622,72 +558,47 @@
         </div>
       </div>
     </div>
+  </div>
 
+  <!-- 75% Viewport Framed Text + Real App Cut-Out Cards Layer (strictly z-index: 30, always ABOVE phone) -->
+  <div class="lanes-layer">
     <!-- BEAT 01: Opening Hero -->
     <div class="beat-lane lane-hero is-live" id="lane-1">
       <h1 class="headline js-split">Nutrition, <span class="amber-serif">engineered</span> for speed.</h1>
       <div class="accent-bar"></div>
     </div>
 
-    <!-- BEAT 02: Exploded Home UI + Live Scroll-Scrubbed Ring/Bar Telemetry -->
+    <!-- BEAT 02: Real Home Screen Cards Cut Out & Slid Aside -->
     <div class="beat-lane lane-right hover-group" id="lane-2">
       <h2 class="headline js-split">Every signal, <span class="amber-serif">crystal clear.</span></h2>
       <div class="accent-bar"></div>
-      <div class="float-card live-ring-wrap b2-card" style="margin-bottom:12px;">
-        <svg class="ring-svg" viewBox="0 0 66 66">
-          <defs>
-            <linearGradient id="amberGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#fff0c0"/>
-              <stop offset="55%" stop-color="#fda30b"/>
-              <stop offset="100%" stop-color="#e06a2e"/>
-            </linearGradient>
-          </defs>
-          <circle class="ring-track" cx="33" cy="33" r="27"></circle>
-          <circle class="ring-fill" id="ring-fill" cx="33" cy="33" r="27"></circle>
-        </svg>
-        <div class="live-metrics">
-          <div class="live-row">
-            <span class="live-label mono">Energy</span>
-            <span class="live-val mono"><span id="tel-kcal">0</span> kcal</span>
-          </div>
-          <div class="bar-track"><div class="bar-fill" id="bar-pro"></div></div>
-          <div class="live-row">
-            <span class="live-label mono">Protein <span id="tel-pro">0g</span></span>
-            <span class="live-label mono">Water <span id="tel-water">0.0L</span></span>
-          </div>
-          <div class="bar-track"><div class="wave-bar" id="bar-water"></div></div>
-        </div>
-      </div>
       <div class="b2-grid">
-        <div class="float-card b2-card"><img src="assets/macrobite/card_ring.png" alt="Calorie ring widget"></div>
+        <div class="app-card b2-card"><img src="assets/macrobite/card_ring.png" alt="Calorie ring"></div>
         <div class="b2-col">
-          <div class="float-card b2-card"><img src="assets/macrobite/card_hydration.png" alt="Hydration widget"></div>
-          <div class="float-card b2-card"><img src="assets/macrobite/card_steps.png" alt="Steps widget"></div>
+          <div class="app-card b2-card"><img src="assets/macrobite/card_hydration.png" alt="Hydration"></div>
+          <div class="app-card b2-card"><img src="assets/macrobite/card_steps.png" alt="Steps"></div>
         </div>
       </div>
     </div>
 
-    <!-- BEAT 03: Live Scroll-Scrubbed Meal Typing + Scan + Macro Burst -->
+    <!-- BEAT 03: Real Meal Log Cards Cut Out + Live Typing INSIDE card_input.png -->
     <div class="beat-lane lane-left hover-group" id="lane-3">
       <h2 class="headline js-split">Log meals in <span class="amber-serif">two seconds.</span></h2>
       <div class="accent-bar"></div>
       <div class="b3-stack">
-        <div class="float-card type-box b3-card">
-          <span class="type-dot"></span>
-          <span class="type-text mono"><span id="typed-meal"></span><span class="caret"></span></span>
+        <div class="app-card input-card-wrap b3-card">
+          <img src="assets/macrobite/card_input.png" alt="MacroBite quick input bar">
+          <div class="input-type-overlay" id="input-type-overlay">
+            <span class="input-type-text" id="typed-meal"></span><span class="input-caret"></span>
+          </div>
+          <div class="send-pulse" id="send-pulse"></div>
         </div>
-        <div class="macro-burst" id="macro-burst">
-          <span class="macro-pill mono mp-1">358 kcal</span>
-          <span class="macro-pill is-pro mono mp-2">14g P</span>
-          <span class="macro-pill mono mp-3">48g C</span>
-          <span class="macro-pill is-fat mono mp-4">11g F</span>
-        </div>
-        <div class="float-card b3-card"><img src="assets/macrobite/card_meal.png" alt="Logged meal card"></div>
-        <div class="float-card b3-card"><img src="assets/macrobite/card_input.png" alt="Quick input bar"></div>
+        <div class="app-card b3-card"><img src="assets/macrobite/card_quickpills.png" alt="Quick meal pills"></div>
+        <div class="app-card b3-card"><img src="assets/macrobite/card_meal.png" alt="Logged meal card"></div>
       </div>
     </div>
 
-    <!-- BEAT 04: Orbital 4-Screen Fan with Reflections + Floating AI Coach -->
+    <!-- BEAT 04: Orbital 4-Screen Arc + Real Coach Card -->
     <div class="beat-lane lane-center hover-group" id="lane-4">
       <h2 class="headline js-split"><span class="amber-serif">Online &amp; offline.</span> Always instant.</h2>
       <div class="accent-bar"></div>
@@ -697,27 +608,26 @@
         <div class="fan-item f3"><img src="assets/macrobite/03_chat_clean.png" alt="AI Coach"></div>
         <div class="fan-item f4"><img src="assets/macrobite/04_history_clean.png" alt="History"></div>
       </div>
-      <div class="float-card coach-bar f5"><img src="assets/macrobite/card_coach.png" alt="AI Coach Card"></div>
+      <div class="app-card coach-bar f5"><img src="assets/macrobite/card_coach.png" alt="AI Coach"></div>
     </div>
 
-    <!-- BEAT 05: Re-Converged History & Trends Finale -->
+    <!-- BEAT 05: Real Weekly Trends Card Cut Out from History -->
     <div class="beat-lane lane-right hover-group" id="lane-5">
       <h2 class="headline js-split">MacroBite.<br><span class="amber-serif">Scale daily.</span></h2>
       <div class="accent-bar"></div>
-      <div class="float-card b5-card"><img src="assets/macrobite/card_chart.png" alt="Weekly trends chart"></div>
+      <div class="app-card b5-card"><img src="assets/macrobite/card_chart.png" alt="Weekly trends chart"></div>
       <div class="b5-cta">
         <a href="index.html" class="cta-btn cta-primary">Back to Portfolio</a>
         <a href="https://github.com/VamsiReddyBora" target="_blank" rel="noopener noreferrer" class="cta-btn cta-ghost">GitHub</a>
       </div>
     </div>
-  </main>
+  </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script>
     (() => {
       const MAX_T = 4;
-      const MEAL_STR = "2 chapati + 1/2 cup dal + curd";
-      const RING_CIRC = 169.65;
+      const MEAL_STR = "2 chapati + dal + curd";
       const mob = window.matchMedia("(max-width: 900px)").matches;
 
       const stage = document.getElementById("stage");
@@ -727,15 +637,11 @@
       const watermark = document.getElementById("watermark");
       const lanes = Array.from(document.querySelectorAll(".beat-lane"));
 
-      const ringFill = document.getElementById("ring-fill");
-      const barPro = document.getElementById("bar-pro");
-      const barWater = document.getElementById("bar-water");
-      const telKcal = document.getElementById("tel-kcal");
-      const telPro = document.getElementById("tel-pro");
-      const telWater = document.getElementById("tel-water");
+      const inputOverlay = document.getElementById("input-type-overlay");
       const typedMeal = document.getElementById("typed-meal");
+      const sendPulse = document.getElementById("send-pulse");
 
-      // Split headlines into masked words for kinetic reveal
+      // Split headlines into masked words for kinetic rise + blur-to-sharp reveal
       document.querySelectorAll(".js-split").forEach((el) => {
         const wrapNodes = (node) => {
           Array.from(node.childNodes).forEach((child) => {
@@ -764,7 +670,7 @@
         wrapNodes(el);
       });
 
-      // Velocity-reactive Amber Particle Canvas
+      // Velocity-reactive amber particle field
       const canvas = document.getElementById("fx-canvas");
       const ctx = canvas.getContext("2d");
       let cw = 0, ch = 0, scrollVel = 0;
@@ -775,25 +681,25 @@
       resizeCanvas();
       window.addEventListener("resize", resizeCanvas);
 
-      const COUNT = mob ? 38 : 78;
+      const COUNT = mob ? 34 : 70;
       const pts = Array.from({ length: COUNT }, () => ({
         x: Math.random(),
         y: Math.random(),
-        z: 0.25 + Math.random() * 0.95,
-        vx: (Math.random() - 0.5) * 0.00022,
-        vy: -0.0002 - Math.random() * 0.00034,
-        r: 1.0 + Math.random() * 2.2,
+        z: 0.25 + Math.random() * 0.9,
+        vx: (Math.random() - 0.5) * 0.0002,
+        vy: -0.00018 - Math.random() * 0.00032,
+        r: 1.0 + Math.random() * 2.1,
         berry: Math.random() < 0.22
       }));
 
       const drawParticles = () => {
         ctx.clearRect(0, 0, cw, ch);
-        const speedBoost = Math.min(4.8, Math.abs(scrollVel) * 165);
-        const streakLen = Math.min(28, Math.abs(scrollVel) * 650);
+        const speedBoost = Math.min(4.2, Math.abs(scrollVel) * 150);
+        const streakLen = Math.min(24, Math.abs(scrollVel) * 560);
         for (let i = 0; i < pts.length; i++) {
           const p = pts[i];
           p.x += p.vx;
-          p.y += p.vy * (1 + speedBoost) - scrollVel * p.z * 0.042;
+          p.y += p.vy * (1 + speedBoost) - scrollVel * p.z * 0.036;
           if (p.y < -0.05) p.y = 1.05;
           if (p.y > 1.05) p.y = -0.05;
           if (p.x < -0.05) p.x = 1.05;
@@ -801,7 +707,7 @@
 
           const px = p.x * cw;
           const py = p.y * ch;
-          const alpha = 0.22 + p.z * 0.44;
+          const alpha = 0.20 + p.z * 0.42;
           const col = p.berry ? `rgba(215, 62, 92, ${alpha})` : `rgba(253, 163, 11, ${alpha})`;
           ctx.fillStyle = col;
           ctx.strokeStyle = col;
@@ -817,147 +723,124 @@
             ctx.arc(px, py, p.r * p.z, 0, Math.PI * 2);
             ctx.fill();
           }
-
-          if (!mob && streakLen < 10) {
-            for (let j = i + 1; j < pts.length; j++) {
-              const q = pts[j];
-              const dx = px - q.x * cw;
-              const dy = py - q.y * ch;
-              const dist = dx * dx + dy * dy;
-              if (dist < 13500) {
-                ctx.strokeStyle = `rgba(253, 163, 11, ${(1 - dist / 13500) * 0.11})`;
-                ctx.lineWidth = 0.75;
-                ctx.beginPath();
-                ctx.moveTo(px, py);
-                ctx.lineTo(q.x * cw, q.y * ch);
-                ctx.stroke();
-              }
-            }
-          }
         }
       };
 
       const wordsOf = (sel) => document.querySelectorAll(`${sel} .w`);
 
-      // Build unified continuous 3D camera + exploded UI timeline
+      // Phone offsets strictly INSIDE the 75% viewport box (zero overlap with lane text/cards!)
       const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.inOut", force3D: true } });
-      const phoneXLeft = mob ? 0 : "-20vw";
-      const phoneXRight = mob ? 0 : "20vw";
-      const phoneYMob = "26svh";
+      const phoneXLeft = mob ? 0 : "-29%";
+      const phoneXRight = mob ? 0 : "29%";
+      const phoneYMob = "22svh";
 
-      // Frame 0: dramatic hero angle
-      tl.set("#phone-chassis", { x: 0, y: mob ? "14svh" : "11svh", rotateY: -8, rotateX: 12, scale: mob ? 0.94 : 0.92, opacity: 1, filter: "blur(0px)" }, 0)
+      // Frame 0 (Beat 01)
+      tl.set("#phone-chassis", { x: 0, y: mob ? "14svh" : "9svh", rotateY: -6, rotateX: 9, scale: mob ? 0.92 : 0.92, opacity: 1, filter: "blur(0px)" }, 0)
         .set("#lane-1", { opacity: 1 }, 0)
         .set(wordsOf("#lane-1"), { yPercent: 0, opacity: 1, filter: "blur(0px)" }, 0)
-        .set("#watermark", { opacity: 0.92, scale: 1 }, 0)
-        .set("#hud-rings", { scale: 0.92, x: 0, opacity: 0.44 }, 0);
+        .set("#watermark", { opacity: 0.90, scale: 1 }, 0)
+        .set("#hud-rings", { scale: 0.90, x: 0, opacity: 0.42 }, 0);
 
-      // Ambient drift across entire experience
-      tl.to("#vol-amber", { x: "22vw", y: "16vh", duration: 4, ease: "sine.inOut" }, 0)
-        .to("#vol-berry", { x: "-20vw", y: "-14vh", duration: 4, ease: "sine.inOut" }, 0)
+      // Gentle ambient drift across entire timeline
+      tl.to("#vol-amber", { x: "18vw", y: "14vh", duration: 4, ease: "sine.inOut" }, 0)
+        .to("#vol-berry", { x: "-16vw", y: "-12vh", duration: 4, ease: "sine.inOut" }, 0)
         .to(phoneChassis, { "--rim-angle": "540deg", duration: 4, ease: "none" }, 0);
 
-      // ---- 0 -> 1 : Explode Home Screen UI in 3D Z-space ----
-      tl.to("#watermark", { opacity: 0, scale: 1.48, duration: 0.5 }, 0.02)
+      // ---- 0 -> 1 : BEAT 02 (Phone moves left inside 75% frame; real cards CUT from phone & slide right) ----
+      tl.to("#watermark", { opacity: 0, scale: 1.4, duration: 0.48 }, 0.02)
         .to(wordsOf("#lane-1"), { yPercent: -115, opacity: 0, filter: "blur(8px)", stagger: 0.03, duration: 0.34, ease: "power2.in" }, 0.01)
-        .to("#lane-1 .accent-bar", { scaleX: 0, opacity: 0, duration: 0.28 }, 0.02)
+        .to("#lane-1 .accent-bar", { scaleX: 0, opacity: 0, duration: 0.26 }, 0.02)
         .to("#lane-1", { opacity: 0, duration: 0.2 }, 0.28)
-        .to("#hud-rings", { x: mob ? 0 : "-20vw", scale: 0.85, rotate: 52, duration: 0.9 }, 0.06)
-        .to("#phone-chassis", { x: phoneXLeft, y: mob ? phoneYMob : "2svh", rotateY: mob ? 0 : 28, rotateX: 8, rotateZ: mob ? 0 : -3, scale: mob ? 0.88 : 1.02, duration: 0.9 }, 0.06)
-        .to("#depth-plate", { opacity: 1, x: -16, y: 12, duration: 0.6 }, 0.16)
+        .to("#hud-rings", { x: mob ? 0 : "-16vw", scale: 0.80, rotate: 48, duration: 0.88 }, 0.06)
+        .to("#phone-chassis", { x: phoneXLeft, y: mob ? phoneYMob : "0svh", rotateY: mob ? 0 : 20, rotateX: 5, rotateZ: mob ? 0 : -2, scale: mob ? 0.88 : 0.98, duration: 0.88 }, 0.06)
+        .fromTo("#scan-laser", { y: "0%", opacity: 0 }, { y: "98%", opacity: 1, duration: 0.44, ease: "sine.inOut" }, 0.20)
+        .to("#scan-laser", { opacity: 0, duration: 0.16 }, 0.62)
         .set("#lane-2", { opacity: 1 }, 0.18)
-        .fromTo(wordsOf("#lane-2"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.045, duration: 0.52, ease: "power3.out" }, 0.20)
-        .fromTo("#lane-2 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.44, ease: "power3.out" }, 0.24)
-        // Explode cards outward FROM the phone position!
+        .fromTo(wordsOf("#lane-2"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.045, duration: 0.50, ease: "power3.out" }, 0.20)
+        .fromTo("#lane-2 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.40, ease: "power3.out" }, 0.24)
+        // Cut out directly FROM the phone's position & slide aside
         .fromTo(".b2-card",
-          { opacity: 0, x: mob ? 0 : -240, y: 34, z: -120, rotateY: -36, rotateX: 14, scale: 0.58 },
-          { opacity: 1, x: 0, y: 0, z: 0, rotateY: 0, rotateX: 0, scale: 1, duration: 0.76, stagger: 0.08, ease: "back.out(1.22)" },
-          0.22);
+          { opacity: 0, x: mob ? 0 : -320, y: 18, scale: 0.46, rotateY: -22 },
+          { opacity: 1, x: 0, y: 0, scale: 1, rotateY: 0, duration: 0.72, stagger: 0.09, ease: "back.out(1.18)" },
+          0.26);
 
-      // ---- 1 -> 2 : Snap back into phone -> Laser Scan -> Live AI Meal Typing ----
-      tl.to(".b2-card", { opacity: 0, x: mob ? 0 : -210, z: -90, rotateY: -28, scale: 0.62, stagger: 0.04, duration: 0.38, ease: "power2.in" }, 1.0)
-        .to(wordsOf("#lane-2"), { yPercent: -115, opacity: 0, filter: "blur(8px)", stagger: 0.025, duration: 0.32, ease: "power2.in" }, 1.0)
-        .to("#lane-2", { opacity: 0, duration: 0.2 }, 1.24)
-        .to("#depth-plate", { opacity: 0, duration: 0.3 }, 1.02)
-        .to("#hud-rings", { x: mob ? 0 : "20vw", scale: 0.88, rotate: 112, duration: 0.9 }, 1.05)
-        .to("#phone-chassis", { x: phoneXRight, y: mob ? phoneYMob : "2svh", rotateY: mob ? 0 : -28, rotateX: -5, rotateZ: mob ? 0 : 3, scale: mob ? 0.88 : 1.0, duration: 0.9 }, 1.05)
-        .fromTo("#scr-log", { opacity: 0, scale: 1.08, y: 14 }, { opacity: 1, scale: 1, y: 0, duration: 0.52 }, 1.18)
-        .fromTo("#scan-laser", { y: "0vh", opacity: 0 }, { y: "60vh", opacity: 1, duration: 0.48, ease: "sine.inOut" }, 1.16)
-        .to("#scan-laser", { opacity: 0, duration: 0.16 }, 1.62)
+      // ---- 1 -> 2 : BEAT 03 (Cards retract -> phone moves right -> Laser -> live typing INSIDE card_input.png) ----
+      tl.to(".b2-card", { opacity: 0, x: mob ? 0 : -290, scale: 0.48, stagger: 0.04, duration: 0.36, ease: "power2.in" }, 1.0)
+        .to(wordsOf("#lane-2"), { yPercent: -115, opacity: 0, filter: "blur(8px)", stagger: 0.025, duration: 0.30, ease: "power2.in" }, 1.0)
+        .to("#lane-2", { opacity: 0, duration: 0.18 }, 1.24)
+        .to("#hud-rings", { x: mob ? 0 : "16vw", scale: 0.84, rotate: 108, duration: 0.88 }, 1.05)
+        .to("#phone-chassis", { x: phoneXRight, y: mob ? phoneYMob : "0svh", rotateY: mob ? 0 : -20, rotateX: -4, rotateZ: mob ? 0 : 2, scale: mob ? 0.88 : 0.98, duration: 0.88 }, 1.05)
+        .fromTo("#scr-log", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.50 }, 1.18)
+        .fromTo("#scan-laser", { y: "0%", opacity: 0 }, { y: "98%", opacity: 1, duration: 0.44, ease: "sine.inOut" }, 1.16)
+        .to("#scan-laser", { opacity: 0, duration: 0.16 }, 1.58)
         .set("#lane-3", { opacity: 1 }, 1.18)
-        .fromTo(wordsOf("#lane-3"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.045, duration: 0.52, ease: "power3.out" }, 1.20)
-        .fromTo("#lane-3 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.44, ease: "power3.out" }, 1.24)
+        .fromTo(wordsOf("#lane-3"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.045, duration: 0.50, ease: "power3.out" }, 1.20)
+        .fromTo("#lane-3 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.40, ease: "power3.out" }, 1.24)
+        // Real meal log cards peel out FROM the right-side phone & slide left
         .fromTo(".b3-card",
-          { opacity: 0, x: mob ? 0 : 230, y: 30, z: -110, rotateY: 36, rotateZ: -3, scale: 0.58 },
-          { opacity: 1, x: 0, y: 0, z: 0, rotateY: 0, rotateZ: 0, scale: 1, duration: 0.76, stagger: 0.09, ease: "back.out(1.22)" },
-          1.22)
-        .fromTo(".macro-pill",
-          { opacity: 0, y: 18, scale: 0.65 },
-          { opacity: 1, y: 0, scale: 1, stagger: 0.07, duration: 0.36, ease: "back.out(1.8)" },
-          1.55);
+          { opacity: 0, x: mob ? 0 : 320, y: 18, scale: 0.46, rotateY: 22 },
+          { opacity: 1, x: 0, y: 0, scale: 1, rotateY: 0, duration: 0.72, stagger: 0.10, ease: "back.out(1.18)" },
+          1.24);
 
-      // ---- 2 -> 3 : Continuous Camera Dive THROUGH phone into Orbital 4-Screen Arc ----
-      tl.to(".b3-card", { opacity: 0, x: mob ? 0 : 200, scale: 0.62, stagger: 0.04, duration: 0.36, ease: "power2.in" }, 2.0)
-        .to(".macro-pill", { opacity: 0, y: -14, scale: 0.7, stagger: 0.03, duration: 0.28, ease: "power2.in" }, 2.0)
-        .to(wordsOf("#lane-3"), { yPercent: -115, opacity: 0, filter: "blur(8px)", stagger: 0.025, duration: 0.32, ease: "power2.in" }, 2.0)
-        .to("#lane-3", { opacity: 0, duration: 0.2 }, 2.24)
-        .to("#hud-rings", { x: 0, scale: 1.24, rotate: 180, duration: 0.9 }, 2.05)
-        // Dramatic Z-dive past camera
-        .to("#phone-chassis", { x: 0, y: "0svh", scale: 2.05, rotateX: 22, rotateY: 0, opacity: 0, filter: "blur(10px)", duration: 0.56, ease: "power2.in" }, 2.02)
+      // ---- 2 -> 3 : BEAT 04 (Camera dive into 4-screen orbital arc inside 75% box) ----
+      tl.to(".b3-card", { opacity: 0, x: mob ? 0 : 280, scale: 0.48, stagger: 0.04, duration: 0.36, ease: "power2.in" }, 2.0)
+        .to(wordsOf("#lane-3"), { yPercent: -115, opacity: 0, filter: "blur(8px)", stagger: 0.025, duration: 0.30, ease: "power2.in" }, 2.0)
+        .to("#lane-3", { opacity: 0, duration: 0.18 }, 2.24)
+        .to("#hud-rings", { x: 0, scale: 1.06, rotate: 170, duration: 0.88 }, 2.05)
+        .to("#phone-chassis", { x: 0, y: "0svh", scale: 1.32, opacity: 0, filter: "blur(8px)", duration: 0.50, ease: "power2.in" }, 2.02)
         .set("#lane-4", { opacity: 1 }, 2.22)
-        .fromTo(wordsOf("#lane-4"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.045, duration: 0.52, ease: "power3.out" }, 2.22)
-        .fromTo("#lane-4 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.44, ease: "power3.out" }, 2.26)
-        .fromTo(".f1", { opacity: 0, x: 180, y: 76, rotateY: -44, rotateZ: -12, scale: 0.66 }, { opacity: 1, x: 0, y: 12, rotateY: 20, rotateZ: -3.5, scale: 0.95, duration: 0.78, ease: "back.out(1.22)" }, 2.24)
-        .fromTo(".f2", { opacity: 0, x: 70, y: 86, rotateY: -26, rotateZ: -6, scale: 0.74 }, { opacity: 1, x: 0, y: -16, rotateY: 9, rotateZ: -1, scale: 1.05, duration: 0.78, ease: "back.out(1.22)" }, 2.30)
-        .fromTo(".f3", { opacity: 0, x: -70, y: 86, rotateY: 26, rotateZ: 6, scale: 0.74 }, { opacity: 1, x: 0, y: -16, rotateY: -9, rotateZ: 1, scale: 1.05, duration: 0.78, ease: "back.out(1.22)" }, 2.36)
-        .fromTo(".f4", { opacity: 0, x: -180, y: 76, rotateY: 44, rotateZ: 12, scale: 0.66 }, { opacity: 1, x: 0, y: 12, rotateY: -20, rotateZ: 3.5, scale: 0.95, duration: 0.78, ease: "back.out(1.22)" }, 2.42)
-        .fromTo(".f5", { opacity: 0, y: 54, rotateX: -28, scale: 0.80 }, { opacity: 1, y: 0, rotateX: 0, scale: 1, duration: 0.68, ease: "back.out(1.22)" }, 2.48);
+        .fromTo(wordsOf("#lane-4"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.045, duration: 0.50, ease: "power3.out" }, 2.22)
+        .fromTo("#lane-4 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.40, ease: "power3.out" }, 2.26)
+        .fromTo(".f1", { opacity: 0, x: 140, y: 54, rotateY: -32, scale: 0.72 }, { opacity: 1, x: 0, y: 8, rotateY: 16, scale: 0.96, duration: 0.72, ease: "back.out(1.2)" }, 2.24)
+        .fromTo(".f2", { opacity: 0, x: 54, y: 64, rotateY: -18, scale: 0.78 }, { opacity: 1, x: 0, y: -12, rotateY: 7, scale: 1.04, duration: 0.72, ease: "back.out(1.2)" }, 2.30)
+        .fromTo(".f3", { opacity: 0, x: -54, y: 64, rotateY: 18, scale: 0.78 }, { opacity: 1, x: 0, y: -12, rotateY: -7, scale: 1.04, duration: 0.72, ease: "back.out(1.2)" }, 2.36)
+        .fromTo(".f4", { opacity: 0, x: -140, y: 54, rotateY: 32, scale: 0.72 }, { opacity: 1, x: 0, y: 8, rotateY: -16, scale: 0.96, duration: 0.72, ease: "back.out(1.2)" }, 2.42)
+        .fromTo(".f5", { opacity: 0, y: 40, scale: 0.82 }, { opacity: 1, y: 0, scale: 1, duration: 0.64, ease: "back.out(1.2)" }, 2.48);
 
-      // ---- 3 -> 4 : Orbital Arc collapses back into History Phone + Chart Peels Out ----
-      tl.to([".f1", ".f2", ".f3", ".f4"], { opacity: 0, y: -58, scale: 0.66, stagger: 0.04, duration: 0.36, ease: "power2.in" }, 3.0)
-        .to(".f5", { opacity: 0, y: 38, scale: 0.84, duration: 0.34, ease: "power2.in" }, 3.02)
-        .to(wordsOf("#lane-4"), { yPercent: -115, opacity: 0, filter: "blur(8px)", stagger: 0.025, duration: 0.32, ease: "power2.in" }, 3.0)
-        .to("#lane-4", { opacity: 0, duration: 0.2 }, 3.24)
-        .to("#hud-rings", { x: mob ? 0 : "-20vw", scale: 0.94, rotate: 245, duration: 0.9 }, 3.06)
+      // ---- 3 -> 4 : BEAT 05 (Arc collapses -> History phone left -> real card_chart.png cut out right) ----
+      tl.to([".f1", ".f2", ".f3", ".f4"], { opacity: 0, y: -44, scale: 0.70, stagger: 0.04, duration: 0.34, ease: "power2.in" }, 3.0)
+        .to(".f5", { opacity: 0, y: 30, scale: 0.86, duration: 0.32, ease: "power2.in" }, 3.02)
+        .to(wordsOf("#lane-4"), { yPercent: -115, opacity: 0, filter: "blur(8px)", stagger: 0.025, duration: 0.30, ease: "power2.in" }, 3.0)
+        .to("#lane-4", { opacity: 0, duration: 0.18 }, 3.24)
+        .to("#hud-rings", { x: mob ? 0 : "-16vw", scale: 0.86, rotate: 235, duration: 0.88 }, 3.06)
         .set("#scr-log", { opacity: 0 }, 3.08)
         .set("#scr-hist", { opacity: 1, scale: 1 }, 3.08)
         .fromTo("#phone-chassis",
-          { opacity: 0, x: 0, y: "0svh", scale: 0.52, rotateY: -26, rotateX: 16, filter: "blur(8px)" },
-          { opacity: 1, x: phoneXLeft, y: mob ? phoneYMob : "2svh", scale: mob ? 0.88 : 1.03, rotateY: mob ? 0 : 22, rotateX: -3, rotateZ: mob ? 0 : -2, filter: "blur(0px)", duration: 0.88, ease: "power3.out" },
+          { opacity: 0, x: 0, y: "0svh", scale: 0.62, rotateY: -20, filter: "blur(6px)" },
+          { opacity: 1, x: phoneXLeft, y: mob ? phoneYMob : "0svh", scale: mob ? 0.88 : 1.0, rotateY: mob ? 0 : 18, rotateX: -2, rotateZ: mob ? 0 : -1.5, filter: "blur(0px)", duration: 0.84, ease: "power3.out" },
           3.08)
-        .fromTo("#scan-laser", { y: "60vh", opacity: 0 }, { y: "0vh", opacity: 1, duration: 0.44, ease: "sine.inOut" }, 3.16)
-        .to("#scan-laser", { opacity: 0, duration: 0.16 }, 3.58)
+        .fromTo("#scan-laser", { y: "98%", opacity: 0 }, { y: "0%", opacity: 1, duration: 0.42, ease: "sine.inOut" }, 3.16)
+        .to("#scan-laser", { opacity: 0, duration: 0.16 }, 3.56)
         .set("#lane-5", { opacity: 1 }, 3.20)
-        .fromTo(wordsOf("#lane-5"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.05, duration: 0.54, ease: "power3.out" }, 3.22)
-        .fromTo("#lane-5 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.44, ease: "power3.out" }, 3.26)
+        .fromTo(wordsOf("#lane-5"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.05, duration: 0.50, ease: "power3.out" }, 3.22)
+        .fromTo("#lane-5 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.40, ease: "power3.out" }, 3.26)
         .fromTo(".b5-card",
-          { opacity: 0, x: mob ? 0 : -220, y: 28, rotateY: -34, scale: 0.60 },
-          { opacity: 1, x: 0, y: 0, rotateY: 0, scale: 1, duration: 0.78, ease: "back.out(1.24)" },
+          { opacity: 0, x: mob ? 0 : -300, y: 18, scale: 0.48, rotateY: -22 },
+          { opacity: 1, x: 0, y: 0, scale: 1, rotateY: 0, duration: 0.74, ease: "back.out(1.2)" },
           3.28)
-        .fromTo(".b5-cta", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 3.44);
+        .fromTo(".b5-cta", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.48, ease: "power3.out" }, 3.44);
 
-      // Smooth inertial scroll state
       let targetT = 0, currentT = 0;
-      let mouseX = 0, mouseY = 0, tiltX = 0, tiltY = 0;
-      let skewVel = 0;
+      let mouseX = 0, mouseY = 0, tiltX = 0, tiltY = 0, skewVel = 0;
 
-      const syncLiveDemo = (val) => {
+      const syncLiveUI = (val) => {
         progressRail.style.width = `${((val / MAX_T) * 100).toFixed(2)}%`;
         const idx = Math.max(0, Math.min(MAX_T, Math.round(val)));
         lanes.forEach((ln, i) => ln.classList.toggle("is-live", i === idx));
 
-        // Beat 2 live scroll-scrubbed ring / protein / hydration
-        const b2 = Math.max(0, Math.min(1, (val - 0.16) / 0.70));
-        ringFill.style.strokeDashoffset = (RING_CIRC * (1 - b2 * 0.84)).toFixed(2);
-        telKcal.textContent = Math.round(b2 * 2450).toLocaleString();
-        telPro.textContent = `${Math.round(b2 * 145)}g`;
-        telWater.textContent = `${(b2 * 3.0).toFixed(1)}L`;
-        barPro.style.width = `${(b2 * 88).toFixed(1)}%`;
-        barWater.style.width = `${(b2 * 76).toFixed(1)}%`;
-
-        // Beat 3 live scroll-scrubbed meal auto-typing
-        const b3 = Math.max(0, Math.min(1, (val - 1.18) / 0.42));
-        typedMeal.textContent = MEAL_STR.slice(0, Math.round(b3 * MEAL_STR.length));
+        // Live scroll-scrubbed typing directly INSIDE the real card_input.png field
+        const b3 = Math.max(0, Math.min(1, (val - 1.38) / 0.46));
+        const chars = Math.round(b3 * MEAL_STR.length);
+        if (chars > 0 && val > 1.25 && val < 2.25) {
+          inputOverlay.style.opacity = "1";
+          typedMeal.textContent = MEAL_STR.slice(0, chars);
+        } else {
+          inputOverlay.style.opacity = "0";
+          typedMeal.textContent = "";
+        }
+        // Subtle amber pulse on the real Send icon when typing completes
+        const pulse = (b3 >= 0.90 && val < 2.15) ? Math.sin(((b3 - 0.90) / 0.10) * Math.PI) : 0;
+        sendPulse.style.opacity = Math.max(0, pulse).toFixed(2);
       };
 
       const render = () => {
@@ -966,17 +849,15 @@
         if (Math.abs(diff) > 0.00025) {
           currentT += diff * 0.062;
           tl.time(currentT, true);
-          syncLiveDemo(currentT);
+          syncLiveUI(currentT);
         }
 
-        // Velocity-reactive skew on watermark
-        const targetSkew = Math.max(-10, Math.min(10, diff * 18));
+        const targetSkew = Math.max(-9, Math.min(9, diff * 16));
         skewVel += (targetSkew - skewVel) * 0.14;
         watermark.style.transform = `translate(-50%, -50%) skewX(${skewVel.toFixed(2)}deg)`;
 
-        // Smooth cursor 3D rig parallax
-        tiltX += (mouseY * -4.8 - tiltX) * 0.07;
-        tiltY += (mouseX * 5.6 - tiltY) * 0.07;
+        tiltX += (mouseY * -4.2 - tiltX) * 0.07;
+        tiltY += (mouseX * 5.0 - tiltY) * 0.07;
         if (!mob) {
           cameraRig.style.transform = `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`;
         }
@@ -986,7 +867,7 @@
       };
 
       tl.time(0, true);
-      syncLiveDemo(0);
+      syncLiveUI(0);
       requestAnimationFrame(render);
 
       window.addEventListener("pointermove", (e) => {
