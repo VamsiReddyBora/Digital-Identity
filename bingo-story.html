@@ -46,7 +46,6 @@
       --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
       --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-      --split: 52%;
       --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
       --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     }
@@ -57,32 +56,17 @@
       padding: 0;
     }
 
-    html {
-      scroll-behavior: smooth;
+    /* Fixed pinned-stage viewport: the background NEVER scrolls like a normal webpage */
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
       background: var(--oled);
       color: var(--dark-ink);
       font-family: var(--font-body);
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
-      overflow-x: clip;
-    }
-
-    body {
-      background: var(--oled);
-      color: var(--dark-ink);
-      overflow-x: clip;
-      min-height: 100svh;
-    }
-
-    /* Ultra-subtle film grain for physical print/matte-hardware feel */
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 90;
-      opacity: 0.028;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
     button {
@@ -98,6 +82,34 @@
       text-decoration: none;
     }
 
+    .mono { font-family: var(--font-mono); }
+
+    /* Subtle tactile film grain over fixed viewport */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Top 2px scroll-progress hairline (pure mechanical feedback, zero counters) */
+    #scroll-rail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--amber-dark);
+      transform-origin: left center;
+      transform: scaleX(0);
+      z-index: 95;
+      pointer-events: none;
+      will-change: transform;
+    }
+
     /* Global emoji burst canvas (matches exact Android ResultEmojiMotion release preset) */
     #emoji-canvas {
       position: fixed;
@@ -108,17 +120,17 @@
       z-index: 80;
     }
 
-    /* Minimal opt-in tactile sound toggle — bottom-right only, zero corner clutter */
+    /* Minimal opt-in tactile sound toggle — bottom-right corner only */
     #sound-toggle {
       position: fixed;
       right: 18px;
       bottom: max(18px, env(safe-area-inset-bottom));
-      z-index: 75;
+      z-index: 85;
       width: 40px;
       height: 40px;
       border-radius: 10px;
       border: 1px solid var(--dark-border);
-      background: rgba(10, 10, 12, 0.88);
+      background: rgba(10, 10, 12, 0.90);
       color: var(--dark-muted);
       display: grid;
       place-items: center;
@@ -128,195 +140,163 @@
     #sound-toggle.is-on { color: var(--amber-dark); border-color: var(--amber-dark); }
     #sound-toggle svg { width: 18px; height: 18px; }
 
-    /* Top 2px scroll-progress hairline (pure mechanical feedback, zero counter clutter) */
-    #scroll-rail {
+    /* Subtle scroll-hint pill at bottom center on Slide 1 */
+    .hero-hint {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 2px;
-      background: var(--amber-dark);
-      transform-origin: left center;
-      transform: scaleX(0);
-      z-index: 85;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: #111115;
+      color: #d4d4d8;
+      border: 1px solid #2e2e36;
       pointer-events: none;
-      will-change: transform;
-    }
-
-    /* Section polarity transition hairline seam that draws left->right on enter */
-    .stage::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, var(--violet-edge), var(--amber-dark), var(--orange-edge));
-      transform: scaleX(0);
-      transform-origin: left center;
-      transition: transform 900ms var(--ease-snap);
-      z-index: 6;
-      pointer-events: none;
-    }
-    .stage.is-entered::before { transform: scaleX(1); }
-    #finale::before { background: var(--amber-dark); }
-
-    /* Shared layout container */
-    .stage {
-      position: relative;
-      width: 100%;
-      min-height: 100svh;
-      overflow-x: clip;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .inner {
-      width: min(1220px, 92vw);
-      margin: 0 auto;
-      padding: clamp(56px, 7vh, 88px) 0;
-      position: relative;
-      z-index: 2;
-    }
-
-    /* Crisp drafting dot grid */
-    .grid-dark {
-      background-color: var(--oled);
-      background-image: radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px);
-      background-size: 28px 28px;
-    }
-    .grid-light {
-      background-color: var(--paper);
-      color: var(--light-ink);
-      background-image: radial-gradient(rgba(15, 23, 42, 0.12) 1px, transparent 1px);
-      background-size: 28px 28px;
-    }
-
-    /* Typography */
-    .display-title {
-      font-family: var(--font-display);
-      font-weight: 900;
-      letter-spacing: -0.04em;
-      line-height: 0.98;
-      font-size: clamp(40px, 5.4vw, 76px);
-    }
-
-    .sec-title {
-      font-family: var(--font-display);
-      font-weight: 800;
-      letter-spacing: -0.035em;
-      line-height: 1.03;
-      font-size: clamp(32px, 4.1vw, 56px);
-    }
-
-    .sec-lead {
-      font-size: clamp(15px, 1.2vw, 18px);
-      line-height: 1.55;
-      max-width: 44ch;
-      margin-top: 14px;
-    }
-
-    .mono { font-family: var(--font-mono); }
-
-    /* Scroll reveal — multi-axis hardware choreography, no fuzzy drift */
-    .rv {
-      opacity: 0;
-      transform: translateY(28px);
-      transition: opacity 620ms var(--ease-snap), transform 680ms var(--ease-snap);
+      white-space: nowrap;
       will-change: opacity, transform;
     }
-    .rv-left {
-      transform: translateX(-34px);
-    }
-    .rv-right {
-      transform: translateX(34px) scale(0.96);
-    }
-    .rv-deck {
-      transform: perspective(1200px) translateY(34px) rotateX(5deg) scale(0.95);
-      transform-origin: center bottom;
-      transition: opacity 720ms var(--ease-snap), transform 820ms var(--ease-snap);
-    }
-    .rv.is-in {
-      opacity: 1;
-      transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
-    }
-    .rv-d1 { transition-delay: 85ms; }
-    .rv-d2 { transition-delay: 170ms; }
-    .rv-d3 { transition-delay: 255ms; }
-    .rv-d4 { transition-delay: 340ms; }
 
-    /* Masked headline line-rise */
-    .line-mask {
-      display: block;
+    /* Minimal clickable bottom-left beat dots (no text/numbers, tiny tactile nav) */
+    .beat-dots {
+      position: fixed;
+      left: 20px;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      z-index: 75;
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+    .beat-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(148, 163, 184, 0.45);
+      transition: width 260ms var(--ease-spring), background-color 220ms ease;
+    }
+    .beat-dot:hover { background: var(--amber-dark); }
+    .beat-dot.is-active {
+      width: 22px;
+      background: var(--amber-dark);
+    }
+
+    /* =====================================================================
+       FIXED DUAL-POLARITY BACKDROP STAGE (NEVER SCROLLS — ONLY WIPES!)
+    ===================================================================== */
+    #bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
       overflow: hidden;
-      padding-bottom: 0.06em;
-      margin-bottom: -0.06em;
+      pointer-events: none;
     }
-    .line-inner {
-      display: block;
-      transform: translateY(108%);
-      transition: transform 740ms var(--ease-snap);
-      will-change: transform;
+    .bg-plane {
+      position: absolute;
+      inset: 0;
+      will-change: clip-path;
     }
-    .is-entered .line-inner,
-    .sec-title.is-in .line-inner {
-      transform: translateY(0);
+    .bg-dark {
+      background-color: var(--oled);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.10) 1px, transparent 1px);
+      background-size: 28px 28px;
+      z-index: 1;
     }
-    .line-mask + .line-mask .line-inner { transition-delay: 110ms; }
-
-    /* Subtle tactile button press & lift across all controls */
-    .p-btn, .act-btn, .mini-btn, .lb-tab, .invite-btn, .cta-btn, .bot-opt {
-      position: relative;
-      overflow: hidden;
-      will-change: transform;
-    }
-    .act-btn:hover, .invite-btn:hover, .cta-btn:hover {
-      transform: translateY(-2px);
-    }
-    .act-btn:active, .invite-btn:active, .cta-btn:active, .p-btn:active, .mini-btn:active {
-      transform: translateY(2px) scale(0.98);
-    }
-    .mini-btn {
-      transition: transform 120ms var(--ease-snap), border-color 150ms ease, color 150ms ease, background-color 150ms ease;
-    }
-    .bot-opt {
-      transition: background-color 180ms var(--ease-snap), color 180ms ease, transform 120ms ease;
+    .bg-light {
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(15, 23, 42, 0.115) 1px, transparent 1px);
+      background-size: 28px 28px;
+      z-index: 2;
+      clip-path: inset(0 0 0 52%);
     }
 
-    /* Staggered keycap tile wave entrance */
-    @keyframes tileWaveIn {
-      0% { opacity: 0; transform: translateY(14px) scale(0.84); }
-      65% { opacity: 1; transform: translateY(-3px) scale(1.04); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+    /* Sweeping amber razor blade marking the live Dark<->Light boundary */
+    #razor-seam {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 52%;
+      width: 2px;
+      background: var(--amber-dark);
+      transform: translateX(-1px);
+      z-index: 45;
+      pointer-events: none;
+      will-change: left, top, opacity, transform;
     }
-    .tile.is-wave {
-      animation: tileWaveIn 420ms var(--ease-spring) both;
-      animation-delay: var(--wd, 0ms);
+    #razor-knob {
+      position: fixed;
+      top: 50%;
+      left: 52%;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: #000000;
+      border: 2px solid var(--amber-dark);
+      color: var(--amber-dark);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+      z-index: 60;
+      cursor: ew-resize;
+      touch-action: none;
+      will-change: left, top, opacity, transform;
+      animation: knobBreathe 2.8s ease-in-out infinite;
+    }
+    #razor-knob:hover, #razor-knob.is-drag {
+      animation: none;
+    }
+    #razor-knob svg { width: 20px; height: 20px; }
+
+    @keyframes knobBreathe {
+      0%, 100% { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(245, 158, 11, 0.45); }
+      50% { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 0 11px rgba(245, 158, 11, 0); }
+    }
+    @keyframes livePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+    }
+    @keyframes warnPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.22); opacity: 0.72; }
+    }
+    @keyframes scopePulse {
+      0% { opacity: 0.85; transform: scale(1); }
+      100% { opacity: 0; transform: scale(2.8); }
+    }
+    @keyframes keyPop {
+      0% { transform: scale(1) translateY(0); }
+      35% { transform: scale(0.9) translateY(3px); }
+      72% { transform: scale(1.06) translateY(-2px); }
+      100% { transform: scale(1) translateY(0); }
     }
     @keyframes tileFlipPulse {
       0% { transform: scale(1) rotateY(0deg); }
       45% { transform: scale(0.88) rotateY(88deg); }
       100% { transform: scale(1) rotateY(0deg); }
     }
-    .tile.is-theme-flip {
-      animation: tileFlipPulse 360ms var(--ease-snap) both;
-      animation-delay: var(--wd, 0ms);
+    @keyframes floatUp {
+      0% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+      15% { opacity: 1; transform: translate(var(--dx1, 6px), -34px) scale(1.1); }
+      100% { transform: translate(var(--dx2, -14px), -290px) scale(0.88) rotate(var(--rot, 12deg)); opacity: 0; }
+    }
+    @keyframes chipIn {
+      from { opacity: 0; transform: scale(0.5) translateX(-8px); }
+      to { opacity: 1; transform: scale(1) translateX(0); }
+    }
+    @keyframes badgePop {
+      0% { transform: scale(0.65); }
+      65% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+    @keyframes topoSwap {
+      0% { transform: scale(0.975); opacity: 0.65; }
+      100% { transform: scale(1); opacity: 1; }
     }
 
-    /* Live beacon pulse */
-    @keyframes livePulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
-      50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
-    }
-    @keyframes knobBreathe {
-      0%, 100% { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(245, 158, 11, 0.45); }
-      50% { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 0 11px rgba(245, 158, 11, 0); }
-    }
-    @keyframes warnPulse {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.22); opacity: 0.72; }
-    }
     .live-dot {
       display: inline-block;
       width: 7px;
@@ -326,6 +306,60 @@
       margin-right: 6px;
       vertical-align: middle;
       animation: livePulse 2s ease-in-out infinite;
+    }
+
+    /* =====================================================================
+       PINNED SLIDE PANES (ALL OCCUPY SAME 100svh STAGE, SCRUBBED BY t)
+    ===================================================================== */
+    .slide-pane {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      pointer-events: none;
+      visibility: hidden;
+    }
+    .slide-pane.is-active {
+      pointer-events: auto;
+      z-index: 30;
+    }
+    /* Slide 1 light plane sits above dark plane, clipped identically to the background blade */
+    #s-hero-dark { z-index: 20; }
+    #s-hero-light { z-index: 22; clip-path: inset(0 0 0 52%); pointer-events: none !important; }
+    #s-hero-dark.is-active { cursor: ew-resize; user-select: none; }
+
+    .inner {
+      width: min(1220px, 92vw);
+      margin: 0 auto;
+      position: relative;
+    }
+
+    /* Typography */
+    .sec-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.03;
+      font-size: clamp(32px, 4.1vw, 56px);
+    }
+    .line-mask {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 0.06em;
+      margin-bottom: -0.06em;
+    }
+    .line-inner {
+      display: block;
+      will-change: transform, opacity;
+    }
+    .sec-lead {
+      font-size: clamp(15px, 1.2vw, 18px);
+      line-height: 1.55;
+      max-width: 44ch;
+      margin-top: 14px;
+      will-change: transform, opacity;
     }
 
     /* Tactile 5x5 keycap primitives */
@@ -347,7 +381,7 @@
       border: 1px solid var(--dark-border);
       background: #101014;
       color: var(--dark-muted);
-      transition: all 240ms var(--ease-spring);
+      transition: background-color 220ms var(--ease-spring), color 220ms ease, transform 220ms var(--ease-spring);
     }
     .theme-light .bingo-letter {
       border-color: var(--light-border);
@@ -379,10 +413,10 @@
       background: #141418;
       color: #ffffff;
       box-shadow: 0 4px 0 #09090b;
-      transform: translateY(0);
       transition: transform 110ms var(--ease-snap), box-shadow 110ms var(--ease-snap), background-color 180ms ease, border-color 180ms ease;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
+      will-change: transform, opacity;
     }
     .tile:hover:not(.is-picked):not(:disabled) {
       border-color: #52525b;
@@ -393,7 +427,6 @@
       transform: translateY(3px);
       box-shadow: 0 1px 0 #09090b;
     }
-
     .theme-light .tile {
       background: #ffffff;
       color: #1e293b;
@@ -407,7 +440,6 @@
     .theme-light .tile:active:not(:disabled) {
       box-shadow: 0 1px 0 #cbd5e1;
     }
-
     .tile.is-player {
       background: var(--violet);
       border-color: var(--violet-edge);
@@ -437,52 +469,15 @@
       color: #ffffff;
       box-shadow: 0 4px 0 #334155;
     }
-    .tile.is-pop {
-      animation: keyPop 260ms var(--ease-spring);
-    }
-    @keyframes keyPop {
-      0% { transform: scale(1) translateY(0); }
-      35% { transform: scale(0.9) translateY(3px); }
-      72% { transform: scale(1.06) translateY(-2px); }
-      100% { transform: scale(1) translateY(0); }
+    .tile.is-pop { animation: keyPop 260ms var(--ease-spring); }
+    .tile.is-theme-flip {
+      animation: tileFlipPulse 360ms var(--ease-snap) both;
+      animation-delay: var(--wd, 0ms);
     }
 
     /* =====================================================================
-       SLIDE 1: DUAL-POLARITY RAZOR WIPE (DRAGGABLE DARK <-> LIGHT ARENA)
+       SLIDE 1: DUAL-POLARITY HERO
     ===================================================================== */
-    #hero {
-      height: 100svh;
-      min-height: 600px;
-      padding: 0;
-      position: relative;
-      overflow: hidden;
-      cursor: ew-resize;
-      user-select: none;
-      touch-action: pan-y;
-    }
-
-    .polarity-plane {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-    }
-    .plane-dark {
-      background-color: var(--oled);
-      background-image: radial-gradient(rgba(255, 255, 255, 0.10) 1px, transparent 1px);
-      background-size: 28px 28px;
-      color: #ffffff;
-      z-index: 1;
-    }
-    .plane-light {
-      background-color: var(--paper);
-      background-image: radial-gradient(rgba(15, 23, 42, 0.11) 1px, transparent 1px);
-      background-size: 28px 28px;
-      color: #0f172a;
-      z-index: 2;
-      clip-path: inset(0 0 0 var(--split));
-    }
-
     .hero-composition {
       width: min(1160px, 90vw);
       display: grid;
@@ -490,10 +485,8 @@
       align-items: center;
       gap: clamp(32px, 5vw, 76px);
       pointer-events: none;
-      transform: translate3d(0, var(--hero-y, 0px), 0);
-      will-change: transform;
     }
-
+    .hero-copy-wrap { will-change: transform, opacity; }
     .hero-wordmark {
       font-family: var(--font-display);
       font-weight: 900;
@@ -501,12 +494,6 @@
       letter-spacing: 0.12em;
       line-height: 0.92;
       margin-left: -0.04em;
-      animation: heroWordIn 760ms var(--ease-snap) both;
-      transform-origin: left center;
-    }
-    @keyframes heroWordIn {
-      from { transform: translateY(22px) scale(0.96); letter-spacing: 0.2em; }
-      to { transform: translateY(0) scale(1); letter-spacing: 0.12em; }
     }
     .hero-sub {
       margin-top: 22px;
@@ -514,14 +501,11 @@
       line-height: 1.45;
       font-weight: 500;
       max-width: 28ch;
-      animation: heroSubIn 720ms var(--ease-snap) 120ms both;
     }
-    @keyframes heroSubIn {
-      from { opacity: 0.01; transform: translateY(18px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .plane-dark .hero-sub { color: #d4d4d8; }
-    .plane-light .hero-sub { color: #334155; }
+    .hero-dark-copy { color: #ffffff; }
+    .hero-dark-copy .hero-sub { color: #d4d4d8; }
+    .hero-light-copy { color: #0f172a; }
+    .hero-light-copy .hero-sub { color: #334155; }
 
     .hero-board-shell {
       width: min(410px, 100%);
@@ -531,15 +515,9 @@
       border: 1px solid #26262c;
       background: #0b0b0e;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-      transform: translate3d(0, var(--hero-board-y, 0px), 0) scale(var(--hero-board-s, 1));
-      animation: heroBoardIn 780ms var(--ease-snap) 80ms both;
-      will-change: transform;
+      will-change: transform, opacity;
     }
-    @keyframes heroBoardIn {
-      from { opacity: 0.25; transform: translate3d(0, 28px, 0) scale(0.93); }
-      to { opacity: 1; transform: translate3d(0, var(--hero-board-y, 0px), 0) scale(var(--hero-board-s, 1)); }
-    }
-    .plane-light .hero-board-shell {
+    .hero-board-light {
       border-color: #cbd5e1;
       background: #ffffff;
       box-shadow: 0 24px 60px rgba(15, 23, 42, 0.14);
@@ -551,93 +529,33 @@
       margin-bottom: 14px;
       font-family: var(--font-mono);
       font-size: 12px;
+      color: #a1a1aa;
     }
-    .plane-dark .hero-shell-top { color: #a1a1aa; }
-    .plane-light .hero-shell-top { color: #475569; }
+    .hero-board-light .hero-shell-top { color: #475569; }
     .hero-shell-top strong {
       font-family: var(--font-display);
       letter-spacing: 0.22em;
       font-size: 13px;
+      color: #fff;
     }
-    .plane-dark .hero-shell-top strong { color: #fff; }
-    .plane-light .hero-shell-top strong { color: #0f172a; }
-
-    /* Draggable Razor Seam */
-    #razor-seam {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: var(--split);
-      width: 2px;
-      background: var(--amber-dark);
-      transform: translateX(-1px);
-      z-index: 10;
-      pointer-events: none;
-    }
-    #razor-knob {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      transform: translate(-50%, -50%);
-      background: #000000;
-      border: 2px solid var(--amber-dark);
-      color: var(--amber-dark);
-      display: grid;
-      place-items: center;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
-      pointer-events: auto;
-      cursor: ew-resize;
-      touch-action: none;
-      transition: transform 150ms var(--ease-spring);
-      animation: knobBreathe 2.8s ease-in-out infinite;
-    }
-    #razor-knob:hover, #razor-knob.is-drag {
-      transform: translate(-50%, -50%) scale(1.1);
-      animation: none;
-    }
-    #razor-knob svg { width: 20px; height: 20px; }
-
-    .hero-hint {
-      position: absolute;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 12;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: #111115;
-      color: #d4d4d8;
-      border: 1px solid #2e2e36;
-      pointer-events: none;
-      white-space: nowrap;
-      transition: opacity 280ms ease;
-    }
+    .hero-board-light .hero-shell-top strong { color: #0f172a; }
 
     /* =====================================================================
-       SLIDE 2: PLAYABLE 5x5 MATCH ARENA + PRESENCE CLOCK + EMOJI PHYSICS
+       SLIDE 2: PLAYABLE 5x5 MATCH ARENA (LIGHT POLARITY)
     ===================================================================== */
-    #arena {
-      border-top: 1px solid var(--light-border);
-    }
+    #s-arena { color: var(--light-ink); }
     .arena-layout {
       display: grid;
       grid-template-columns: 0.92fr 1.08fr;
       gap: clamp(32px, 5vw, 72px);
       align-items: center;
     }
-
     .presence-bar {
-      margin-top: 26px;
+      margin-top: 24px;
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      will-change: transform, opacity;
     }
     .p-btn {
       padding: 9px 14px;
@@ -650,36 +568,29 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      transition: all 140ms ease;
+      transition: transform 120ms var(--ease-snap), background-color 140ms ease, color 140ms ease, border-color 140ms ease;
     }
-    .p-btn .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-    }
+    .p-btn:active { transform: translateY(2px) scale(0.98); }
+    .p-btn .dot { width: 9px; height: 9px; border-radius: 50%; }
     .p-btn.is-active {
       border-color: #0f172a;
       background: #0f172a;
       color: #fff;
     }
-
     .turn-readout {
-      margin-top: 16px;
+      margin-top: 14px;
       display: flex;
       align-items: center;
       gap: 16px;
-      padding: 16px 18px;
+      padding: 15px 18px;
       border-radius: 12px;
       border: 1px solid var(--light-border);
       background: #ffffff;
+      will-change: transform, opacity;
     }
-    .ring-wrap {
-      position: relative;
-      width: 56px;
-      height: 56px;
-      flex-shrink: 0;
-    }
+    .ring-wrap { position: relative; width: 56px; height: 56px; flex-shrink: 0; }
     .ring-wrap svg { width: 56px; height: 56px; transform: rotate(-90deg); }
+    #timer-arc { transition: stroke-dashoffset 450ms var(--ease-snap), stroke 260ms ease; }
     .ring-val {
       position: absolute;
       inset: 0;
@@ -690,22 +601,15 @@
       font-weight: 700;
       color: var(--light-ink);
     }
-    .turn-copy strong {
-      display: block;
-      font-size: 15px;
-      color: var(--light-ink);
+    .turn-readout.is-urgent .ring-val {
+      color: var(--offline);
+      animation: warnPulse 750ms ease-in-out infinite;
     }
-    .turn-copy span {
-      font-size: 13px;
-      color: var(--light-muted);
-      line-height: 1.4;
-      display: block;
-      margin-top: 2px;
-    }
+    .turn-copy strong { display: block; font-size: 15px; color: var(--light-ink); }
+    .turn-copy span { display: block; margin-top: 2px; font-size: 13px; color: var(--light-muted); line-height: 1.4; }
 
-    /* Emoji reaction dock + exact Android release burst buttons */
     .emoji-dock {
-      margin-top: 20px;
+      margin-top: 18px;
       display: grid;
       grid-template-columns: repeat(8, 1fr);
       align-items: center;
@@ -714,6 +618,7 @@
       border-radius: 12px;
       border: 1px solid var(--light-border);
       background: #fff;
+      will-change: transform, opacity;
     }
     .em-btn {
       width: 100%;
@@ -733,6 +638,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      will-change: transform, opacity;
     }
     .act-btn {
       padding: 10px 16px;
@@ -742,13 +648,13 @@
       border: 1px solid #0f172a;
       transition: transform 120ms var(--ease-snap), background-color 120ms ease;
     }
-    .act-btn:active { transform: translateY(1px); }
+    .act-btn:hover { transform: translateY(-2px); }
+    .act-btn:active { transform: translateY(2px) scale(0.98); }
     .act-win { background: var(--violet); border-color: var(--violet-lip); color: #fff; box-shadow: 0 3px 0 var(--violet-lip); }
     .act-loss { background: #fff; border-color: var(--light-border); color: var(--light-ink); box-shadow: 0 3px 0 var(--light-border); }
     .act-win:hover { background: #6b21a8; }
     .act-loss:hover { border-color: #64748b; }
 
-    /* Interactive board shell */
     .arena-board-deck {
       position: relative;
       border-radius: 18px;
@@ -758,6 +664,7 @@
       box-shadow: 0 26px 56px rgba(15, 23, 42, 0.22);
       color: #fff;
       overflow: hidden;
+      will-change: transform, opacity;
     }
     .arena-board-deck.theme-light {
       background: #ffffff;
@@ -770,21 +677,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       font-size: 13px;
       font-weight: 600;
     }
-    .arena-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .arena-status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--online); }
-    .arena-ctrl {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .arena-status { display: inline-flex; align-items: center; gap: 8px; }
+    .arena-status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--online); animation: livePulse 2s ease-in-out infinite; }
+    .arena-ctrl { display: inline-flex; align-items: center; gap: 6px; }
     .mini-btn {
       padding: 5px 10px;
       border-radius: 7px;
@@ -794,6 +693,7 @@
       border: 1px solid #2e2e36;
       color: #d4d4d8;
       background: #141418;
+      transition: transform 120ms ease, border-color 140ms ease, color 140ms ease;
     }
     .arena-board-deck.theme-light .mini-btn {
       border-color: #cbd5e1;
@@ -801,10 +701,10 @@
       background: #f8fafc;
     }
     .mini-btn:hover { border-color: var(--amber-dark); color: var(--amber-dark); }
-
+    .mini-btn:active { transform: translateY(1px) scale(0.97); }
     .arena-footer {
-      margin-top: 14px;
-      padding-top: 12px;
+      margin-top: 12px;
+      padding-top: 10px;
       border-top: 1px solid #222228;
       display: flex;
       align-items: center;
@@ -813,25 +713,8 @@
       font-size: 12px;
       color: #a1a1aa;
     }
-    .arena-board-deck.theme-light .arena-footer {
-      border-top-color: #e2e8f0;
-      color: #475569;
-    }
-    .pick-chips {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-    #timer-arc {
-      transition: stroke-dashoffset 450ms var(--ease-snap), stroke 260ms ease;
-    }
-    .turn-readout.is-urgent .ring-val {
-      color: var(--offline);
-      animation: warnPulse 750ms ease-in-out infinite;
-    }
-    .arena-status .dot.is-pulse {
-      animation: livePulse 2s ease-in-out infinite;
-    }
+    .arena-board-deck.theme-light .arena-footer { border-top-color: #e2e8f0; color: #475569; }
+    .pick-chips { display: flex; gap: 6px; align-items: center; }
     .pick-chip {
       min-width: 24px;
       height: 24px;
@@ -844,16 +727,7 @@
       color: #fff;
       animation: chipIn 300ms var(--ease-spring) both;
     }
-    @keyframes chipIn {
-      from { opacity: 0; transform: scale(0.5) translateX(-8px); }
-      to { opacity: 1; transform: scale(1) translateX(0); }
-    }
-    .float-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-    }
+    .float-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
     .float-em {
       position: absolute;
       bottom: 52px;
@@ -861,19 +735,13 @@
       will-change: transform, opacity;
       animation: floatUp 1.65s var(--ease-snap) forwards;
     }
-    @keyframes floatUp {
-      0% { transform: translate(0, 0) scale(0.6); opacity: 0; }
-      15% { opacity: 1; transform: translate(var(--dx1, 6px), -34px) scale(1.1); }
-      100% { transform: translate(var(--dx2, -14px), -290px) scale(0.88) rotate(var(--rot, 12deg)); opacity: 0; }
-    }
 
     /* =====================================================================
-       SLIDE 3: THREE MODES HARDWARE DECK + LIVE TOPOLOGY CANVAS
+       SLIDE 3: THREE MODES HARDWARE DECK + TOPOLOGY (DARK POLARITY)
     ===================================================================== */
-    #modes {
-      border-top: 1px solid var(--dark-border);
-    }
+    #s-modes { color: var(--dark-ink); }
     .modes-layout {
+      margin-top: 26px;
       display: grid;
       grid-template-columns: 0.85fr 1.15fr;
       gap: clamp(28px, 4.5vw, 60px);
@@ -881,7 +749,6 @@
     }
     .mode-stack {
       position: relative;
-      margin-top: 28px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -907,9 +774,10 @@
       display: flex;
       align-items: flex-start;
       gap: 14px;
-      transition: transform 220ms var(--ease-snap), border-color 200ms ease, background-color 200ms ease;
+      will-change: transform, opacity;
+      transition: border-color 200ms ease, background-color 200ms ease;
     }
-    .mode-key:hover { border-color: #52525b; transform: translateX(4px); }
+    .mode-key:hover { border-color: #52525b; }
     .mode-key.is-active {
       background: #1a1a22;
       border-color: var(--mode-accent, var(--amber-dark));
@@ -926,30 +794,11 @@
       color: var(--mode-accent, #fff);
       transition: transform 260ms var(--ease-spring), border-color 220ms ease;
     }
-    .mode-key.is-active .mode-icon {
-      transform: scale(1.08) rotate(-4deg);
-      border-color: var(--mode-accent, var(--amber-dark));
-    }
+    .mode-key.is-active .mode-icon { transform: scale(1.08) rotate(-4deg); border-color: var(--mode-accent, var(--amber-dark)); }
     .mode-icon svg { width: 19px; height: 19px; }
-    .mode-key h3 {
-      font-family: var(--font-display);
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-    .mode-key p {
-      margin-top: 4px;
-      font-size: 13.5px;
-      color: var(--dark-muted);
-      line-height: 1.45;
-    }
-    .bot-toggle {
-      margin-top: 10px;
-      display: inline-flex;
-      border: 1px solid #2e2e36;
-      border-radius: 7px;
-      overflow: hidden;
-    }
+    .mode-key h3 { font-family: var(--font-display); font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+    .mode-key p { margin-top: 4px; font-size: 13.5px; color: var(--dark-muted); line-height: 1.45; }
+    .bot-toggle { margin-top: 10px; display: inline-flex; border: 1px solid #2e2e36; border-radius: 7px; overflow: hidden; }
     .bot-opt {
       padding: 5px 11px;
       font-family: var(--font-mono);
@@ -957,11 +806,9 @@
       font-weight: 700;
       color: #a1a1aa;
       background: #0d0d11;
+      transition: background-color 180ms ease, color 180ms ease;
     }
-    .bot-opt.is-on {
-      background: #fff;
-      color: #000;
-    }
+    .bot-opt.is-on { background: #fff; color: #000; }
 
     .topo-panel {
       border-radius: 16px;
@@ -970,8 +817,10 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      min-height: 410px;
+      min-height: 390px;
+      will-change: transform, opacity;
     }
+    .topo-panel.is-swap { animation: topoSwap 320ms var(--ease-snap); }
     .topo-bar {
       padding: 13px 18px;
       border-bottom: 1px solid var(--dark-border);
@@ -983,19 +832,7 @@
       color: var(--dark-muted);
     }
     .topo-bar strong { color: #fff; }
-    #topo-canvas {
-      width: 100%;
-      flex: 1;
-      display: block;
-      min-height: 300px;
-    }
-    .topo-panel.is-swap {
-      animation: topoSwap 340ms var(--ease-snap);
-    }
-    @keyframes topoSwap {
-      0% { transform: scale(0.975); opacity: 0.6; }
-      100% { transform: scale(1); opacity: 1; }
-    }
+    #topo-canvas { width: 100%; flex: 1; display: block; min-height: 290px; }
     .topo-foot {
       padding: 12px 18px;
       border-top: 1px solid var(--dark-border);
@@ -1008,23 +845,18 @@
     }
 
     /* =====================================================================
-       SLIDE 4: SOCIAL, RANKS & INTERACTIVE FLIP LEADERBOARD
+       SLIDE 4: SOCIAL, RANKS & TRUE FLIP LEADERBOARD (LIGHT POLARITY)
     ===================================================================== */
-    #social {
-      border-top: 1px solid var(--light-border);
-    }
+    #s-social { color: var(--light-ink); }
     .social-layout {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: clamp(32px, 5vw, 68px);
       align-items: start;
-      margin-top: 32px;
+      margin-top: 28px;
     }
-
-    /* Flip card: Front Profile <-> Back QR Invite */
-    .profile-flip-scene {
-      perspective: 1200px;
-    }
+    .prof-scrub-wrap { will-change: transform, opacity; }
+    .profile-flip-scene { perspective: 1200px; }
     .profile-flip {
       position: relative;
       transform-style: preserve-3d;
@@ -1053,17 +885,8 @@
       background: var(--violet);
       border-color: var(--violet-lip);
     }
-    .prof-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-    .prof-id {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
+    .prof-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .prof-id { display: flex; align-items: center; gap: 14px; }
     .avatar-vec {
       width: 56px;
       height: 56px;
@@ -1075,14 +898,7 @@
       font-size: 22px;
       flex-shrink: 0;
     }
-    .prof-name {
-      font-family: var(--font-display);
-      font-size: 22px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .prof-name { font-family: var(--font-display); font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
     .rank-tag {
       font-family: var(--font-mono);
       font-size: 11px;
@@ -1093,33 +909,10 @@
       color: var(--amber-dark);
       border: 1px solid #33333d;
     }
-    .prof-meta {
-      margin-top: 3px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: #a1a1aa;
-    }
-    .xp-track {
-      margin-top: 20px;
-      height: 8px;
-      border-radius: 99px;
-      background: #22222a;
-      overflow: hidden;
-    }
-    .xp-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--amber-dark);
-      transition: width 900ms var(--ease-snap);
-    }
-    .xp-labels {
-      margin-top: 8px;
-      display: flex;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: #a1a1aa;
-    }
+    .prof-meta { margin-top: 3px; font-family: var(--font-mono); font-size: 12px; color: #a1a1aa; }
+    .xp-track { margin-top: 20px; height: 8px; border-radius: 99px; background: #22222a; overflow: hidden; }
+    .xp-fill { height: 100%; width: 0%; background: var(--amber-dark); will-change: width; }
+    .xp-labels { margin-top: 8px; display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11.5px; color: #a1a1aa; }
     .flip-hint {
       padding: 6px 10px;
       border-radius: 7px;
@@ -1129,22 +922,16 @@
       color: #d4d4d8;
       white-space: nowrap;
     }
-
-    /* Asymmetric numeric career stats (NOT uniform 6-box grid) */
     .career-strip {
       margin-top: 20px;
       display: grid;
       grid-template-columns: 1.25fr 1fr 1fr;
       border-top: 1px solid var(--light-border);
       border-bottom: 1px solid var(--light-border);
+      will-change: transform, opacity;
     }
-    .stat-cell {
-      padding: 18px 16px 18px 0;
-    }
-    .stat-cell + .stat-cell {
-      border-left: 1px solid var(--light-border);
-      padding-left: 18px;
-    }
+    .stat-cell { padding: 18px 16px 18px 0; }
+    .stat-cell + .stat-cell { border-left: 1px solid var(--light-border); padding-left: 18px; }
     .stat-num {
       font-family: var(--font-mono);
       font-weight: 700;
@@ -1153,19 +940,23 @@
       letter-spacing: -0.04em;
       line-height: 1;
     }
-    .stat-label {
-      margin-top: 7px;
+    .stat-label { margin-top: 7px; font-size: 12.5px; color: var(--light-muted); font-weight: 600; }
+    .social-foot-meta {
+      margin-top: 14px;
+      display: flex;
+      gap: 24px;
+      font-family: var(--font-mono);
       font-size: 12.5px;
       color: var(--light-muted);
-      font-weight: 600;
+      will-change: transform, opacity;
     }
 
-    /* Interactive Leaderboard with true sliding pill + FLIP podium reordering */
     .lb-panel {
       border-radius: 16px;
       border: 1px solid var(--light-border);
       background: #ffffff;
       padding: 24px;
+      will-change: transform, opacity;
     }
     .lb-tabs {
       position: relative;
@@ -1198,16 +989,14 @@
       color: #64748b;
       transition: color 180ms ease;
     }
-    .lb-tab.is-active {
-      color: #fff;
-    }
+    .lb-tab.is-active { color: #fff; }
     .podium {
-      margin-top: 28px;
+      margin-top: 26px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 14px;
       align-items: end;
-      min-height: 232px;
+      min-height: 228px;
       position: relative;
     }
     .pod-col {
@@ -1228,35 +1017,18 @@
       font-weight: 700;
       color: #fff;
       margin-bottom: 8px;
-      transition: background-color 300ms ease, transform 340ms var(--ease-spring);
+      transition: background-color 300ms ease;
     }
-    .pod-col.is-pop .pod-rank {
-      animation: badgePop 380ms var(--ease-spring);
-    }
-    @keyframes badgePop {
-      0% { transform: scale(0.65); }
-      65% { transform: scale(1.22); }
-      100% { transform: scale(1); }
-    }
-    .pod-name {
-      margin-top: 8px;
-      font-weight: 700;
-      font-size: 14px;
-      color: var(--light-ink);
-    }
-    .pod-score {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--light-muted);
-      margin-top: 2px;
-    }
+    .pod-col.is-pop .pod-rank { animation: badgePop 380ms var(--ease-spring); }
+    .pod-name { margin-top: 8px; font-weight: 700; font-size: 14px; color: var(--light-ink); }
+    .pod-score { font-family: var(--font-mono); font-size: 12px; color: var(--light-muted); margin-top: 2px; }
     .pod-bar {
       margin-top: 10px;
       width: 100%;
       border-radius: 8px 8px 0 0;
-      transition: height 560ms var(--ease-spring), background-color 320ms ease;
+      transition: background-color 300ms ease;
+      will-change: height;
     }
-
     .invite-row {
       margin-top: 18px;
       padding-top: 16px;
@@ -1277,7 +1049,7 @@
       box-shadow: 0 3px 0 var(--orange-lip);
       transition: transform 110ms ease, background-color 140ms ease;
     }
-    .invite-btn:hover { background: #9a3412; }
+    .invite-btn:hover { background: #9a3412; transform: translateY(-2px); }
     .invite-btn:active { transform: translateY(2px); }
     .invite-status {
       font-family: var(--font-mono);
@@ -1290,24 +1062,16 @@
     .invite-status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--online); }
 
     /* =====================================================================
-       SLIDE 5: TELEMETRY SCOPE & NATIVE ADMIN ENGINE (AMOLED BLACK)
+       SLIDE 5: TELEMETRY SCOPE & NATIVE ENGINE (DARK POLARITY)
     ===================================================================== */
-    #engine {
-      border-top: 1px solid var(--dark-border);
-    }
-    .engine-head {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 24px;
-      flex-wrap: wrap;
-    }
+    #s-engine { color: var(--dark-ink); }
     .scope-deck {
-      margin-top: 28px;
+      margin-top: 24px;
       border-radius: 16px;
       border: 1px solid var(--dark-border);
       background: #08080a;
       overflow: hidden;
+      will-change: transform, opacity;
     }
     .scope-bar {
       padding: 14px 20px;
@@ -1318,33 +1082,15 @@
       flex-wrap: wrap;
       gap: 12px;
     }
-    .scope-metrics {
-      display: flex;
-      gap: 22px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      flex-wrap: wrap;
-    }
+    .scope-metrics { display: flex; gap: 22px; font-family: var(--font-mono); font-size: 12px; flex-wrap: wrap; }
     .scope-metrics span { color: var(--dark-muted); }
     .scope-metrics strong { color: #fff; margin-left: 5px; }
-    .scope-zoom {
-      display: inline-flex;
-      gap: 6px;
-    }
-    .scope-body {
-      position: relative;
-      padding: 18px 20px 12px;
-    }
-    #latency-svg {
-      width: 100%;
-      height: 230px;
-      display: block;
-      cursor: crosshair;
-      touch-action: none;
-    }
+    .scope-zoom { display: inline-flex; gap: 6px; }
+    .scope-body { position: relative; padding: 16px 20px 10px; }
+    #latency-svg { width: 100%; height: 220px; display: block; cursor: crosshair; touch-action: none; }
     #scope-tip {
       position: absolute;
-      top: 18px;
+      top: 16px;
       right: 22px;
       padding: 7px 11px;
       border-radius: 7px;
@@ -1356,7 +1102,7 @@
       pointer-events: none;
     }
     .scope-note {
-      padding: 10px 20px 13px;
+      padding: 10px 20px 12px;
       border-top: 1px solid var(--dark-border);
       font-family: var(--font-mono);
       font-size: 11px;
@@ -1366,24 +1112,22 @@
       flex-wrap: wrap;
       gap: 8px;
     }
-
-    /* Architectural specification rows — zero boxy card clutter */
-    .spec-rows {
-      margin-top: 32px;
-      border-top: 1px solid var(--dark-border);
+    .scope-beacon-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: scopePulse 1.8s ease-out infinite;
     }
+    .spec-rows { margin-top: 24px; border-top: 1px solid var(--dark-border); }
     .spec-row {
       position: relative;
       display: grid;
       grid-template-columns: 240px 1fr auto;
       gap: 20px;
-      padding: 20px 0;
+      padding: 18px 0;
       border-bottom: 1px solid var(--dark-border);
       align-items: center;
-      transition: transform 240ms var(--ease-snap), background-color 220ms ease;
-    }
-    .spec-row:hover {
-      transform: translateX(6px);
+      will-change: transform, opacity;
+      transition: transform 220ms var(--ease-snap);
     }
     .spec-row::after {
       content: "";
@@ -1395,111 +1139,49 @@
       background: var(--amber-dark);
       transform: scaleX(0);
       transform-origin: left center;
-      transition: transform 420ms var(--ease-snap);
+      transition: transform 400ms var(--ease-snap);
     }
     .spec-row:hover::after { transform: scaleX(1); }
-    .trace-draw {
-      animation: traceDraw 1150ms var(--ease-snap) both;
-    }
-    .trace-area-in {
-      animation: traceAreaIn 900ms var(--ease-snap) 220ms both;
-    }
-    @keyframes traceDraw {
-      from { stroke-dashoffset: var(--dash-len, 1200); }
-      to { stroke-dashoffset: 0; }
-    }
-    @keyframes traceAreaIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-    @keyframes beaconPing {
-      0%, 100% { r: 4; opacity: 1; }
-      50% { r: 9; opacity: 0.25; }
-    }
-    .scope-beacon-ring {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: scopePulse 1.8s ease-out infinite;
-    }
-    @keyframes scopePulse {
-      0% { opacity: 0.85; transform: scale(1); }
-      100% { opacity: 0; transform: scale(2.8); }
-    }
-    .spec-row h3 {
-      font-family: var(--font-display);
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-    .spec-row p {
-      font-size: 14px;
-      color: var(--dark-muted);
-      line-height: 1.5;
-      max-width: 60ch;
-    }
-    .spec-val {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--amber-dark);
-      white-space: nowrap;
-    }
+    .spec-row h3 { font-family: var(--font-display); font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+    .spec-row p { font-size: 14px; color: var(--dark-muted); line-height: 1.5; max-width: 60ch; }
+    .spec-val { font-family: var(--font-mono); font-size: 12px; color: var(--amber-dark); white-space: nowrap; }
 
     /* =====================================================================
-       SLIDE 6: MIRROR DUAL-POLARITY BOOKEND FINALE
+       SLIDE 6: MIRROR 50/50 DUAL-POLARITY FINALE
     ===================================================================== */
-    #finale {
-      height: 86svh;
-      min-height: 520px;
-      position: relative;
-      overflow: hidden;
-      border-top: 1px solid var(--dark-border);
+    #s-finale { z-index: 26; }
+    #finale-mob-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 12;
     }
-    .finale-half-dark {
+    #finale-mob-bg .fm-dark {
       position: absolute;
-      inset: 0 50% 0 -36px;
+      inset: 0 50% 0 0;
       background-color: var(--oled);
       background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
       background-size: 28px 28px;
-      transform: translateX(-28px);
-      transition: transform 900ms var(--ease-snap);
     }
-    .finale-half-light {
+    #finale-mob-bg .fm-light {
       position: absolute;
-      inset: 0 -36px 0 50%;
+      inset: 0 0 0 50%;
       background-color: var(--paper);
       background-image: radial-gradient(rgba(15, 23, 42, 0.10) 1px, transparent 1px);
       background-size: 28px 28px;
-      transform: translateX(28px);
-      transition: transform 900ms var(--ease-snap);
     }
-    .finale-seam {
+    #finale-mob-bg .fm-seam {
       position: absolute;
       top: 0;
       bottom: 0;
       left: 50%;
       width: 2px;
       background: var(--amber-dark);
-      transform: translateX(-1px) scaleY(0);
-      transform-origin: top center;
-      transition: transform 860ms var(--ease-snap);
-      z-index: 2;
+      transform: translateX(-1px);
     }
-    #finale.is-entered .finale-seam {
-      transform: translateX(-1px) scaleY(1);
-    }
-    #finale.is-entered .finale-half-dark,
-    #finale.is-entered .finale-half-light {
-      transform: translateX(0);
-    }
-    .finale-center {
-      position: relative;
-      z-index: 5;
-      text-align: center;
-      padding: 0 20px;
-    }
+
     .finale-stack {
-      position: relative;
-      z-index: 5;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1507,10 +1189,17 @@
       padding: 0 20px;
       width: 100%;
     }
-    .finale-word-wrap {
-      position: relative;
-      display: inline-block;
-      line-height: 0.9;
+    .finale-word-wrap { position: relative; display: inline-block; line-height: 0.9; }
+    .fw-clip-left {
+      overflow: hidden;
+      clip-path: inset(-12% 50% -12% -12%);
+    }
+    .fw-clip-right {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      clip-path: inset(-12% -12% -12% 50%);
+      pointer-events: none;
     }
     .finale-word {
       display: block;
@@ -1521,24 +1210,10 @@
       line-height: 0.9;
       padding-left: 0.14em;
       color: #ffffff;
-      transform: translateX(-22px) scale(0.96);
-      opacity: 0;
-      transition: transform 780ms var(--ease-snap) 160ms, opacity 580ms var(--ease-snap) 160ms;
+      will-change: transform, opacity;
     }
     .finale-word-dark {
-      position: absolute;
-      inset: 0;
       color: #0f172a;
-      clip-path: inset(0 0 0 50%);
-      pointer-events: none;
-      transform: translateX(22px) scale(0.96);
-      opacity: 0;
-      transition: transform 780ms var(--ease-snap) 160ms, opacity 580ms var(--ease-snap) 160ms;
-    }
-    #finale.is-entered .finale-word,
-    #finale.is-entered .finale-word-dark {
-      transform: translateX(0) scale(1);
-      opacity: 1;
     }
     .finale-credit {
       margin: 26px auto 0;
@@ -1552,9 +1227,7 @@
       font-size: 11.5px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      opacity: 0;
-      transform: translateY(16px);
-      transition: opacity 560ms var(--ease-snap) 320ms, transform 620ms var(--ease-snap) 320ms;
+      will-change: transform, opacity;
     }
     .finale-ctas {
       margin-top: 24px;
@@ -1563,61 +1236,26 @@
       flex-wrap: wrap;
       gap: 10px;
     }
-    .finale-ctas .cta-btn {
-      opacity: 0;
-      transform: translateY(18px);
-      transition: opacity 500ms var(--ease-snap), transform 520ms var(--ease-spring), background-color 140ms ease;
-    }
-    #finale.is-entered .finale-credit {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    #finale.is-entered .finale-ctas .cta-btn {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    #finale.is-entered .finale-ctas .cta-btn:nth-child(1) { transition-delay: 400ms; }
-    #finale.is-entered .finale-ctas .cta-btn:nth-child(2) { transition-delay: 470ms; }
-    #finale.is-entered .finale-ctas .cta-btn:nth-child(3) { transition-delay: 540ms; }
-    #finale.is-entered .finale-ctas .cta-btn:nth-child(4) { transition-delay: 610ms; }
-    #finale.is-entered .finale-ctas .cta-btn:hover {
-      transform: translateY(-3px);
-      transition-delay: 0ms;
-    }
     .cta-btn {
       padding: 12px 20px;
       border-radius: 9px;
       font-size: 13.5px;
       font-weight: 700;
       border: 1px solid transparent;
-      transition: transform 130ms var(--ease-snap), background-color 140ms ease;
+      will-change: transform, opacity;
+      transition: transform 140ms var(--ease-snap), background-color 140ms ease;
     }
     .cta-btn:hover { transform: translateY(-2px); }
+    .cta-btn:active { transform: translateY(2px) scale(0.98); }
     .cta-primary { background: var(--amber-dark); color: #000; box-shadow: 0 3px 0 var(--amber-lip); }
     .cta-dark { background: #0a0a0c; color: #fff; border-color: #33333d; }
     .cta-light { background: #fff; color: #0f172a; border-color: #cbd5e1; }
 
     /* =====================================================================
-       MOBILE RESPONSIVE (<= 900px) — VERTICAL RAZOR SEAM, ZERO OVERFLOW
+       MOBILE RESPONSIVE (<= 900px) — EVERY SLIDE FITS CLEANLY INSIDE 360x780!
     ===================================================================== */
     @media (max-width: 900px) {
-      #hero {
-        cursor: ns-resize;
-        touch-action: pan-x;
-        min-height: 100svh;
-      }
-      .plane-light {
-        clip-path: inset(var(--split) 0 0 0);
-      }
-      #razor-seam {
-        left: 0;
-        right: 0;
-        top: var(--split);
-        bottom: auto;
-        width: 100%;
-        height: 2px;
-        transform: translateY(-1px);
-      }
+      #s-hero-dark.is-active { cursor: default; }
       #razor-knob {
         cursor: ns-resize;
         width: 44px;
@@ -1625,62 +1263,108 @@
         left: calc(100% - 34px);
       }
       #razor-knob svg { transform: rotate(90deg); }
+      #finale-mob-bg { display: block; opacity: 0; }
+
+      .inner { width: min(94vw, 480px); }
+      .sec-title { font-size: clamp(26px, 7.2vw, 34px); }
+      .sec-lead { font-size: 13px; margin-top: 8px; line-height: 1.42; }
 
       .hero-composition {
         grid-template-columns: 1fr;
-        gap: 22px;
+        gap: 20px;
         text-align: center;
-        padding: 20px 0;
       }
-      .hero-wordmark {
-        font-size: clamp(46px, 14vw, 68px);
-        letter-spacing: 0.1em;
-        margin-left: 0.05em;
-      }
-      .hero-sub {
-        margin: 12px auto 0;
-        font-size: 15px;
-        max-width: 30ch;
-      }
-      .hero-board-shell {
-        width: min(300px, 82vw);
-        padding: 12px;
-        border-radius: 14px;
-      }
+      .hero-wordmark { font-size: clamp(46px, 14vw, 68px); letter-spacing: 0.1em; margin-left: 0.05em; }
+      .hero-sub { margin: 10px auto 0; font-size: 14.5px; max-width: 30ch; }
+      .hero-board-shell { width: min(296px, 80vw); padding: 12px; border-radius: 14px; }
       .bingo-headers { gap: 5px; margin-bottom: 6px; }
-      .bingo-letter { height: 28px; font-size: 13px; border-radius: 6px; }
+      .bingo-letter { height: 26px; font-size: 12px; border-radius: 6px; }
       .board-grid { gap: 5px; }
-      .tile { border-radius: 7px; font-size: 13px; box-shadow: 0 3px 0 #09090b; }
+      .tile { border-radius: 7px; font-size: 12.5px; box-shadow: 0 3px 0 #09090b; }
       .theme-light .tile { box-shadow: 0 3px 0 #cbd5e1; }
       .tile.is-player { box-shadow: 0 3px 0 var(--violet-lip); }
       .tile.is-opponent { box-shadow: 0 3px 0 var(--orange-lip); }
       .tile.is-recent { box-shadow: 0 3px 0 var(--amber-lip); }
+      .hero-hint { bottom: max(14px, env(safe-area-inset-bottom)); font-size: 10px; padding: 6px 12px; }
+      .beat-dots { left: 14px; bottom: max(20px, env(safe-area-inset-bottom)); gap: 5px; }
+      .beat-dot { width: 6px; height: 6px; }
+      .beat-dot.is-active { width: 16px; }
 
-      .hero-hint { bottom: 16px; left: 50%; transform: translateX(-50%); font-size: 10px; padding: 6px 12px; }
+      /* Slide 2 compact mobile stack — fits 360x780 comfortably */
+      .arena-layout { grid-template-columns: 1fr; gap: 12px; }
+      .presence-bar { margin-top: 10px; gap: 6px; }
+      .p-btn { padding: 6px 10px; font-size: 11.5px; gap: 6px; }
+      .turn-readout { margin-top: 8px; padding: 8px 12px; gap: 10px; }
+      .ring-wrap, .ring-wrap svg { width: 42px; height: 42px; }
+      .ring-val { font-size: 11.5px; }
+      .turn-copy strong { font-size: 12.5px; }
+      .turn-copy span { font-size: 11px; line-height: 1.3; }
+      .emoji-dock { margin-top: 8px; padding: 4px 5px; gap: 2px; }
+      .em-btn { max-height: 34px; font-size: 17px; }
+      .burst-actions { margin-top: 8px; gap: 6px; }
+      .act-btn { padding: 7px 12px; font-size: 11.5px; }
+      .arena-board-deck { padding: 11px; border-radius: 14px; max-width: 318px; width: 100%; justify-self: center; }
+      .arena-top { margin-bottom: 8px; font-size: 11.5px; }
+      .arena-footer { margin-top: 8px; padding-top: 7px; font-size: 11px; }
+      .mini-btn { padding: 4px 8px; font-size: 10px; }
+      .pick-chip { min-width: 20px; height: 20px; font-size: 10px; }
 
-      .arena-layout,
-      .modes-layout,
-      .social-layout {
-        grid-template-columns: 1fr;
-        gap: 28px;
-      }
-      .arena-board-deck { padding: 14px; }
-      .career-strip { grid-template-columns: 1fr 1fr 1fr; }
-      .stat-cell { padding: 14px 8px 14px 0; }
+      /* Slide 3 compact mobile stack */
+      .modes-layout { margin-top: 12px; grid-template-columns: 1fr; gap: 12px; }
+      .mode-stack { gap: 8px; }
+      .mode-key { padding: 10px 12px; gap: 10px; }
+      .mode-icon { width: 32px; height: 32px; }
+      .mode-key h3 { font-size: 15px; }
+      .mode-key p { font-size: 11.5px; margin-top: 2px; line-height: 1.32; }
+      .bot-toggle { margin-top: 6px; }
+      .bot-opt { padding: 4px 9px; font-size: 10px; }
+      .topo-panel { min-height: 225px; }
+      #topo-canvas { min-height: 160px; }
+      .topo-bar { padding: 9px 12px; font-size: 10px; }
+      .topo-foot { padding: 8px 12px; font-size: 10px; gap: 6px 14px; }
+
+      /* Slide 4 compact mobile stack */
+      .social-layout { margin-top: 12px; grid-template-columns: 1fr; gap: 12px; }
+      .profile-face { padding: 13px 14px; border-radius: 13px; }
+      .avatar-vec { width: 42px; height: 42px; font-size: 17px; }
+      .prof-name { font-size: 17px; }
+      .rank-tag { font-size: 9.5px; padding: 2px 6px; }
+      .prof-meta { font-size: 10px; }
+      .flip-hint { font-size: 9.5px; padding: 4px 8px; }
+      .xp-track { margin-top: 10px; height: 6px; }
+      .xp-labels { margin-top: 5px; font-size: 10px; }
+      .career-strip { margin-top: 10px; }
+      .stat-cell { padding: 10px 8px 10px 0; }
       .stat-cell + .stat-cell { padding-left: 10px; }
-      .stat-num { font-size: 26px; }
-      .prof-top { flex-wrap: wrap; }
-      .prof-meta { font-size: 11px; }
+      .stat-num { font-size: 23px; }
+      .stat-label { font-size: 10.5px; margin-top: 4px; }
+      .social-foot-meta { margin-top: 8px; font-size: 10.5px; gap: 16px; }
+      .lb-panel { padding: 12px 13px; border-radius: 13px; }
+      .lb-tab { padding: 7px 6px; font-size: 11.5px; }
+      .podium { margin-top: 14px; min-height: 162px; gap: 10px; }
+      .pod-rank { width: 20px; height: 20px; font-size: 10.5px; margin-bottom: 5px; }
+      .pod-name { font-size: 12.5px; margin-top: 5px; }
+      .pod-score { font-size: 10.5px; }
+      .pod-bar { margin-top: 6px; }
+      .invite-row { margin-top: 10px; padding-top: 10px; }
+      .invite-btn { padding: 7px 12px; font-size: 11.5px; }
+      .invite-status { font-size: 11px; }
 
-      .spec-row {
-        grid-template-columns: 1fr;
-        gap: 6px;
-        padding: 16px 0;
-      }
-      .scope-body { padding: 12px 10px 8px; }
-      #latency-svg { height: 205px; }
-      #scope-tip { position: static; margin-top: 8px; display: inline-block; }
+      /* Slide 5 compact mobile stack */
+      .scope-deck { margin-top: 12px; }
+      .scope-bar { padding: 10px 12px; gap: 8px; }
+      .scope-metrics { font-size: 10.5px; gap: 12px; }
+      .scope-body { padding: 10px 8px 6px; }
+      #latency-svg { height: 175px; }
+      #scope-tip { position: static; margin-top: 6px; display: inline-block; font-size: 10px; padding: 5px 8px; }
+      .scope-note { padding: 7px 12px 9px; font-size: 9.5px; gap: 4px; }
+      .spec-rows { margin-top: 12px; }
+      .spec-row { grid-template-columns: 1fr; gap: 4px; padding: 11px 0; }
+      .spec-row h3 { font-size: 16px; }
+      .spec-row p { font-size: 12px; line-height: 1.38; }
+      .spec-val { font-size: 10.5px; }
 
+      /* Slide 6 mobile */
       .finale-word { font-size: clamp(50px, 15vw, 88px); }
       .finale-credit { font-size: 10px; padding: 7px 12px; margin-top: 22px; }
       .finale-ctas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; width: min(330px, 88vw); }
@@ -1701,6 +1385,37 @@
   <div id="scroll-rail" aria-hidden="true"></div>
   <canvas id="emoji-canvas" aria-hidden="true"></canvas>
 
+  <!-- Fixed Dual-Polarity Backdrop Stage (NEVER scrolls vertically) -->
+  <div id="bg-stage" aria-hidden="true">
+    <div class="bg-plane bg-dark"></div>
+    <div class="bg-plane bg-light" id="bg-light"></div>
+  </div>
+  <div id="finale-mob-bg" aria-hidden="true">
+    <div class="fm-dark"></div>
+    <div class="fm-light"></div>
+    <div class="fm-seam"></div>
+  </div>
+
+  <!-- Sweeping amber razor blade + hero drag knob -->
+  <div id="razor-seam" aria-hidden="true"></div>
+  <button id="razor-knob" type="button" aria-label="Drag to compare Dark and Light mode">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="8 7 3 12 8 17"></polyline>
+      <polyline points="16 7 21 12 16 17"></polyline>
+    </svg>
+  </button>
+
+  <div class="hero-hint" id="hero-hint">Drag seam · Scroll</div>
+
+  <nav class="beat-dots" aria-label="Slide jumps">
+    <button type="button" class="beat-dot is-active" data-jump="0" aria-label="Slide 1"></button>
+    <button type="button" class="beat-dot" data-jump="1" aria-label="Slide 2"></button>
+    <button type="button" class="beat-dot" data-jump="2" aria-label="Slide 3"></button>
+    <button type="button" class="beat-dot" data-jump="3" aria-label="Slide 4"></button>
+    <button type="button" class="beat-dot" data-jump="4" aria-label="Slide 5"></button>
+    <button type="button" class="beat-dot" data-jump="5" aria-label="Slide 6"></button>
+  </nav>
+
   <button id="sound-toggle" type="button" aria-label="Toggle tactile sound" title="Toggle click sound">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
@@ -1710,69 +1425,59 @@
     </svg>
   </button>
 
-  <!-- SLIDE 1: DUAL-POLARITY RAZOR WIPE (DRAGGABLE DARK <-> LIGHT) -->
-  <section id="hero" aria-label="BINGO dual-theme showcase">
-    <div class="polarity-plane plane-dark">
-      <div class="hero-composition">
-        <div>
-          <h1 class="hero-wordmark">BINGO</h1>
-          <p class="hero-sub">Real-time 5×5 Android multiplayer. AMOLED black at night, paper white in daylight.</p>
+  <!-- SLIDE 1 (t=0): DUAL-POLARITY RAZOR WIPE HERO -->
+  <section id="s-hero-dark" class="slide-pane is-active" aria-label="BINGO dual-theme showcase">
+    <div class="hero-composition">
+      <div class="hero-copy-wrap hero-dark-copy" data-hero-copy>
+        <h1 class="hero-wordmark">BINGO</h1>
+        <p class="hero-sub">Real-time 5×5 Android multiplayer. AMOLED black at night, paper white in daylight.</p>
+      </div>
+      <div class="hero-board-shell" data-hero-board-wrap>
+        <div class="hero-shell-top">
+          <strong>BINGO</strong>
+          <span class="mono" style="color:var(--online)"><i class="live-dot"></i>30s · LIVE</span>
         </div>
-        <div class="hero-board-shell">
-          <div class="hero-shell-top">
-            <strong>BINGO</strong>
-            <span class="mono" style="color:var(--online)"><i class="live-dot"></i>30s · LIVE</span>
-          </div>
-          <div class="bingo-headers" data-hero-headers="dark"></div>
-          <div class="board-grid" data-hero-board="dark"></div>
-        </div>
+        <div class="bingo-headers" data-hero-headers="dark"></div>
+        <div class="board-grid" data-hero-board="dark"></div>
       </div>
     </div>
-
-    <div class="polarity-plane plane-light theme-light" id="hero-light-plane">
-      <div class="hero-composition">
-        <div>
-          <div class="hero-wordmark" aria-hidden="true">BINGO</div>
-          <p class="hero-sub">Real-time 5×5 Android multiplayer. AMOLED black at night, paper white in daylight.</p>
-        </div>
-        <div class="hero-board-shell">
-          <div class="hero-shell-top">
-            <strong>BINGO</strong>
-            <span class="mono" style="color:#16a34a"><i class="live-dot"></i>30s · LIVE</span>
-          </div>
-          <div class="bingo-headers" data-hero-headers="light"></div>
-          <div class="board-grid" data-hero-board="light"></div>
-        </div>
-      </div>
-    </div>
-
-    <div id="razor-seam" aria-hidden="true">
-      <button id="razor-knob" type="button" aria-label="Drag to compare Dark and Light mode">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="8 7 3 12 8 17"></polyline>
-          <polyline points="16 7 21 12 16 17"></polyline>
-        </svg>
-      </button>
-    </div>
-
-    <div class="hero-hint" id="hero-hint">Drag seam · Scroll</div>
   </section>
 
-  <!-- SLIDE 2: PLAYABLE 5x5 MATCH ARENA + PRESENCE CLOCK + EMOJI PHYSICS -->
-  <section id="arena" class="stage grid-light" aria-label="Interactive match arena">
+  <section id="s-hero-light" class="slide-pane theme-light" aria-hidden="true">
+    <div class="hero-composition">
+      <div class="hero-copy-wrap hero-light-copy" data-hero-copy>
+        <div class="hero-wordmark" aria-hidden="true">BINGO</div>
+        <p class="hero-sub">Real-time 5×5 Android multiplayer. AMOLED black at night, paper white in daylight.</p>
+      </div>
+      <div class="hero-board-shell hero-board-light" data-hero-board-wrap>
+        <div class="hero-shell-top">
+          <strong>BINGO</strong>
+          <span class="mono" style="color:#16a34a"><i class="live-dot"></i>30s · LIVE</span>
+        </div>
+        <div class="bingo-headers" data-hero-headers="light"></div>
+        <div class="board-grid" data-hero-board="light"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2 (t=1): PLAYABLE 5x5 MATCH ARENA + PRESENCE CLOCK + EMOJI PHYSICS -->
+  <section id="s-arena" class="slide-pane" aria-label="Interactive match arena" aria-hidden="true">
     <div class="inner">
       <div class="arena-layout">
         <div>
-          <h2 class="sec-title rv"><span class="line-mask"><span class="line-inner">Tap. Clash.</span></span><span class="line-mask"><span class="line-inner">Shout BINGO.</span></span></h2>
-          <p class="sec-lead rv rv-left rv-d1" style="color:var(--light-muted)">Equal peers, never-lose disconnects, and live emoji physics tuned straight from the Android release. Tap any cell on the board to play a round.</p>
+          <h2 class="sec-title">
+            <span class="line-mask"><span class="line-inner" data-s2="l1">Tap. Clash.</span></span>
+            <span class="line-mask"><span class="line-inner" data-s2="l2">Shout BINGO.</span></span>
+          </h2>
+          <p class="sec-lead" data-s2="lead" style="color:var(--light-muted)">Equal peers, never-lose disconnects, and live emoji physics tuned straight from the Android release. Tap any cell on the board to play a round.</p>
 
-          <div class="presence-bar rv rv-d2" role="group" aria-label="Turn presence simulation">
+          <div class="presence-bar" data-s2="pres" role="group" aria-label="Turn presence simulation">
             <button type="button" class="p-btn is-active" data-presence="online"><i class="dot" style="background:var(--online)"></i>Online · 30s</button>
             <button type="button" class="p-btn" data-presence="away"><i class="dot" style="background:var(--away)"></i>Away · 5s</button>
             <button type="button" class="p-btn" data-presence="offline"><i class="dot" style="background:var(--offline)"></i>Offline · 5s</button>
           </div>
 
-          <div class="turn-readout rv rv-d2" id="turn-readout">
+          <div class="turn-readout" data-s2="turn" id="turn-readout">
             <div class="ring-wrap">
               <svg viewBox="0 0 56 56">
                 <circle cx="28" cy="28" r="23" fill="none" stroke="#e2e8f0" stroke-width="5"></circle>
@@ -1786,7 +1491,7 @@
             </div>
           </div>
 
-          <div class="emoji-dock rv rv-d3" aria-label="Live match reactions">
+          <div class="emoji-dock" data-s2="dock" aria-label="Live match reactions">
             <button type="button" class="em-btn" data-em="🔥">🔥</button>
             <button type="button" class="em-btn" data-em="😂">😂</button>
             <button type="button" class="em-btn" data-em="👀">👀</button>
@@ -1797,16 +1502,16 @@
             <button type="button" class="em-btn" data-em="😩">😩</button>
           </div>
 
-          <div class="burst-actions rv rv-d3">
+          <div class="burst-actions" data-s2="bursts">
             <button type="button" class="act-btn act-win" id="btn-win-burst">Fire Win Burst (50)</button>
             <button type="button" class="act-btn act-loss" id="btn-loss-burst">Fire Loss Burst</button>
           </div>
         </div>
 
-        <div class="arena-board-deck rv rv-deck rv-d1" id="arena-deck">
+        <div class="arena-board-deck" data-s2="deck" id="arena-deck">
           <div class="arena-top">
             <div class="arena-status">
-              <i class="dot is-pulse" id="arena-dot"></i>
+              <i class="dot" id="arena-dot"></i>
               <span id="arena-msg">Your turn — tap a number</span>
             </div>
             <div class="arena-ctrl">
@@ -1817,9 +1522,7 @@
           <div class="bingo-headers" id="arena-headers"></div>
           <div class="board-grid" id="arena-board"></div>
           <div class="arena-footer">
-            <div class="pick-chips" id="recent-chips">
-              <span>Moves:</span>
-            </div>
+            <div class="pick-chips" id="recent-chips"><span>Moves:</span></div>
             <span id="lines-count">0 / 5 lines</span>
           </div>
           <div class="float-layer" id="float-layer"></div>
@@ -1828,16 +1531,19 @@
     </div>
   </section>
 
-  <!-- SLIDE 3: THREE MODES HARDWARE DECK + LIVE TOPOLOGY CANVAS -->
-  <section id="modes" class="stage grid-dark" aria-label="Play modes and networking">
+  <!-- SLIDE 3 (t=2): THREE MODES HARDWARE DECK + TOPOLOGY CANVAS -->
+  <section id="s-modes" class="slide-pane" aria-label="Play modes and networking" aria-hidden="true">
     <div class="inner">
-      <h2 class="sec-title rv"><span class="line-mask"><span class="line-inner">Online, offline,</span></span><span class="line-mask"><span class="line-inner">or solo.</span></span></h2>
-      <p class="sec-lead rv rv-left rv-d1" style="color:var(--dark-muted)">One Android app switches cleanly between local bot logic, direct zero-internet peer discovery, and real-time MQTT rooms.</p>
+      <h2 class="sec-title">
+        <span class="line-mask"><span class="line-inner" data-s3="l1">Online, offline,</span></span>
+        <span class="line-mask"><span class="line-inner" data-s3="l2">or solo.</span></span>
+      </h2>
+      <p class="sec-lead" data-s3="lead" style="color:var(--dark-muted)">One Android app switches cleanly between local bot logic, direct zero-internet peer discovery, and real-time MQTT rooms.</p>
 
       <div class="modes-layout">
-        <div class="mode-stack rv rv-left rv-d2">
+        <div class="mode-stack">
           <div class="mode-rail-bar" id="mode-rail-bar" aria-hidden="true"></div>
-          <button type="button" class="mode-key is-active" data-mode="mqtt" style="--mode-accent:var(--violet-edge)">
+          <button type="button" class="mode-key is-active" data-s3="m0" data-mode="mqtt" style="--mode-accent:var(--violet-edge)">
             <span class="mode-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>
             </span>
@@ -1847,7 +1553,7 @@
             </div>
           </button>
 
-          <button type="button" class="mode-key" data-mode="nearby" style="--mode-accent:var(--online)">
+          <button type="button" class="mode-key" data-s3="m1" data-mode="nearby" style="--mode-accent:var(--online)">
             <span class="mode-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><circle cx="12" cy="20" r="1"></circle></svg>
             </span>
@@ -1857,7 +1563,7 @@
             </div>
           </button>
 
-          <div class="mode-key" role="button" tabindex="0" data-mode="ai" style="--mode-accent:var(--amber-dark)">
+          <div class="mode-key" role="button" tabindex="0" data-s3="m2" data-mode="ai" style="--mode-accent:var(--amber-dark)">
             <span class="mode-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="2"></rect><path d="M12 8V4"></path><circle cx="9" cy="14" r="1"></circle><circle cx="15" cy="14" r="1"></circle></svg>
             </span>
@@ -1872,7 +1578,7 @@
           </div>
         </div>
 
-        <div class="topo-panel rv rv-deck rv-d2" id="topo-panel">
+        <div class="topo-panel" data-s3="topo" id="topo-panel">
           <div class="topo-bar">
             <strong id="topo-title">MQTT PUB/SUB TOPOLOGY</strong>
             <span id="topo-badge">BROKER RELAY · EQUAL PEERS</span>
@@ -1888,62 +1594,67 @@
     </div>
   </section>
 
-  <!-- SLIDE 4: SOCIAL, RANKS & INTERACTIVE FLIP LEADERBOARD -->
-  <section id="social" class="stage grid-light" aria-label="Player profile and friends leaderboard">
+  <!-- SLIDE 4 (t=3): SOCIAL, RANKS & INTERACTIVE FLIP LEADERBOARD -->
+  <section id="s-social" class="slide-pane" aria-label="Player profile and friends leaderboard" aria-hidden="true">
     <div class="inner">
-      <h2 class="sec-title rv"><span class="line-mask"><span class="line-inner">Climb to</span></span><span class="line-mask"><span class="line-inner">Grandmaster.</span></span></h2>
-      <p class="sec-lead rv rv-left rv-d1" style="color:var(--light-muted)">Live career stats, shareable player cards, friend invites, and instant leaderboard sorting across Victories, Streak, and Level.</p>
+      <h2 class="sec-title">
+        <span class="line-mask"><span class="line-inner" data-s4="l1">Climb to</span></span>
+        <span class="line-mask"><span class="line-inner" data-s4="l2">Grandmaster.</span></span>
+      </h2>
+      <p class="sec-lead" data-s4="lead" style="color:var(--light-muted)">Live career stats, shareable player cards, friend invites, and instant leaderboard sorting across Victories, Streak, and Level.</p>
 
       <div class="social-layout">
-        <div class="rv rv-left rv-d1">
-          <div class="profile-flip-scene">
-            <div class="profile-flip" id="profile-flip" role="button" tabindex="0" aria-label="Flip profile card to inspect share invite">
-              <div class="profile-face">
-                <div class="prof-top">
-                  <div class="prof-id">
-                    <div class="avatar-vec" style="background:#f59e0b;color:#000">B</div>
-                    <div>
-                      <div class="prof-name">BOB <span class="rank-tag">Grandmaster</span></div>
-                      <div class="prof-meta">username: bob · Level 348 · 139,400 XP</div>
+        <div>
+          <div class="prof-scrub-wrap" data-s4="prof">
+            <div class="profile-flip-scene">
+              <div class="profile-flip" id="profile-flip" role="button" tabindex="0" aria-label="Flip profile card to inspect share invite">
+                <div class="profile-face">
+                  <div class="prof-top">
+                    <div class="prof-id">
+                      <div class="avatar-vec" style="background:#f59e0b;color:#000">B</div>
+                      <div>
+                        <div class="prof-name">BOB <span class="rank-tag">Grandmaster</span></div>
+                        <div class="prof-meta">username: bob · Level 348 · 139,400 XP</div>
+                      </div>
                     </div>
+                    <span class="flip-hint">Flip card ↻</span>
                   </div>
-                  <span class="flip-hint">Flip card ↻</span>
+                  <div class="xp-track"><div class="xp-fill" id="xp-fill"></div></div>
+                  <div class="xp-labels">
+                    <span>Rank: Level 348</span>
+                    <span>50% to Level 349</span>
+                  </div>
                 </div>
-                <div class="xp-track"><div class="xp-fill" id="xp-fill"></div></div>
-                <div class="xp-labels">
-                  <span>Rank: Level 348</span>
-                  <span>50% to Level 349</span>
+                <div class="profile-face profile-back">
+                  <div style="font-family:var(--font-mono);font-size:11px;letter-spacing:0.12em;text-transform:uppercase;opacity:0.85">Friend Invite</div>
+                  <div style="font-family:var(--font-display);font-weight:900;font-size:32px;margin-top:6px">@bob</div>
+                  <div style="margin-top:10px;font-size:13px;opacity:0.9">Tap to flip back · Instant add via Firestore friends</div>
                 </div>
-              </div>
-              <div class="profile-face profile-back">
-                <div style="font-family:var(--font-mono);font-size:11px;letter-spacing:0.12em;text-transform:uppercase;opacity:0.85">Friend Invite</div>
-                <div style="font-family:var(--font-display);font-weight:900;font-size:32px;margin-top:6px">@bob</div>
-                <div style="margin-top:10px;font-size:13px;opacity:0.9">Tap to flip back · Instant add via Firestore friends</div>
               </div>
             </div>
           </div>
 
-          <div class="career-strip" id="career-strip">
+          <div class="career-strip" data-s4="stats">
             <div class="stat-cell">
-              <div class="stat-num" data-count="861">0</div>
+              <div class="stat-num" id="stat-matches">0</div>
               <div class="stat-label">Total Matches</div>
             </div>
             <div class="stat-cell">
-              <div class="stat-num" data-count="528">0</div>
+              <div class="stat-num" id="stat-wins">0</div>
               <div class="stat-label">Victories</div>
             </div>
             <div class="stat-cell">
-              <div class="stat-num" data-count="61" data-suffix="%">0%</div>
+              <div class="stat-num" id="stat-rate">0%</div>
               <div class="stat-label">Win Rate</div>
             </div>
           </div>
-          <div style="margin-top:14px;display:flex;gap:24px;font-family:var(--font-mono);font-size:12.5px;color:var(--light-muted)">
+          <div class="social-foot-meta" data-s4="meta">
             <span>Best Streak: <strong style="color:var(--light-ink)">9</strong></span>
             <span>Active Friends: <strong style="color:var(--light-ink)">Online now</strong></span>
           </div>
         </div>
 
-        <div class="lb-panel rv rv-deck rv-d2">
+        <div class="lb-panel" data-s4="lb">
           <div class="lb-tabs" role="tablist" aria-label="Leaderboard sort metric">
             <div class="lb-tab-pill" id="lb-tab-pill" aria-hidden="true"></div>
             <button type="button" class="lb-tab is-active" data-sort="victories" data-idx="0" role="tab">Victories</button>
@@ -1960,17 +1671,16 @@
     </div>
   </section>
 
-  <!-- SLIDE 5: TELEMETRY SCOPE & NATIVE ENGINE -->
-  <section id="engine" class="stage grid-dark" aria-label="Network latency telemetry and updates">
+  <!-- SLIDE 5 (t=4): TELEMETRY SCOPE & NATIVE ENGINE -->
+  <section id="s-engine" class="slide-pane" aria-label="Network latency telemetry and updates" aria-hidden="true">
     <div class="inner">
-      <div class="engine-head">
-        <div>
-          <h2 class="sec-title rv"><span class="line-mask"><span class="line-inner">Every millisecond,</span></span><span class="line-mask"><span class="line-inner">measured.</span></span></h2>
-          <p class="sec-lead rv rv-left rv-d1" style="color:var(--dark-muted)">Retained-topic partitions and a Cloudflare SQLite monitor probing MQTT every 60 seconds.</p>
-        </div>
-      </div>
+      <h2 class="sec-title">
+        <span class="line-mask"><span class="line-inner" data-s5="l1">Every millisecond,</span></span>
+        <span class="line-mask"><span class="line-inner" data-s5="l2">measured.</span></span>
+      </h2>
+      <p class="sec-lead" data-s5="lead" style="color:var(--dark-muted)">Retained-topic partitions and a Cloudflare SQLite monitor probing MQTT every 60 seconds.</p>
 
-      <div class="scope-deck rv rv-deck rv-d2">
+      <div class="scope-deck" data-s5="scope">
         <div class="scope-bar">
           <div class="scope-metrics">
             <span>WINDOW<strong id="sc-win">60s</strong></span>
@@ -1984,7 +1694,7 @@
           </div>
         </div>
         <div class="scope-body">
-          <svg id="latency-svg" viewBox="0 0 920 230" aria-label="MQTT echo probe latency trace"></svg>
+          <svg id="latency-svg" viewBox="0 0 920 220" aria-label="MQTT echo probe latency trace"></svg>
           <div id="scope-tip">Hover or drag across trace to inspect peaks</div>
         </div>
         <div class="scope-note">
@@ -1993,13 +1703,13 @@
         </div>
       </div>
 
-      <div class="spec-rows rv rv-d3">
-        <div class="spec-row">
+      <div class="spec-rows">
+        <div class="spec-row" data-s5="r0">
           <h3>Retained Cleanup</h3>
           <p>Inspect topic partitions and run shared manual or automatic cleanup safely without touching active rooms.</p>
           <span class="spec-val">Topic partitioned</span>
         </div>
-        <div class="spec-row">
+        <div class="spec-row" data-s5="r1">
           <h3>In-App OTA Updates</h3>
           <p>Built-in version checker, signing verification, and streamlined APK release channels for direct Android upgrades.</p>
           <span class="spec-val">1,252 Android tests</span>
@@ -2008,23 +1718,19 @@
     </div>
   </section>
 
-  <!-- SLIDE 6: MIRROR DUAL-POLARITY BOOKEND FINALE -->
-  <section id="finale" class="stage" aria-label="BINGO ending">
-    <div class="finale-half-dark" aria-hidden="true"></div>
-    <div class="finale-half-light" aria-hidden="true"></div>
-    <div class="finale-seam" aria-hidden="true"></div>
-
+  <!-- SLIDE 6 (t=5): MIRROR DUAL-POLARITY BOOKEND FINALE -->
+  <section id="s-finale" class="slide-pane" aria-label="BINGO ending" aria-hidden="true">
     <div class="finale-stack">
       <div class="finale-word-wrap">
-        <div class="finale-word">BINGO</div>
-        <div class="finale-word finale-word-dark" aria-hidden="true">BINGO</div>
+        <div class="fw-clip-left"><div class="finale-word" id="fin-w-light">BINGO</div></div>
+        <div class="fw-clip-right" aria-hidden="true"><div class="finale-word finale-word-dark" id="fin-w-dark">BINGO</div></div>
       </div>
-      <span class="finale-credit">Android Multiplayer · Built by Vamsi Reddy</span>
+      <span class="finale-credit" id="fin-credit">Android Multiplayer · Built by Vamsi Reddy</span>
       <div class="finale-ctas">
-        <a href="index.html" class="cta-btn cta-primary">Back to Portfolio</a>
-        <a href="https://github.com/VamsiReddyBora/BINGO" target="_blank" rel="noopener noreferrer" class="cta-btn cta-dark">GitHub</a>
-        <button type="button" class="cta-btn cta-light" id="btn-finale-burst">Fire Win Burst</button>
-        <a href="#hero" class="cta-btn cta-dark">↑ Top</a>
+        <a href="index.html" class="cta-btn cta-primary" data-fin-cta="0">Back to Portfolio</a>
+        <a href="https://github.com/VamsiReddyBora/BINGO" target="_blank" rel="noopener noreferrer" class="cta-btn cta-dark" data-fin-cta="1">GitHub</a>
+        <button type="button" class="cta-btn cta-light" id="btn-finale-burst" data-fin-cta="2">Fire Win Burst</button>
+        <button type="button" class="cta-btn cta-dark" id="btn-replay" data-fin-cta="3">↑ Replay</button>
       </div>
     </div>
   </section>
@@ -2033,10 +1739,8 @@
     (() => {
       "use strict";
 
-      const isMobile = () => window.matchMedia("(max-width: 900px)").matches;
+      const MAX_T = 5;
       const LETTERS = ["B", "I", "N", "G", "O"];
-
-      // Canonical seeded board order matching real BINGO match visuals
       const BOARD_NUMS = [
         22, 20, 12, 11, 23,
         19, 14,  3,  1, 17,
@@ -2050,8 +1754,52 @@
         [0,6,12,18,24],[4,8,12,16,20]
       ];
 
+      const isMobile = () => window.matchMedia("(max-width: 900px)").matches;
+      const prefersReduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+      const seg = (t, a, b) => clamp01((t - a) / (b - a));
+      const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
+      const easeInCubic = (x) => x * x * x;
+      const easeInOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+      const easeOutBack = (x) => {
+        const c1 = 1.45;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+      };
+      const lerp = (a, b, p) => a + (b - a) * p;
+      const vis = (el, on) => { el.style.visibility = on ? "visible" : "hidden"; };
+
+      // Helper for reversible entrance (a->b) + exit (c->d) window per element
+      function windowAlpha(t, a, b, c, d) {
+        const enter = easeOutCubic(seg(t, a, b));
+        const exit = easeInCubic(seg(t, c, d));
+        return enter * (1 - exit);
+      }
+
+      // Apply masked line rise (pure reversible scrub)
+      function scrubLine(el, t, a, b, c, d) {
+        if (!el) return;
+        const e = easeOutCubic(seg(t, a, b));
+        const x = easeInCubic(seg(t, c, d));
+        const y = lerp(108, 0, e) + lerp(0, -108, x);
+        el.style.transform = `translate3d(0,${y.toFixed(2)}%,0)`;
+        el.style.opacity = String((e * (1 - x)).toFixed(3));
+      }
+
+      // Apply smooth element motion (pure reversible scrub)
+      function scrubMove(el, t, a, b, c, d, fromX, fromY, exitY = -20, fromScale = 1) {
+        if (!el) return;
+        const e = easeOutCubic(seg(t, a, b));
+        const x = easeInCubic(seg(t, c, d));
+        const tx = lerp(fromX, 0, e);
+        const ty = lerp(fromY, 0, e) + lerp(0, exitY, x);
+        const sc = lerp(fromScale, 1, e) * lerp(1, 0.96, x);
+        el.style.opacity = (e * (1 - x)).toFixed(3);
+        el.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${sc.toFixed(3)})`;
+      }
+
       // =====================================================================
-      // 1. OPTIONAL SUBTLE WEB AUDIO (strictly OFF until user clicks toggle)
+      // 1. OPTIONAL SUBTLE WEB AUDIO (strictly OFF until toggled)
       // =====================================================================
       let soundOn = false;
       let audioCtx = null;
@@ -2088,11 +1836,12 @@
       }
 
       // =====================================================================
-      // 2. HERO BOARDS + DRAGGABLE DUAL-POLARITY RAZOR SEAM
+      // 2. HERO BOARDS + DRAGGABLE SEAM
       // =====================================================================
       const heroPlayer = new Set([0, 6, 12]);
       const heroOpp = new Set([7, 17]);
       const heroRecent = 4;
+      const heroTileNodes = { dark: [], light: [] };
 
       ["dark", "light"].forEach((mode) => {
         const hdr = document.querySelector(`[data-hero-headers="${mode}"]`);
@@ -2105,96 +1854,88 @@
         });
         BOARD_NUMS.forEach((n, idx) => {
           const t = document.createElement("div");
-          t.className = "tile is-wave";
-          const row = Math.floor(idx / 5), col = idx % 5;
-          t.style.setProperty("--wd", `${140 + (row + col) * 32}ms`);
+          t.className = "tile";
           t.textContent = n;
           if (heroPlayer.has(idx)) t.classList.add("is-player");
           else if (heroOpp.has(idx)) t.classList.add("is-opponent");
           else if (idx === heroRecent) t.classList.add("is-recent");
           grd.appendChild(t);
+          heroTileNodes[mode].push(t);
         });
       });
 
-      const hero = document.getElementById("hero");
-      const knob = document.getElementById("razor-knob");
-      const heroHint = document.getElementById("hero-hint");
-      let dragging = false;
+      let heroSplitPct = 52;
+      let draggingSeam = false;
       let userTouchedSeam = false;
-      let splitPct = 52;
       let introNudgeRaf = 0;
 
-      function applySplit(pct) {
-        splitPct = Math.max(8, Math.min(92, pct));
-        document.documentElement.style.setProperty("--split", `${splitPct.toFixed(2)}%`);
-      }
+      const bgLight = document.getElementById("bg-light");
+      const heroDark = document.getElementById("s-hero-dark");
+      const heroLight = document.getElementById("s-hero-light");
+      const razorSeam = document.getElementById("razor-seam");
+      const razorKnob = document.getElementById("razor-knob");
+      const heroHint = document.getElementById("hero-hint");
+      const finaleMobBg = document.getElementById("finale-mob-bg");
+
       function stopIntroNudge() {
-        if (introNudgeRaf) {
-          cancelAnimationFrame(introNudgeRaf);
-          introNudgeRaf = 0;
-        }
+        if (introNudgeRaf) { cancelAnimationFrame(introNudgeRaf); introNudgeRaf = 0; }
       }
-      // One-time gentle seam demonstration so visitors instantly feel Dark<->Light interactivity
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+
+      // Playful one-time seam demo on arrival — cancels immediately if user interacts or scrolls
+      if (!prefersReduced()) {
         setTimeout(() => {
-          if (userTouchedSeam || window.scrollY > 24) return;
+          if (userTouchedSeam || draggingSeam || targetT > 0.02) return;
           const t0 = performance.now();
           const dur = 1150;
           const stepNudge = (now) => {
-            if (userTouchedSeam || dragging || window.scrollY > 24) { introNudgeRaf = 0; return; }
-            const p = Math.min(1, (now - t0) / dur);
-            // Smooth damped wave: 52 -> 43 -> 59 -> 52
+            if (userTouchedSeam || draggingSeam || targetT > 0.02) { introNudgeRaf = 0; return; }
+            const p = clamp01((now - t0) / dur);
             const wave = Math.sin(p * Math.PI * 2) * (1 - p) * 11;
-            applySplit(52 - wave);
+            heroSplitPct = 52 - wave;
+            renderAt(currentT);
             if (p < 1) introNudgeRaf = requestAnimationFrame(stepNudge);
-            else { applySplit(52); introNudgeRaf = 0; }
+            else { heroSplitPct = 52; renderAt(currentT); introNudgeRaf = 0; }
           };
           introNudgeRaf = requestAnimationFrame(stepNudge);
-        }, 680);
+        }, 560);
       }
 
-      function updateFromPointer(e) {
-        const r = hero.getBoundingClientRect();
+      function updateSeamFromPointer(e) {
         if (isMobile()) {
-          applySplit(((e.clientY - r.top) / r.height) * 100);
+          heroSplitPct = Math.max(10, Math.min(90, (e.clientY / window.innerHeight) * 100));
         } else {
-          applySplit(((e.clientX - r.left) / r.width) * 100);
+          heroSplitPct = Math.max(10, Math.min(90, (e.clientX / window.innerWidth) * 100));
         }
+        renderAt(currentT);
       }
-      knob.addEventListener("pointerdown", (e) => {
+      razorKnob.addEventListener("pointerdown", (e) => {
         stopIntroNudge();
         userTouchedSeam = true;
-        dragging = true;
-        knob.classList.add("is-drag");
-        knob.setPointerCapture(e.pointerId);
+        draggingSeam = true;
+        razorKnob.classList.add("is-drag");
+        razorKnob.setPointerCapture(e.pointerId);
         e.stopPropagation();
       });
-      hero.addEventListener("pointerdown", (e) => {
-        if (e.target.closest("#sound-toggle")) return;
+      heroDark.addEventListener("pointerdown", (e) => {
+        if (isMobile() || e.target.closest("button,a")) return;
         stopIntroNudge();
         userTouchedSeam = true;
-        dragging = true;
-        knob.classList.add("is-drag");
-        updateFromPointer(e);
+        draggingSeam = true;
+        razorKnob.classList.add("is-drag");
+        updateSeamFromPointer(e);
       });
       window.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        updateFromPointer(e);
-        heroHint.style.opacity = "0";
+        if (!draggingSeam) return;
+        updateSeamFromPointer(e);
       });
       window.addEventListener("pointerup", () => {
-        dragging = false;
-        knob.classList.remove("is-drag");
+        draggingSeam = false;
+        razorKnob.classList.remove("is-drag");
       });
-      window.addEventListener("scroll", () => {
-        if (window.scrollY > 40) { stopIntroNudge(); heroHint.style.opacity = "0"; }
-      }, { passive: true });
 
       // =====================================================================
       // 3. EXACT ANDROID RELEASE EMOJI BURST PHYSICS (RESULT_EMOJI_ANIMATION.md)
       // =====================================================================
-      // Android ResultEmojiMotion release preset (50 particles, 900ms spread, ~4.14s arc)
-      // Uses ✨/⭐ in place of 🎇/🎆 so desktop Linux Noto Color Emoji never paints dark square tiles
       const WIN_PALETTE = ["🥳","😍","🤩","💥","🎊","🎉","🔥","🩵","💚","💛","❤️‍🔥","🎈","🎁","✨","⭐"];
       const LOSS_PALETTE = ["🤐","😵‍💫","😩","🤧","💀","🙊","💔","🤦🏻‍♂️","🥀","🙆🏻‍♂️","😱","🫪","😑","😭","🙄"];
       const eCanvas = document.getElementById("emoji-canvas");
@@ -2213,47 +1954,29 @@
 
       function fireResultBurst(kind = "win") {
         const palette = kind === "win" ? WIN_PALETTE : LOSS_PALETTE;
-        const w = window.innerWidth;
-        const h = window.innerHeight;
-        const now = performance.now();
-        const count = 50;
-        const spreadMs = 900;
-        const areaTop = h * 0.20;
-        const areaBottom = h * 0.90;
-        const areaW = w * 0.96;
-        const areaLeft = (w - areaW) * 0.5;
+        const w = window.innerWidth, h = window.innerHeight, now = performance.now();
+        const areaTop = h * 0.20, areaBottom = h * 0.90, areaW = w * 0.96, areaLeft = (w - areaW) * 0.5;
         if (kind === "win") playWinChime();
         else playTone(190, 0.28, "sawtooth", 0.03);
-
-        for (let i = 0; i < count; i++) {
+        for (let i = 0; i < 50; i++) {
           const glyph = palette[Math.floor(Math.random() * palette.length)];
           const startX = areaLeft + Math.random() * areaW;
           const startY = areaBottom + Math.random() * 24;
           const peakRise = (areaBottom - areaTop) * (0.55 + Math.random() * 0.45);
-          // Tuned to match the release preset ratios: 2.00x rise, 0.70x fall, 1.95x drift, 2.00x spin
           const g = 920 * 0.70;
           const vy = -Math.sqrt(2 * g * peakRise) * (0.9 + Math.random() * 0.24) * 1.15;
           particles.push({
-            glyph,
-            x: startX,
-            y: startY,
-            vx: (Math.random() - 0.5) * 115 * 1.95,
-            vy,
-            g,
-            rot: (Math.random() - 0.5) * 0.6,
-            vRot: (Math.random() - 0.5) * 4.2 * 2.0,
+            glyph, x: startX, y: startY,
+            vx: (Math.random() - 0.5) * 115 * 1.95, vy, g,
+            rot: (Math.random() - 0.5) * 0.6, vRot: (Math.random() - 0.5) * 4.2 * 2.0,
             size: (26 + Math.random() * 14) * 0.88,
-            delay: Math.random() * spreadMs,
-            born: now,
-            life: 4140
+            delay: Math.random() * 900, born: now, life: 4140
           });
         }
         if (!burstRaf) burstRaf = requestAnimationFrame(stepBurst);
       }
-
       function stepBurst(ts) {
-        const w = window.innerWidth;
-        const h = window.innerHeight;
+        const w = window.innerWidth, h = window.innerHeight;
         eCtx.clearRect(0, 0, w, h);
         const alive = [];
         for (const p of particles) {
@@ -2264,9 +1987,8 @@
           const x = p.x + p.vx * t;
           const y = p.y + p.vy * t + 0.5 * p.g * t * t;
           if (y > h + 90) continue;
-          const alpha = elapsed > p.life - 450 ? Math.max(0, (p.life - elapsed) / 450) : 1;
           eCtx.save();
-          eCtx.globalAlpha = alpha;
+          eCtx.globalAlpha = elapsed > p.life - 450 ? Math.max(0, (p.life - elapsed) / 450) : 1;
           eCtx.translate(x, y);
           eCtx.rotate(p.rot + p.vRot * t);
           eCtx.font = `${p.size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -2284,15 +2006,13 @@
       document.getElementById("btn-loss-burst").addEventListener("click", () => fireResultBurst("loss"));
       document.getElementById("btn-finale-burst").addEventListener("click", () => fireResultBurst("win"));
 
-      // Floating live emoji reaction dock
       const floatLayer = document.getElementById("float-layer");
       document.querySelectorAll(".em-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const glyph = btn.dataset.em;
           playTone(620 + Math.random() * 140, 0.06, "sine", 0.03);
           const span = document.createElement("span");
           span.className = "float-em";
-          span.textContent = glyph;
+          span.textContent = btn.dataset.em;
           span.style.left = `${14 + Math.random() * 72}%`;
           span.style.setProperty("--dx1", `${(Math.random() - 0.5) * 40}px`);
           span.style.setProperty("--dx2", `${(Math.random() - 0.5) * 90}px`);
@@ -2303,7 +2023,7 @@
       });
 
       // =====================================================================
-      // 4. PLAYABLE 5x5 MATCH BOARD + PRESENCE TIMER SIMULATOR
+      // 4. PLAYABLE 5x5 MATCH BOARD + PRESENCE TIMER
       // =====================================================================
       const arenaDeck = document.getElementById("arena-deck");
       const arenaHeaders = document.getElementById("arena-headers");
@@ -2335,21 +2055,15 @@
         let count = 0;
         const winSet = new Set();
         WIN_LINES.forEach((line) => {
-          if (line.every((i) => picked.has(i))) {
-            count++;
-            line.forEach((i) => winSet.add(i));
-          }
+          if (line.every((i) => picked.has(i))) { count++; line.forEach((i) => winSet.add(i)); }
         });
         return { count: Math.min(count, 5), winSet };
       }
 
-      function renderArena(popIdx = -1, waveIn = false) {
+      function renderArena(popIdx = -1) {
         const { count, winSet } = completedCells();
-        Array.from(arenaHeaders.children).forEach((el, i) => {
-          el.classList.toggle("is-lit", i < count);
-        });
+        Array.from(arenaHeaders.children).forEach((el, i) => el.classList.toggle("is-lit", i < count));
         linesCountEl.textContent = `${count} / 5 lines`;
-
         arenaBoard.innerHTML = "";
         BOARD_NUMS.forEach((num, idx) => {
           const b = document.createElement("button");
@@ -2362,18 +2076,11 @@
           else if (isRecent) b.classList.add("is-recent", "is-picked");
           else if (playerSet.has(idx)) b.classList.add("is-player", "is-picked");
           else if (oppSet.has(idx)) b.classList.add("is-opponent", "is-picked");
-          if (waveIn) {
-            b.classList.add("is-wave");
-            const r = Math.floor(idx / 5), c = idx % 5;
-            b.style.setProperty("--wd", `${(r + c) * 28}ms`);
-          } else if (idx === popIdx) {
-            b.classList.add("is-pop");
-          }
+          if (idx === popIdx) b.classList.add("is-pop");
           if (picked || gameWon) b.disabled = true;
           b.addEventListener("click", () => handleTilePick(idx));
           arenaBoard.appendChild(b);
         });
-
         recentChips.innerHTML = "<span>Moves:</span>";
         moveHistory.slice(0, 3).forEach((m) => {
           const c = document.createElement("span");
@@ -2399,9 +2106,7 @@
         moveHistory.unshift({ num: BOARD_NUMS[idx], owner: "player" });
         playTone(460, 0.055, "triangle", 0.05);
         resetTurnTimer();
-
-        const afterPlayer = completedCells();
-        if (afterPlayer.count >= 5) {
+        if (completedCells().count >= 5) {
           gameWon = true;
           arenaMsg.textContent = "BINGO! 5 lines complete";
           renderArena(idx);
@@ -2410,8 +2115,6 @@
         }
         arenaMsg.textContent = "Opponent choosing...";
         renderArena(idx);
-
-        // Quick smart opponent reply
         setTimeout(() => {
           if (gameWon) return;
           const used = new Set([...playerSet, ...oppSet, ...(recentIdx !== null ? [recentIdx] : [])]);
@@ -2422,8 +2125,7 @@
           recentIdx = pick;
           moveHistory.unshift({ num: BOARD_NUMS[pick], owner: "opp" });
           playTone(320, 0.05, "square", 0.025);
-          const afterOpp = completedCells();
-          if (afterOpp.count >= 5) {
+          if (completedCells().count >= 5) {
             gameWon = true;
             arenaMsg.textContent = "BINGO! Match complete";
             fireResultBurst("win");
@@ -2438,10 +2140,9 @@
         const isLight = arenaDeck.classList.toggle("theme-light");
         e.currentTarget.textContent = isLight ? "☾ Dark" : "☀ Light";
         playTone(isLight ? 600 : 380, 0.04, "sine", 0.03);
-        // Diagonal flip ripple across all 25 tiles on polarity swap
         Array.from(arenaBoard.children).forEach((tile, idx) => {
           const r = Math.floor(idx / 5), c = idx % 5;
-          tile.classList.remove("is-theme-flip", "is-wave");
+          tile.classList.remove("is-theme-flip");
           tile.style.setProperty("--wd", `${(r + c) * 20}ms`);
           void tile.offsetWidth;
           tile.classList.add("is-theme-flip");
@@ -2451,53 +2152,41 @@
         playerSet = new Set([0, 6, 12]);
         oppSet = new Set([7, 17]);
         recentIdx = 4;
-        moveHistory = [
-          { num: 23, owner: "opp" },
-          { num: 25, owner: "player" },
-          { num: 4, owner: "opp" }
-        ];
+        moveHistory = [{ num: 23, owner: "opp" }, { num: 25, owner: "player" }, { num: 4, owner: "opp" }];
         gameWon = false;
         arenaMsg.textContent = "Your turn — tap a number";
         resetTurnTimer();
-        renderArena(-1, true);
+        renderArena();
       });
       renderArena();
 
-      // SimplifiedGameRules Turn Presence Timer Simulator
       const PRESENCE_META = {
         online: { max: 30, color: "#22c55e", title: "Active player · full 30-second turn", desc: "Leaving mid-turn never shortens an active 30s clock — grace starts only on the next turn." },
         away: { max: 5, color: "#eab308", title: "Minimized / away · 5-second grace", desc: "Triggered only if a player is already backgrounded when their next turn starts." },
         offline: { max: 5, color: "#ef4444", title: "Disconnected (MQTT LWT) · 5-second grace", desc: "Zero unfair forfeits — match holds smoothly and passes cleanly on timeout." }
       };
-      let currentPresence = "online";
-      let timerLeft = 30;
+      let currentPresence = "online", timerLeft = 30;
       const turnReadout = document.getElementById("turn-readout");
       const timerArc = document.getElementById("timer-arc");
       const timerVal = document.getElementById("timer-val");
       const turnTitle = document.getElementById("turn-title");
       const turnDesc = document.getElementById("turn-desc");
-      const ARC_LEN = 144.51;
-
       function paintTimer() {
         const meta = PRESENCE_META[currentPresence];
         timerVal.textContent = `${timerLeft}s`;
         timerArc.setAttribute("stroke", meta.color);
-        timerArc.setAttribute("stroke-dashoffset", String(ARC_LEN * (1 - timerLeft / meta.max)));
+        timerArc.setAttribute("stroke-dashoffset", String(144.51 * (1 - timerLeft / meta.max)));
         arenaDot.style.background = meta.color;
-        if (turnReadout) turnReadout.classList.toggle("is-urgent", timerLeft <= 5 && currentPresence !== "online");
+        turnReadout.classList.toggle("is-urgent", timerLeft <= 5 && currentPresence !== "online");
       }
-      function resetTurnTimer() {
-        timerLeft = PRESENCE_META[currentPresence].max;
-        paintTimer();
-      }
+      function resetTurnTimer() { timerLeft = PRESENCE_META[currentPresence].max; paintTimer(); }
       document.querySelectorAll(".p-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           document.querySelectorAll(".p-btn").forEach((b) => b.classList.remove("is-active"));
           btn.classList.add("is-active");
           currentPresence = btn.dataset.presence;
-          const meta = PRESENCE_META[currentPresence];
-          turnTitle.textContent = meta.title;
-          turnDesc.textContent = meta.desc;
+          turnTitle.textContent = PRESENCE_META[currentPresence].title;
+          turnDesc.textContent = PRESENCE_META[currentPresence].desc;
           resetTurnTimer();
         });
       });
@@ -2508,33 +2197,21 @@
       paintTimer();
 
       // =====================================================================
-      // 5. INTERACTIVE TOPOLOGY CANVAS (MQTT vs NEARBY vs AI)
+      // 5. TOPOLOGY CANVAS (MQTT vs NEARBY vs AI)
       // =====================================================================
       const topoCanvas = document.getElementById("topo-canvas");
       const tCtx = topoCanvas.getContext("2d");
+      const topoPanel = document.getElementById("topo-panel");
       const topoTitle = document.getElementById("topo-title");
       const topoBadge = document.getElementById("topo-badge");
       const topoFoot = document.getElementById("topo-foot");
-      let activeMode = "mqtt";
-      let botDiff = "easy";
-      let tStart = performance.now();
+      const modeRailBar = document.getElementById("mode-rail-bar");
+      let activeMode = "mqtt", botDiff = "easy", tStart = performance.now();
 
       const MODE_COPY = {
-        mqtt: {
-          title: "MQTT PUB/SUB TOPOLOGY",
-          badge: "BROKER RELAY · EQUAL PEERS",
-          foot: '<span>TRANSPORT: <strong>MQTT TLS</strong></span><span>PRESENCE: <strong>LWT 5s</strong></span><span>AUTHORITY: <strong>PEER-TO-PEER</strong></span>'
-        },
-        nearby: {
-          title: "NEARBY DIRECT MESH",
-          badge: "ZERO INTERNET · LOCAL P2P",
-          foot: '<span>DISCOVERY: <strong>WI-FI / HOTSPOT</strong></span><span>BROKER: <strong>NONE</strong></span><span>MODE: <strong>OFFLINE COUCH PLAY</strong></span>'
-        },
-        ai: {
-          title: "ON-DEVICE BOT ENGINE",
-          badge: "LOCAL HEURISTIC · OFFLINE",
-          foot: '<span>NETWORK: <strong>0 PACKETS</strong></span><span>DIFFICULTY: <strong id="bot-lbl">EASY BOT</strong></span><span>EXECUTION: <strong>IN-PROCESS</strong></span>'
-        }
+        mqtt: { title: "MQTT PUB/SUB TOPOLOGY", badge: "BROKER RELAY · EQUAL PEERS", foot: '<span>TRANSPORT: <strong>MQTT TLS</strong></span><span>PRESENCE: <strong>LWT 5s</strong></span><span>AUTHORITY: <strong>PEER-TO-PEER</strong></span>' },
+        nearby: { title: "NEARBY DIRECT MESH", badge: "ZERO INTERNET · LOCAL P2P", foot: '<span>DISCOVERY: <strong>WI-FI / HOTSPOT</strong></span><span>BROKER: <strong>NONE</strong></span><span>MODE: <strong>OFFLINE COUCH PLAY</strong></span>' },
+        ai: { title: "ON-DEVICE BOT ENGINE", badge: "LOCAL HEURISTIC · OFFLINE", foot: '<span>NETWORK: <strong>0 PACKETS</strong></span><span>DIFFICULTY: <strong id="bot-lbl">EASY BOT</strong></span><span>EXECUTION: <strong>IN-PROCESS</strong></span>' }
       };
 
       function resizeTopo() {
@@ -2544,26 +2221,19 @@
         topoCanvas.height = Math.max(1, Math.floor(r.height * dpr));
         tCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
-      window.addEventListener("resize", resizeTopo);
-
-      const topoPanel = document.getElementById("topo-panel");
-      const modeRailBar = document.getElementById("mode-rail-bar");
       function syncModeRail() {
         const active = document.querySelector(".mode-key.is-active");
         if (!active || !modeRailBar) return;
         modeRailBar.style.transform = `translateY(${active.offsetTop}px)`;
         modeRailBar.style.height = `${active.offsetHeight}px`;
-        const col = getComputedStyle(active).getPropertyValue("--mode-accent").trim() || "#f59e0b";
-        modeRailBar.style.backgroundColor = col;
+        modeRailBar.style.backgroundColor = getComputedStyle(active).getPropertyValue("--mode-accent").trim() || "#f59e0b";
       }
       function pulseTopoPanel() {
-        if (!topoPanel) return;
         topoPanel.classList.remove("is-swap");
         void topoPanel.offsetWidth;
         topoPanel.classList.add("is-swap");
       }
-      requestAnimationFrame(syncModeRail);
-      window.addEventListener("resize", syncModeRail);
+      window.addEventListener("resize", () => { resizeTopo(); syncModeRail(); });
 
       document.querySelectorAll(".mode-key").forEach((el) => {
         el.addEventListener("click", (e) => {
@@ -2572,201 +2242,139 @@
           el.classList.add("is-active");
           activeMode = el.dataset.mode;
           const c = MODE_COPY[activeMode];
-          topoTitle.textContent = c.title;
-          topoBadge.textContent = c.badge;
-          topoFoot.innerHTML = c.foot;
-          if (activeMode === "ai") {
-            const bl = document.getElementById("bot-lbl");
-            if (bl) bl.textContent = botDiff === "master" ? "MASTER BOT" : "EASY BOT";
-          }
-          syncModeRail();
-          pulseTopoPanel();
+          topoTitle.textContent = c.title; topoBadge.textContent = c.badge; topoFoot.innerHTML = c.foot;
+          if (activeMode === "ai") { const bl = document.getElementById("bot-lbl"); if (bl) bl.textContent = botDiff === "master" ? "MASTER BOT" : "EASY BOT"; }
+          syncModeRail(); pulseTopoPanel();
           playTone(activeMode === "nearby" ? 560 : activeMode === "ai" ? 420 : 500, 0.04, "triangle", 0.03);
         });
       });
-
       document.querySelectorAll(".bot-opt").forEach((b) => {
         b.addEventListener("click", (e) => {
           e.stopPropagation();
           document.querySelectorAll(".bot-opt").forEach((x) => x.classList.remove("is-on"));
           b.classList.add("is-on");
           botDiff = b.dataset.bot;
-          // Also select AI mode
           document.querySelectorAll(".mode-key").forEach((k) => k.classList.toggle("is-active", k.dataset.mode === "ai"));
           activeMode = "ai";
-          topoTitle.textContent = MODE_COPY.ai.title;
-          topoBadge.textContent = MODE_COPY.ai.badge;
-          topoFoot.innerHTML = MODE_COPY.ai.foot;
-          const bl = document.getElementById("bot-lbl");
-          if (bl) bl.textContent = botDiff === "master" ? "MASTER BOT" : "EASY BOT";
-          syncModeRail();
-          pulseTopoPanel();
+          topoTitle.textContent = MODE_COPY.ai.title; topoBadge.textContent = MODE_COPY.ai.badge; topoFoot.innerHTML = MODE_COPY.ai.foot;
+          const bl = document.getElementById("bot-lbl"); if (bl) bl.textContent = botDiff === "master" ? "MASTER BOT" : "EASY BOT";
+          syncModeRail(); pulseTopoPanel();
         });
       });
 
       function drawNode(x, y, label, sub, stroke, fill = "#141418", nw = 112, nh = 64) {
         tCtx.save();
-        tCtx.fillStyle = fill;
-        tCtx.strokeStyle = stroke;
-        tCtx.lineWidth = 1.6;
-        tCtx.beginPath();
-        tCtx.roundRect(x - nw / 2, y - nh / 2, nw, nh, 11);
-        tCtx.fill();
-        tCtx.stroke();
-        tCtx.fillStyle = "#ffffff";
-        tCtx.font = `700 ${nw < 100 ? 12 : 13}px "Outfit", sans-serif`;
-        tCtx.textAlign = "center";
+        tCtx.fillStyle = fill; tCtx.strokeStyle = stroke; tCtx.lineWidth = 1.6;
+        tCtx.beginPath(); tCtx.roundRect(x - nw / 2, y - nh / 2, nw, nh, 11); tCtx.fill(); tCtx.stroke();
+        tCtx.fillStyle = "#fff"; tCtx.font = `700 ${nw < 100 ? 12 : 13}px "Outfit", sans-serif`; tCtx.textAlign = "center";
         tCtx.fillText(label, x, y - 3);
-        tCtx.fillStyle = "#a1a1aa";
-        tCtx.font = `500 ${nw < 100 ? 9.5 : 10.5}px "JetBrains Mono", monospace`;
+        tCtx.fillStyle = "#a1a1aa"; tCtx.font = `500 ${nw < 100 ? 9.5 : 10.5}px "JetBrains Mono", monospace`;
         tCtx.fillText(sub, x, y + 14);
         tCtx.restore();
       }
-
       function drawPacket(x, y, color, label) {
         tCtx.save();
-        tCtx.fillStyle = color;
-        tCtx.beginPath();
-        tCtx.roundRect(x - 16, y - 10, 32, 20, 6);
-        tCtx.fill();
-        tCtx.fillStyle = "#fff";
-        tCtx.font = '700 10px "JetBrains Mono", monospace';
-        tCtx.textAlign = "center";
-        tCtx.textBaseline = "middle";
+        tCtx.fillStyle = color; tCtx.beginPath(); tCtx.roundRect(x - 16, y - 10, 32, 20, 6); tCtx.fill();
+        tCtx.fillStyle = "#fff"; tCtx.font = '700 10px "JetBrains Mono", monospace'; tCtx.textAlign = "center"; tCtx.textBaseline = "middle";
         tCtx.fillText(label, x, y + 0.5);
         tCtx.restore();
       }
-
-      function renderTopo(now) {
-        const w = topoCanvas.getBoundingClientRect().width;
-        const h = topoCanvas.getBoundingClientRect().height;
-        if (w < 10 || h < 10) { requestAnimationFrame(renderTopo); return; }
+      function drawTopoFrame(now) {
+        if (currentT < 1.15 || currentT > 2.85) return;
+        const r = topoCanvas.getBoundingClientRect();
+        const w = r.width, h = r.height;
+        if (w < 10 || h < 10) return;
+        if (topoCanvas.width < 10) resizeTopo();
         tCtx.clearRect(0, 0, w, h);
-
-        // Subtle schematic grid
-        tCtx.strokeStyle = "rgba(255,255,255,0.045)";
-        tCtx.lineWidth = 1;
-        for (let gx = 0; gx < w; gx += 32) {
-          tCtx.beginPath(); tCtx.moveTo(gx, 0); tCtx.lineTo(gx, h); tCtx.stroke();
-        }
-        for (let gy = 0; gy < h; gy += 32) {
-          tCtx.beginPath(); tCtx.moveTo(0, gy); tCtx.lineTo(w, gy); tCtx.stroke();
-        }
+        tCtx.strokeStyle = "rgba(255,255,255,0.045)"; tCtx.lineWidth = 1;
+        for (let gx = 0; gx < w; gx += 32) { tCtx.beginPath(); tCtx.moveTo(gx, 0); tCtx.lineTo(gx, h); tCtx.stroke(); }
+        for (let gy = 0; gy < h; gy += 32) { tCtx.beginPath(); tCtx.moveTo(0, gy); tCtx.lineTo(w, gy); tCtx.stroke(); }
 
         const t = (now - tStart) / 1000;
         const narrow = w < 460;
-        const cy = h * 0.5;
-        const mx = w * 0.5;
-        const lx = Math.max(76, w * 0.19);
-        const rx = Math.min(w - 76, w * 0.81);
+        const cy = h * 0.5, mx = w * 0.5;
+        const lx = Math.max(72, w * 0.19), rx = Math.min(w - 72, w * 0.81);
 
         if (activeMode === "mqtt") {
           if (narrow) {
-            const ty = h * 0.18, my = h * 0.5, by = h * 0.82;
-            tCtx.strokeStyle = "#33333e";
-            tCtx.lineWidth = 2;
-            tCtx.setLineDash([5, 5]);
-            tCtx.lineDashOffset = -t * 28;
-            tCtx.beginPath(); tCtx.moveTo(mx - 10, ty + 25); tCtx.lineTo(mx - 10, my - 25); tCtx.stroke();
-            tCtx.beginPath(); tCtx.moveTo(mx + 10, my + 25); tCtx.lineTo(mx + 10, by - 25); tCtx.stroke();
+            const ty = h * 0.19, my = h * 0.5, by = h * 0.81;
+            tCtx.strokeStyle = "#33333e"; tCtx.lineWidth = 2; tCtx.setLineDash([5, 5]); tCtx.lineDashOffset = -t * 28;
+            tCtx.beginPath(); tCtx.moveTo(mx - 10, ty + 20); tCtx.lineTo(mx - 10, my - 20); tCtx.stroke();
+            tCtx.beginPath(); tCtx.moveTo(mx + 10, my + 20); tCtx.lineTo(mx + 10, by - 20); tCtx.stroke();
             tCtx.setLineDash([]);
-            drawNode(mx, ty, "Peer A", "Android", "#9333ea", "#141418", 136, 50);
-            drawNode(mx, my, "MQTT Broker", "pub/sub", "#f59e0b", "#1a160c", 148, 50);
-            drawNode(mx, by, "Peer B", "Android", "#ea580c", "#141418", 136, 50);
-            const p1 = (t * 0.55) % 1;
-            drawPacket(mx - 10, ty + 25 + (my - ty - 50) * p1, "#7e22ce", "22");
-            const p2 = ((t * 0.55) + 0.5) % 1;
-            drawPacket(mx + 10, my + 25 + (by - my - 50) * p2, "#c2410c", "14");
+            drawNode(mx, ty, "Peer A", "Android", "#9333ea", "#141418", 124, 38);
+            drawNode(mx, my, "MQTT Broker", "pub/sub", "#f59e0b", "#1a160c", 136, 38);
+            drawNode(mx, by, "Peer B", "Android", "#ea580c", "#141418", 124, 38);
+            drawPacket(mx - 10, ty + 20 + (my - ty - 40) * ((t * 0.55) % 1), "#7e22ce", "22");
+            drawPacket(mx + 10, my + 20 + (by - my - 40) * (((t * 0.55) + 0.5) % 1), "#c2410c", "14");
           } else {
-            tCtx.strokeStyle = "#33333e";
-            tCtx.lineWidth = 2;
-            tCtx.setLineDash([6, 6]);
-            tCtx.lineDashOffset = -t * 28;
+            tCtx.strokeStyle = "#33333e"; tCtx.lineWidth = 2; tCtx.setLineDash([6, 6]); tCtx.lineDashOffset = -t * 28;
             tCtx.beginPath(); tCtx.moveTo(lx + 56, cy - 8); tCtx.lineTo(mx - 56, cy - 8); tCtx.stroke();
             tCtx.beginPath(); tCtx.moveTo(mx + 56, cy + 8); tCtx.lineTo(rx - 56, cy + 8); tCtx.stroke();
             tCtx.setLineDash([]);
             drawNode(lx, cy, "Peer A", "Android", "#9333ea");
             drawNode(mx, cy, "MQTT Broker", "pub/sub", "#f59e0b", "#1a160c");
             drawNode(rx, cy, "Peer B", "Android", "#ea580c");
-            const p1 = (t * 0.55) % 1;
-            drawPacket(lx + 56 + (mx - lx - 112) * p1, cy - 8, "#7e22ce", "22");
-            const p2 = ((t * 0.55) + 0.5) % 1;
-            drawPacket(mx + 56 + (rx - mx - 112) * p2, cy + 8, "#c2410c", "14");
+            drawPacket(lx + 56 + (mx - lx - 112) * ((t * 0.55) % 1), cy - 8, "#7e22ce", "22");
+            drawPacket(mx + 56 + (rx - mx - 112) * (((t * 0.55) + 0.5) % 1), cy + 8, "#c2410c", "14");
           }
         } else if (activeMode === "nearby") {
           if (narrow) {
             const ty = h * 0.24, by = h * 0.76;
             for (let i = 0; i < 3; i++) {
               const prog = (t * 0.45 + i / 3) % 1;
-              tCtx.strokeStyle = `rgba(34,197,94,${(1 - prog) * 0.5})`;
-              tCtx.lineWidth = 1.6;
-              tCtx.beginPath();
-              tCtx.arc(mx, ty, 28 + prog * (by - ty) * 0.9, 0, Math.PI * 2);
-              tCtx.stroke();
+              tCtx.strokeStyle = `rgba(34,197,94,${(1 - prog) * 0.5})`; tCtx.lineWidth = 1.6;
+              tCtx.beginPath(); tCtx.arc(mx, ty, 24 + prog * (by - ty) * 0.88, 0, Math.PI * 2); tCtx.stroke();
             }
-            tCtx.strokeStyle = "#22c55e";
-            tCtx.lineWidth = 2;
-            tCtx.beginPath(); tCtx.moveTo(mx, ty + 26); tCtx.lineTo(mx, by - 26); tCtx.stroke();
-            drawPacket(mx, ty + 26 + (by - ty - 52) * ((t * 0.8) % 1), "#22c55e", "P2P");
-            drawNode(mx, ty, "Peer A", "Host Hotspot", "#22c55e", "#141418", 140, 52);
-            drawNode(mx, by, "Peer B", "Discovered", "#22c55e", "#141418", 140, 52);
+            tCtx.strokeStyle = "#22c55e"; tCtx.lineWidth = 2;
+            tCtx.beginPath(); tCtx.moveTo(mx, ty + 20); tCtx.lineTo(mx, by - 20); tCtx.stroke();
+            drawPacket(mx, ty + 20 + (by - ty - 40) * ((t * 0.8) % 1), "#22c55e", "P2P");
+            drawNode(mx, ty, "Peer A", "Host Hotspot", "#22c55e", "#141418", 128, 40);
+            drawNode(mx, by, "Peer B", "Discovered", "#22c55e", "#141418", 128, 40);
           } else {
             for (let i = 0; i < 3; i++) {
               const prog = (t * 0.45 + i / 3) % 1;
-              tCtx.strokeStyle = `rgba(34,197,94,${(1 - prog) * 0.5})`;
-              tCtx.lineWidth = 1.6;
-              tCtx.beginPath();
-              tCtx.arc(lx, cy, 38 + prog * (rx - lx) * 0.68, 0, Math.PI * 2);
-              tCtx.stroke();
+              tCtx.strokeStyle = `rgba(34,197,94,${(1 - prog) * 0.5})`; tCtx.lineWidth = 1.6;
+              tCtx.beginPath(); tCtx.arc(lx, cy, 38 + prog * (rx - lx) * 0.68, 0, Math.PI * 2); tCtx.stroke();
             }
-            tCtx.strokeStyle = "#22c55e";
-            tCtx.lineWidth = 2;
+            tCtx.strokeStyle = "#22c55e"; tCtx.lineWidth = 2;
             tCtx.beginPath(); tCtx.moveTo(lx + 56, cy); tCtx.lineTo(rx - 56, cy); tCtx.stroke();
             drawPacket(lx + 56 + (rx - lx - 112) * ((t * 0.8) % 1), cy - 16, "#22c55e", "P2P");
             drawNode(lx, cy, "Peer A", "Host Hotspot", "#22c55e");
             drawNode(rx, cy, "Peer B", "Discovered", "#22c55e");
           }
         } else {
-          const gridSize = Math.min(narrow ? 112 : 130, h * 0.44);
+          const gridSize = Math.min(narrow ? 96 : 130, h * 0.52);
           const cell = gridSize / 5;
           const gx = narrow ? mx - gridSize / 2 : rx - gridSize - 10;
-          const gy = narrow ? h * 0.48 : cy - gridSize / 2;
+          const gy = narrow ? h * 0.42 : cy - gridSize / 2;
           const pulseIdx = Math.floor(t * (botDiff === "master" ? 6 : 2.5)) % 25;
-
           if (narrow) {
-            const ty = h * 0.22;
-            tCtx.strokeStyle = "#f59e0b";
-            tCtx.lineWidth = 2;
-            tCtx.beginPath(); tCtx.moveTo(mx, ty + 25); tCtx.lineTo(mx, gy - 8); tCtx.stroke();
-            drawPacket(mx, ty + 25 + Math.max(0, gy - 8 - (ty + 25)) * ((t * 0.9) % 1), "#f59e0b", botDiff === "master" ? "M" : "E");
-            drawNode(mx, ty, botDiff === "master" ? "Master Bot" : "Easy Bot", "local heuristic", "#f59e0b", "#141418", 142, 50);
+            const ty = h * 0.20;
+            tCtx.strokeStyle = "#f59e0b"; tCtx.lineWidth = 2;
+            tCtx.beginPath(); tCtx.moveTo(mx, ty + 20); tCtx.lineTo(mx, gy - 6); tCtx.stroke();
+            drawPacket(mx, ty + 20 + Math.max(0, gy - 6 - (ty + 20)) * ((t * 0.9) % 1), "#f59e0b", botDiff === "master" ? "M" : "E");
+            drawNode(mx, ty, botDiff === "master" ? "Master Bot" : "Easy Bot", "local", "#f59e0b", "#141418", 128, 38);
           } else {
-            tCtx.strokeStyle = "#f59e0b";
-            tCtx.lineWidth = 2;
+            tCtx.strokeStyle = "#f59e0b"; tCtx.lineWidth = 2;
             tCtx.beginPath(); tCtx.moveTo(lx + 56, cy); tCtx.lineTo(gx - 18, cy); tCtx.stroke();
             drawPacket(lx + 56 + (gx - 18 - (lx + 56)) * ((t * 0.9) % 1), cy, "#f59e0b", botDiff === "master" ? "M" : "E");
             drawNode(lx, cy, botDiff === "master" ? "Master Bot" : "Easy Bot", "local heuristic", "#f59e0b");
           }
-
-          for (let r = 0; r < 5; r++) {
-            for (let c = 0; c < 5; c++) {
-              const i = r * 5 + c;
+          for (let rIdx = 0; rIdx < 5; rIdx++) {
+            for (let cIdx = 0; cIdx < 5; cIdx++) {
+              const i = rIdx * 5 + cIdx;
               const isScan = i === pulseIdx;
-              const isWinPath = botDiff === "master" && (r === c || r === 2);
+              const isWinPath = botDiff === "master" && (rIdx === cIdx || rIdx === 2);
               tCtx.fillStyle = isScan ? "#f59e0b" : isWinPath ? "#7e22ce" : "#18181f";
-              tCtx.beginPath();
-              tCtx.roundRect(gx + c * cell + 1.5, gy + r * cell + 1.5, cell - 3, cell - 3, 4);
-              tCtx.fill();
+              tCtx.beginPath(); tCtx.roundRect(gx + cIdx * cell + 1.5, gy + rIdx * cell + 1.5, cell - 3, cell - 3, 4); tCtx.fill();
             }
           }
         }
-        requestAnimationFrame(renderTopo);
       }
-      resizeTopo();
-      requestAnimationFrame(renderTopo);
 
       // =====================================================================
-      // 6. SOCIAL PROFILE FLIP + 3D TILT + COUNT-UP + TRUE FLIP PODIUM
+      // 6. SOCIAL PROFILE FLIP + 3D TILT + TRUE FLIP PODIUM (kiran!)
       // =====================================================================
       const profFlip = document.getElementById("profile-flip");
       const profScene = profFlip.closest(".profile-flip-scene");
@@ -2778,7 +2386,7 @@
       profFlip.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); profFlip.click(); }
       });
-      if (profScene && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (profScene && !prefersReduced()) {
         profScene.addEventListener("pointermove", (e) => {
           if (isMobile() || profFlip.classList.contains("is-flipped")) return;
           const r = profScene.getBoundingClientRect();
@@ -2801,26 +2409,35 @@
       const podium = document.getElementById("podium");
       const lbTabPill = document.getElementById("lb-tab-pill");
       const podNodes = {};
+      const podTargets = { you: 146, vampire: 104, kiran: 78 };
 
-      // Persistent DOM nodes so FLIP animates smoothly across podium swaps
       PLAYERS.forEach((p) => {
         const col = document.createElement("div");
         col.className = "pod-col";
         col.id = `pod-${p.id}`;
         col.innerHTML = `
           <span class="pod-rank"></span>
-          <div class="avatar-vec" style="width:46px;height:46px;font-size:18px;background:${p.bg};color:${p.fg}">${p.init}</div>
+          <div class="avatar-vec" style="width:42px;height:42px;font-size:16px;background:${p.bg};color:${p.fg}">${p.init}</div>
           <div class="pod-name">${p.name}</div>
           <div class="pod-score"></div>
-          <div class="pod-bar" style="height:24px"></div>
+          <div class="pod-bar" style="height:0px"></div>
         `;
         podium.appendChild(col);
         podNodes[p.id] = col;
       });
 
+      let lastPodScale = 0;
+      function applyPodiumHeights(scale) {
+        lastPodScale = scale;
+        const hScale = isMobile() ? 0.68 : 1.0;
+        PLAYERS.forEach((p) => {
+          const bar = podNodes[p.id].querySelector(".pod-bar");
+          bar.style.height = `${Math.max(0, podTargets[p.id] * hScale * scale).toFixed(1)}px`;
+        });
+      }
+
       function renderPodium(metric, animate = true) {
         const sorted = [...PLAYERS].sort((a, b) => b[metric] - a[metric]);
-        // Visual podium order: [2nd, 1st, 3rd]
         const arranged = [sorted[1], sorted[0], sorted[2]];
         const ranks = [2, 1, 3];
         const heights = [104, 146, 78];
@@ -2828,31 +2445,22 @@
         const barColors = ["#475569", "#0f172a", "#94a3b8"];
         const maxLabel = { victories: "wins", streak: "best", level: "lvl" }[metric];
 
-        // FLIP FIRST: measure old horizontal centers
         const firstLeft = {};
-        if (animate) {
-          PLAYERS.forEach((p) => { firstLeft[p.id] = podNodes[p.id].getBoundingClientRect().left; });
-        }
+        if (animate) PLAYERS.forEach((p) => { firstLeft[p.id] = podNodes[p.id].getBoundingClientRect().left; });
 
         arranged.forEach((p, idx) => {
           const col = podNodes[p.id];
+          podTargets[p.id] = heights[idx];
           const badge = col.querySelector(".pod-rank");
-          const score = col.querySelector(".pod-score");
-          const bar = col.querySelector(".pod-bar");
           badge.textContent = ranks[idx];
           badge.style.background = rankColors[idx];
-          score.textContent = `${p[metric]} ${maxLabel}`;
-          bar.style.height = `${heights[idx]}px`;
-          bar.style.background = barColors[idx];
+          col.querySelector(".pod-score").textContent = `${p[metric]} ${maxLabel}`;
+          col.querySelector(".pod-bar").style.background = barColors[idx];
           podium.appendChild(col);
-          if (animate) {
-            col.classList.remove("is-pop");
-            void col.offsetWidth;
-            col.classList.add("is-pop");
-          }
+          if (animate) { col.classList.remove("is-pop"); void col.offsetWidth; col.classList.add("is-pop"); }
         });
 
-        // FLIP LAST -> INVERT -> PLAY
+        applyPodiumHeights(animate ? Math.max(lastPodScale, 0.99) : lastPodScale);
         if (animate) {
           arranged.forEach((p) => {
             const col = podNodes[p.id];
@@ -2874,7 +2482,7 @@
           document.querySelectorAll(".lb-tab").forEach((t) => t.classList.remove("is-active"));
           tab.classList.add("is-active");
           const idx = Number(tab.dataset.idx || 0);
-          if (lbTabPill) lbTabPill.style.transform = `translateX(calc(${idx} * (100% + 4px)))`;
+          lbTabPill.style.transform = `translateX(calc(${idx} * (100% + 4px)))`;
           renderPodium(tab.dataset.sort, true);
           playTone(540, 0.04, "sine", 0.03);
         });
@@ -2890,15 +2498,12 @@
         setTimeout(() => {
           inviteStatus.innerHTML = '<i class="dot" style="background:var(--online)"></i>vampire joined lobby — Ready!';
           playTone(780, 0.08, "sine", 0.04);
-          setTimeout(() => {
-            inviteBtn.disabled = false;
-            inviteBtn.textContent = "Send Match Invite";
-          }, 2600);
+          setTimeout(() => { inviteBtn.disabled = false; inviteBtn.textContent = "Send Match Invite"; }, 2600);
         }, 1100);
       });
 
       // =====================================================================
-      // 7. INTERACTIVE 60s MQTT LATENCY TRACE (SVG, HOVER/TOUCH SCRUB, ZOOM)
+      // 7. INTERACTIVE 60s MQTT LATENCY TRACE (SCRUBBED DRAW-ON!)
       // =====================================================================
       const TRACE_FULL = Array.from({ length: 60 }, (_, i) => {
         const base = 36 + Math.sin(i * 0.34) * 11 + Math.cos(i * 0.72) * 6;
@@ -2912,28 +2517,23 @@
       const scWin = document.getElementById("sc-win");
       const scAvg = document.getElementById("sc-avg");
       const scPeak = document.getElementById("sc-peak");
-      let zoomLevel = 1;
-      let lastSvgW = 920;
+      let zoomLevel = 1, lastSvgW = 920;
+      let avgLineEl = null, pkLineEl = null, areaEl = null, beaconEl = null, avgLineLen = 1200, pkLineLen = 1200;
 
-      let traceDrawnOnce = false;
-      function renderTrace(hoverIdx = -1, animateDraw = false) {
+      function buildTrace(hoverIdx = -1) {
         const slice = zoomLevel === 2 ? TRACE_FULL.slice(30) : TRACE_FULL;
         const rect = svg.getBoundingClientRect();
         const W = Math.max(300, Math.round(rect.width || 920));
-        const H = Math.max(185, Math.round(rect.height || 230));
+        const H = Math.max(168, Math.round(rect.height || 220));
         lastSvgW = W;
         svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
         const padL = 34, padR = 12, padT = 16, padB = 26;
-        const plotW = W - padL - padR;
-        const plotH = H - padT - padB;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
         const xOf = (i) => padL + (i / (slice.length - 1)) * plotW;
         const yOf = (ms) => padT + plotH * (1 - ms / 250);
-
-        const avgSum = slice.reduce((s, d) => s + d.avg, 0);
-        const maxPk = Math.max(...slice.map((d) => d.peak));
         scWin.textContent = zoomLevel === 2 ? "30s" : "60s";
-        scAvg.textContent = `${Math.round(avgSum / slice.length)} ms`;
-        scPeak.textContent = `${maxPk} ms`;
+        scAvg.textContent = `${Math.round(slice.reduce((s, d) => s + d.avg, 0) / slice.length)} ms`;
+        scPeak.textContent = `${Math.max(...slice.map((d) => d.peak))} ms`;
 
         let out = "";
         [0, 50, 100, 150, 200, 250].forEach((ms) => {
@@ -2941,143 +2541,454 @@
           out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${ms === 0 ? '#3f3f46' : '#1f1f26'}" stroke-width="1"/>`;
           out += `<text x="${padL - 7}" y="${y + 3.5}" text-anchor="end" fill="#71717a" font-family="JetBrains Mono,monospace" font-size="10">${ms}</text>`;
         });
-
         const avgPath = slice.map((d, i) => `${i === 0 ? "M" : "L"}${xOf(i).toFixed(1)},${yOf(d.avg).toFixed(1)}`).join(" ");
         const pkPath = slice.map((d, i) => `${i === 0 ? "M" : "L"}${xOf(i).toFixed(1)},${yOf(d.peak).toFixed(1)}`).join(" ");
         const areaPath = `${avgPath} L${xOf(slice.length - 1).toFixed(1)},${yOf(0).toFixed(1)} L${xOf(0).toFixed(1)},${yOf(0).toFixed(1)} Z`;
 
-        out += `<path class="${animateDraw ? 'trace-area-in' : ''}" d="${areaPath}" fill="rgba(147,51,234,0.14)"/>`;
+        out += `<path id="sc-area" d="${areaPath}" fill="rgba(147,51,234,0.14)"/>`;
         out += `<path id="pk-line" d="${pkPath}" fill="none" stroke="rgba(245,158,11,0.55)" stroke-width="1.3" stroke-dasharray="4 4"/>`;
-        out += `<path id="avg-line" class="${animateDraw ? 'trace-draw' : ''}" d="${avgPath}" fill="none" stroke="#9333ea" stroke-width="2.4" stroke-linejoin="round"/>`;
-
-        // Live pulsing probe beacon on latest right-edge datapoint
+        out += `<path id="avg-line" d="${avgPath}" fill="none" stroke="#9333ea" stroke-width="2.4" stroke-linejoin="round"/>`;
         const lastD = slice[slice.length - 1];
-        const bx = xOf(slice.length - 1);
-        const by = yOf(lastD.avg);
-        out += `<g transform="translate(${bx.toFixed(1)},${by.toFixed(1)})"><circle class="scope-beacon-ring" cx="0" cy="0" r="4.5" fill="rgba(147,51,234,0.55)"/><circle cx="0" cy="0" r="4" fill="#9333ea" stroke="#fff" stroke-width="1.4"/></g>`;
-
+        out += `<g id="sc-beacon" transform="translate(${xOf(slice.length - 1).toFixed(1)},${yOf(lastD.avg).toFixed(1)})"><circle class="scope-beacon-ring" cx="0" cy="0" r="4.5" fill="rgba(147,51,234,0.55)"/><circle cx="0" cy="0" r="4" fill="#9333ea" stroke="#fff" stroke-width="1.4"/></g>`;
         const tickEvery = W < 440 ? (zoomLevel === 2 ? 10 : 15) : (zoomLevel === 2 ? 5 : 10);
         slice.forEach((d, i) => {
           if (i % tickEvery === 0 || i === slice.length - 1) {
             out += `<text x="${xOf(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#71717a" font-family="JetBrains Mono,monospace" font-size="10">-${slice.length - 1 - i}s</text>`;
           }
         });
-
         if (hoverIdx >= 0 && hoverIdx < slice.length) {
-          const d = slice[hoverIdx];
-          const hx = xOf(hoverIdx);
+          const d = slice[hoverIdx], hx = xOf(hoverIdx);
           out += `<line x1="${hx}" y1="${padT}" x2="${hx}" y2="${H - padB}" stroke="#f59e0b" stroke-width="1.2"/>`;
           out += `<circle cx="${hx}" cy="${yOf(d.avg)}" r="5" fill="#9333ea" stroke="#fff" stroke-width="1.8"/>`;
           out += `<circle cx="${hx}" cy="${yOf(d.peak)}" r="4" fill="#f59e0b" stroke="#000" stroke-width="1.5"/>`;
           tip.textContent = `t-${slice.length - 1 - hoverIdx}s  ·  avg ${d.avg} ms  ·  peak ${d.peak} ms`;
         }
         svg.innerHTML = out;
-        if (animateDraw) {
-          const avgLine = document.getElementById("avg-line");
-          if (avgLine && avgLine.getTotalLength) {
-            const len = Math.ceil(avgLine.getTotalLength());
-            avgLine.style.strokeDasharray = String(len);
-            avgLine.style.setProperty("--dash-len", String(len));
-          }
+        avgLineEl = document.getElementById("avg-line");
+        pkLineEl = document.getElementById("pk-line");
+        areaEl = document.getElementById("sc-area");
+        beaconEl = document.getElementById("sc-beacon");
+        if (avgLineEl && avgLineEl.getTotalLength) {
+          avgLineLen = Math.ceil(avgLineEl.getTotalLength());
+          avgLineEl.style.strokeDasharray = String(avgLineLen);
         }
+        if (pkLineEl && pkLineEl.getTotalLength) {
+          pkLineLen = Math.ceil(pkLineEl.getTotalLength());
+        }
+        applyTraceDraw(lastTraceDraw);
       }
-      renderTrace(-1, false);
-      window.addEventListener("resize", () => renderTrace(-1, false));
+      let lastTraceDraw = 1;
+      function applyTraceDraw(p) {
+        lastTraceDraw = p;
+        if (avgLineEl) avgLineEl.style.strokeDashoffset = (avgLineLen * (1 - p)).toFixed(1);
+        if (pkLineEl) pkLineEl.style.opacity = clamp01((p - 0.15) / 0.65).toFixed(3);
+        if (areaEl) areaEl.style.opacity = clamp01((p - 0.10) / 0.70).toFixed(3);
+        if (beaconEl) beaconEl.style.opacity = clamp01((p - 0.82) / 0.18).toFixed(3);
+      }
+      buildTrace(-1);
+      window.addEventListener("resize", () => buildTrace(-1));
 
       function scrubTrace(e) {
         const r = svg.getBoundingClientRect();
         const sliceLen = zoomLevel === 2 ? 30 : 60;
-        const frac = Math.max(0, Math.min(1, ((e.clientX - r.left) / r.width - 34 / lastSvgW) / ((lastSvgW - 46) / lastSvgW)));
-        renderTrace(Math.round(frac * (sliceLen - 1)), false);
+        const frac = clamp01(((e.clientX - r.left) / r.width - 34 / lastSvgW) / ((lastSvgW - 46) / lastSvgW));
+        buildTrace(Math.round(frac * (sliceLen - 1)));
+        applyTraceDraw(1);
       }
       svg.addEventListener("pointermove", scrubTrace);
       svg.addEventListener("pointerdown", scrubTrace);
       svg.addEventListener("pointerleave", () => {
-        renderTrace(-1, false);
+        buildTrace(-1);
         tip.textContent = "Hover or drag across trace to inspect peaks";
       });
       document.querySelectorAll("[data-zoom]").forEach((btn) => {
         btn.addEventListener("click", () => {
           zoomLevel = Number(btn.dataset.zoom);
-          renderTrace(-1, true);
+          buildTrace(-1);
+          const t0 = performance.now();
+          const replayDraw = (now) => {
+            const p = easeOutCubic(clamp01((now - t0) / 680));
+            applyTraceDraw(p);
+            if (p < 1) requestAnimationFrame(replayDraw);
+          };
+          requestAnimationFrame(replayDraw);
         });
       });
 
       // =====================================================================
-      // 8. SCROLL CHOREOGRAPHY: PROGRESS RAIL + HERO PARALLAX + STAGE ENTRIES
+      // 8. UNIFIED CONTINUOUS SCRUB ENGINE (100% REVERSIBLE, ZERO ONE-SHOTS!)
       // =====================================================================
       const scrollRail = document.getElementById("scroll-rail");
-      let scrollTicking = false;
-      function updateScrollMotion() {
-        scrollTicking = false;
-        const sy = window.scrollY;
-        const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        if (scrollRail) scrollRail.style.transform = `scaleX(${Math.min(1, sy / docH).toFixed(4)})`;
+      const beatDots = Array.from(document.querySelectorAll(".beat-dot"));
+      const panes = [
+        document.getElementById("s-hero-dark"),
+        document.getElementById("s-arena"),
+        document.getElementById("s-modes"),
+        document.getElementById("s-social"),
+        document.getElementById("s-engine"),
+        document.getElementById("s-finale")
+      ];
+      const q = (sel) => document.querySelector(sel);
+      const els = {
+        heroCopies: Array.from(document.querySelectorAll("[data-hero-copy]")),
+        heroBoards: Array.from(document.querySelectorAll("[data-hero-board-wrap]")),
+        s2: {
+          l1: q('[data-s2="l1"]'), l2: q('[data-s2="l2"]'), lead: q('[data-s2="lead"]'),
+          pres: q('[data-s2="pres"]'), turn: q('[data-s2="turn"]'), dock: q('[data-s2="dock"]'),
+          bursts: q('[data-s2="bursts"]'), deck: q('[data-s2="deck"]')
+        },
+        s3: {
+          l1: q('[data-s3="l1"]'), l2: q('[data-s3="l2"]'), lead: q('[data-s3="lead"]'),
+          m0: q('[data-s3="m0"]'), m1: q('[data-s3="m1"]'), m2: q('[data-s3="m2"]'),
+          topo: q('[data-s3="topo"]')
+        },
+        s4: {
+          l1: q('[data-s4="l1"]'), l2: q('[data-s4="l2"]'), lead: q('[data-s4="lead"]'),
+          prof: q('[data-s4="prof"]'), stats: q('[data-s4="stats"]'), meta: q('[data-s4="meta"]'),
+          lb: q('[data-s4="lb"]')
+        },
+        s5: {
+          l1: q('[data-s5="l1"]'), l2: q('[data-s5="l2"]'), lead: q('[data-s5="lead"]'),
+          scope: q('[data-s5="scope"]'), r0: q('[data-s5="r0"]'), r1: q('[data-s5="r1"]')
+        },
+        fin: {
+          wL: document.getElementById("fin-w-light"),
+          wD: document.getElementById("fin-w-dark"),
+          credit: document.getElementById("fin-credit"),
+          ctas: Array.from(document.querySelectorAll("[data-fin-cta]"))
+        },
+        xpFill: document.getElementById("xp-fill"),
+        statMatches: document.getElementById("stat-matches"),
+        statWins: document.getElementById("stat-wins"),
+        statRate: document.getElementById("stat-rate")
+      };
 
-        // Smooth depth parallax on Hero while scrolling toward Slide 2
-        const heroH = Math.max(1, hero.offsetHeight);
-        if (sy < heroH * 1.25) {
-          const p = Math.min(1, sy / heroH);
-          hero.style.setProperty("--hero-y", `${(-p * 68).toFixed(1)}px`);
-          hero.style.setProperty("--hero-board-y", `${(p * 34).toFixed(1)}px`);
-          hero.style.setProperty("--hero-board-s", `${(1 - p * 0.065).toFixed(3)}`);
-          if (!userTouchedSeam && !dragging && !introNudgeRaf) {
-            applySplit(52 + p * 12);
+      let targetT = 0;
+      let currentT = 0;
+      let lastArenaTileScrubbed = false;
+      let lastActiveIdx = -1;
+      let snapTimer = null;
+
+      function scheduleSoftSnap() {
+        clearTimeout(snapTimer);
+        snapTimer = setTimeout(() => {
+          if (draggingSeam) return;
+          const nearest = Math.round(targetT);
+          if (Math.abs(targetT - nearest) > 0.02) {
+            targetT = nearest;
           }
-        }
+        }, 520);
       }
-      window.addEventListener("scroll", () => {
-        if (!scrollTicking) {
-          scrollTicking = true;
-          requestAnimationFrame(updateScrollMotion);
+
+      function renderAt(t) {
+        const mob = isMobile();
+
+        // Top 2px amber rail
+        scrollRail.style.transform = `scaleX(${(t / MAX_T).toFixed(4)})`;
+
+        // Active slide index & bottom dots (strict pointer-events isolation)
+        const activeIdx = Math.max(0, Math.min(MAX_T, Math.round(t)));
+        if (activeIdx !== lastActiveIdx) {
+          lastActiveIdx = activeIdx;
+          panes.forEach((p, i) => {
+            p.classList.toggle("is-active", i === activeIdx);
+            p.setAttribute("aria-hidden", i === activeIdx ? "false" : "true");
+          });
+          beatDots.forEach((d, i) => d.classList.toggle("is-active", i === activeIdx));
+          if (activeIdx === 2) { resizeTopo(); syncModeRail(); }
+          if (activeIdx === 4) { buildTrace(-1); }
         }
-      }, { passive: true });
-      updateScrollMotion();
 
-      let arenaWaveDone = false;
-      const stageIo = new IntersectionObserver((entries) => {
-        entries.forEach((ent) => {
-          if (!ent.isIntersecting) return;
-          ent.target.classList.add("is-entered");
-          if (ent.target.id === "arena" && !arenaWaveDone) {
-            arenaWaveDone = true;
-            renderArena(-1, true);
+        // ---- 1. BACKGROUND RAZOR POLARITY WIPE (ZERO BACKGROUND SCROLLING!) ----
+        let seamPct = heroSplitPct;
+        let seamOp = 1;
+        let horizontalMode = mob && t < 4.24;
+        let mobFinaleOp = 0;
+
+        if (t <= 0.58) {
+          seamPct = lerp(heroSplitPct, 0, easeInOutCubic(seg(t, 0.08, 0.56)));
+        } else if (t <= 1.24) {
+          seamPct = 0;
+        } else if (t <= 1.62) {
+          seamPct = lerp(0, 100, easeInOutCubic(seg(t, 1.24, 1.62)));
+        } else if (t <= 2.24) {
+          seamPct = 100;
+        } else if (t <= 2.62) {
+          seamPct = lerp(100, 0, easeInOutCubic(seg(t, 2.24, 2.62)));
+        } else if (t <= 3.24) {
+          seamPct = 0;
+        } else if (t <= 3.62) {
+          seamPct = lerp(0, 100, easeInOutCubic(seg(t, 3.24, 3.62)));
+        } else if (t <= 4.24) {
+          seamPct = 100;
+        } else {
+          const finP = easeInOutCubic(seg(t, 4.24, 4.64));
+          if (mob) {
+            seamPct = 100;
+            mobFinaleOp = finP;
+            seamOp = 0;
+          } else {
+            seamPct = lerp(100, 50, finP);
           }
-          if (ent.target.id === "modes") {
-            syncModeRail();
-          }
-          if (ent.target.id === "engine" && !traceDrawnOnce) {
-            traceDrawnOnce = true;
-            renderTrace(-1, true);
-          }
+        }
+
+        if (horizontalMode) {
+          bgLight.style.clipPath = `inset(${seamPct.toFixed(2)}% 0 0 0)`;
+          razorSeam.style.left = "0";
+          razorSeam.style.right = "0";
+          razorSeam.style.top = `${seamPct.toFixed(2)}%`;
+          razorSeam.style.bottom = "auto";
+          razorSeam.style.width = "100%";
+          razorSeam.style.height = "2px";
+          razorSeam.style.transform = "translateY(-1px)";
+          razorKnob.style.top = `${seamPct.toFixed(2)}%`;
+          razorKnob.style.left = "calc(100% - 34px)";
+        } else {
+          bgLight.style.clipPath = `inset(0 0 0 ${seamPct.toFixed(2)}%)`;
+          razorSeam.style.top = "0";
+          razorSeam.style.bottom = "0";
+          razorSeam.style.right = "auto";
+          razorSeam.style.left = `${seamPct.toFixed(2)}%`;
+          razorSeam.style.width = "2px";
+          razorSeam.style.height = "100%";
+          razorSeam.style.transform = "translateX(-1px)";
+          razorKnob.style.top = "50%";
+          razorKnob.style.left = `${seamPct.toFixed(2)}%`;
+        }
+        razorSeam.style.opacity = String((seamOp * (seamPct > 0.2 && seamPct < 99.8 ? 1 : 0)).toFixed(3));
+        finaleMobBg.style.opacity = mobFinaleOp.toFixed(3);
+
+        // Hero knob + hint fade smoothly as you leave Slide 1 (and return cleanly when scrolling back!)
+        const knobOp = 1 - easeInCubic(seg(t, 0.02, 0.24));
+        razorKnob.style.opacity = knobOp.toFixed(3);
+        razorKnob.style.pointerEvents = knobOp > 0.15 ? "auto" : "none";
+        razorKnob.style.transform = `translate(-50%,-50%) scale(${(0.75 + knobOp * 0.25).toFixed(3)})`;
+        heroHint.style.opacity = (1 - easeInCubic(seg(t, 0.01, 0.22))).toFixed(3);
+        heroHint.style.transform = `translateX(-50%) translateY(${(seg(t, 0.01, 0.22) * 14).toFixed(1)}px)`;
+
+        // ---- 2. SLIDE 1: DUAL-POLARITY HERO (t = 0) — fully gone by 0.30 ----
+        const hExit = easeInCubic(seg(t, 0.0, 0.30));
+        const hAlpha = 1 - hExit;
+        vis(heroDark, hAlpha > 0.005);
+        vis(heroLight, hAlpha > 0.005);
+        heroLight.style.clipPath = horizontalMode
+          ? `inset(${seamPct.toFixed(2)}% 0 0 0)`
+          : `inset(0 0 0 ${seamPct.toFixed(2)}%)`;
+
+        els.heroCopies.forEach((c) => {
+          c.style.opacity = hAlpha.toFixed(3);
+          c.style.transform = `translate3d(${(-hExit * 52).toFixed(1)}px,${(-hExit * 22).toFixed(1)}px,0)`;
         });
-      }, { threshold: 0.14 });
-      document.querySelectorAll(".stage").forEach((s) => stageIo.observe(s));
+        els.heroBoards.forEach((b) => {
+          b.style.opacity = hAlpha.toFixed(3);
+          b.style.transform = `translate3d(${(hExit * 52).toFixed(1)}px,${(hExit * 26).toFixed(1)}px,0) scale(${(1 - hExit * 0.09).toFixed(3)})`;
+        });
+        if (t < 0.36) {
+          ["dark", "light"].forEach((mode) => {
+            heroTileNodes[mode].forEach((tile, idx) => {
+              const r = Math.floor(idx / 5), c = idx % 5;
+              const tp = easeInCubic(seg(t, 0.01 + (r + c) * 0.014, 0.18 + (r + c) * 0.014));
+              tile.style.transform = tp > 0.001 ? `scale(${(1 - tp * 0.18).toFixed(3)}) translateY(${(-tp * 10).toFixed(1)}px)` : "";
+              tile.style.opacity = tp > 0.001 ? (1 - tp * 0.9).toFixed(3) : "";
+            });
+          });
+        }
 
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((ent) => {
-          if (!ent.isIntersecting) return;
-          ent.target.classList.add("is-in");
-          if (ent.target.closest("#social")) {
-            document.getElementById("xp-fill").style.width = "50%";
-            document.querySelectorAll("[data-count]").forEach((el) => {
-              if (el.dataset.done) return;
-              el.dataset.done = "1";
-              const target = Number(el.dataset.count);
-              const suffix = el.dataset.suffix || "";
-              const start = performance.now();
-              const tick = (now) => {
-                const p = Math.min(1, (now - start) / 900);
-                const eased = 1 - Math.pow(1 - p, 3);
-                el.textContent = `${Math.round(target * eased)}${suffix}`;
-                if (p < 1) requestAnimationFrame(tick);
-              };
-              requestAnimationFrame(tick);
+        // ---- 3. SLIDE 2: MATCH ARENA (t = 1) — clean [0.46..1.30] zero overlap ----
+        const s2Show = t > 0.44 && t < 1.32;
+        vis(panes[1], s2Show);
+        if (s2Show) {
+          scrubLine(els.s2.l1, t, 0.48, 0.72, 1.08, 1.26);
+          scrubLine(els.s2.l2, t, 0.52, 0.76, 1.09, 1.27);
+          scrubMove(els.s2.lead, t, 0.54, 0.78, 1.08, 1.26, -24, 16, -18);
+          scrubMove(els.s2.pres, t, 0.58, 0.80, 1.09, 1.27, -22, 16, -14);
+          scrubMove(els.s2.turn, t, 0.61, 0.83, 1.10, 1.28, -22, 18, -14);
+          scrubMove(els.s2.dock, t, 0.64, 0.86, 1.11, 1.29, -18, 18, -12);
+          scrubMove(els.s2.bursts, t, 0.67, 0.89, 1.12, 1.30, -18, 18, -12);
+          scrubMove(els.s2.deck, t, 0.50, 0.84, 1.09, 1.30, mob ? 0 : 48, mob ? 36 : 24, -24, 0.92);
+
+          // Reversible 25-tile staggered wave (clears inline transform strictly while settled!)
+          const inWaveWindow = t < 0.95 || t > 1.08;
+          if (inWaveWindow) {
+            lastArenaTileScrubbed = true;
+            Array.from(arenaBoard.children).forEach((tile, idx) => {
+              const r = Math.floor(idx / 5), c = idx % 5;
+              const en = easeOutBack(seg(t, 0.54 + (r + c) * 0.020, 0.78 + (r + c) * 0.020));
+              const ex = easeInCubic(seg(t, 1.08 + (r + c) * 0.011, 1.22 + (r + c) * 0.011));
+              const p = clamp01(en) * (1 - ex);
+              tile.style.opacity = p.toFixed(3);
+              tile.style.transform = `translate3d(0,${(lerp(18, 0, en) - ex * 14).toFixed(1)}px,0) scale(${(lerp(0.76, 1, en) * (1 - ex * 0.16)).toFixed(3)})`;
+            });
+          } else if (lastArenaTileScrubbed) {
+            lastArenaTileScrubbed = false;
+            Array.from(arenaBoard.children).forEach((tile) => {
+              tile.style.opacity = "";
+              tile.style.transform = "";
             });
           }
+        }
+
+        // ---- 4. SLIDE 3: MODES & TOPOLOGY (t = 2) — clean [1.52..2.32] ----
+        const s3Show = t > 1.50 && t < 2.34;
+        vis(panes[2], s3Show);
+        if (s3Show) {
+          scrubLine(els.s3.l1, t, 1.54, 1.78, 2.10, 2.28);
+          scrubLine(els.s3.l2, t, 1.58, 1.82, 2.11, 2.29);
+          scrubMove(els.s3.lead, t, 1.60, 1.84, 2.10, 2.28, -24, 16, -18);
+          scrubMove(els.s3.m0, t, 1.63, 1.86, 2.11, 2.29, -36, 12, -16);
+          scrubMove(els.s3.m1, t, 1.67, 1.90, 2.12, 2.30, -36, 12, -16);
+          scrubMove(els.s3.m2, t, 1.71, 1.94, 2.13, 2.31, -36, 12, -16);
+          scrubMove(els.s3.topo, t, 1.58, 1.90, 2.11, 2.32, mob ? 0 : 52, mob ? 36 : 22, -24, 0.93);
+          const railP = windowAlpha(t, 1.68, 1.92, 2.10, 2.28);
+          modeRailBar.style.opacity = railP.toFixed(3);
+        }
+
+        // ---- 5. SLIDE 4: SOCIAL, RANKS & LIVE COUNT-UP SCRUB (t = 3) — clean [2.52..3.32] ----
+        const s4Show = t > 2.50 && t < 3.34;
+        vis(panes[3], s4Show);
+        if (s4Show) {
+          scrubLine(els.s4.l1, t, 2.54, 2.78, 3.10, 3.28);
+          scrubLine(els.s4.l2, t, 2.58, 2.82, 3.11, 3.29);
+          scrubMove(els.s4.lead, t, 2.60, 2.84, 3.10, 3.28, -24, 16, -18);
+          scrubMove(els.s4.prof, t, 2.60, 2.88, 3.11, 3.29, -38, 18, -18, 0.95);
+          scrubMove(els.s4.stats, t, 2.66, 2.90, 3.12, 3.30, -24, 20, -14);
+          scrubMove(els.s4.meta, t, 2.70, 2.92, 3.13, 3.31, -16, 14, -10);
+          scrubMove(els.s4.lb, t, 2.60, 2.92, 3.11, 3.32, mob ? 0 : 48, mob ? 38 : 24, -22, 0.93);
+
+          // Exact 100% settled values by t=2.96, rewinds cleanly to 0 when scrolling back!
+          const countP = easeOutCubic(seg(t, 2.60, 2.95));
+          els.xpFill.style.width = `${(countP * 50).toFixed(1)}%`;
+          els.statMatches.textContent = String(Math.round(861 * countP));
+          els.statWins.textContent = String(Math.round(528 * countP));
+          els.statRate.textContent = `${Math.round(61 * countP)}%`;
+          const barScale = easeOutBack(seg(t, 2.62, 2.95)) * (1 - easeInCubic(seg(t, 3.11, 3.30)));
+          applyPodiumHeights(Math.max(0, barScale));
+        }
+
+        // ---- 6. SLIDE 5: TELEMETRY SCOPE DRAW-ON SCRUB (t = 4) — clean [3.52..4.32] ----
+        const s5Show = t > 3.50 && t < 4.34;
+        vis(panes[4], s5Show);
+        if (s5Show) {
+          scrubLine(els.s5.l1, t, 3.54, 3.78, 4.10, 4.28);
+          scrubLine(els.s5.l2, t, 3.58, 3.82, 4.11, 4.29);
+          scrubMove(els.s5.lead, t, 3.60, 3.84, 4.10, 4.28, -24, 16, -18);
+          scrubMove(els.s5.scope, t, 3.58, 3.88, 4.11, 4.30, 0, 34, -22, 0.94);
+          scrubMove(els.s5.r0, t, 3.70, 3.92, 4.12, 4.31, -24, 18, -14);
+          scrubMove(els.s5.r1, t, 3.74, 3.95, 4.13, 4.32, -24, 18, -14);
+
+          // Exact strokeDashoffset = 0.0 by t=3.95, un-draws completely on scroll back!
+          const drawP = easeOutCubic(seg(t, 3.60, 3.95));
+          applyTraceDraw(drawP);
+        }
+
+        // ---- 7. SLIDE 6: MIRROR 50/50 FINALE (t = 5) — words emerge out of the center razor blade! ----
+        const s6Show = t > 4.54;
+        vis(panes[5], s6Show);
+        if (s6Show) {
+          const wP = easeOutCubic(seg(t, 4.58, 4.92));
+          els.fin.wL.style.opacity = wP.toFixed(3);
+          els.fin.wD.style.opacity = wP.toFixed(3);
+          // Left half (BIN) emerges leftward from behind seam; right half (GO) emerges rightward from behind seam!
+          els.fin.wL.style.transform = `translate3d(${lerp(56, 0, wP).toFixed(1)}px,0,0)`;
+          els.fin.wD.style.transform = `translate3d(${lerp(-56, 0, wP).toFixed(1)}px,0,0)`;
+
+          const cP = easeOutCubic(seg(t, 4.68, 4.94));
+          els.fin.credit.style.opacity = cP.toFixed(3);
+          els.fin.credit.style.transform = `translate3d(0,${lerp(20, 0, cP).toFixed(1)}px,0)`;
+
+          els.fin.ctas.forEach((btn, idx) => {
+            const bp = easeOutBack(seg(t, 4.72 + idx * 0.045, 4.95 + idx * 0.045));
+            btn.style.opacity = clamp01(bp).toFixed(3);
+            btn.style.transform = `translate3d(0,${lerp(22, 0, bp).toFixed(1)}px,0)`;
+          });
+        }
+      }
+
+      // Main 60fps loop — smooth damped interpolation + live topology canvas
+      let rafTick = 0;
+      function loop(now) {
+        const diff = targetT - currentT;
+        if (Math.abs(diff) > 0.0004) {
+          currentT += diff * (prefersReduced() ? 1 : 0.095);
+          if (Math.abs(targetT - currentT) <= 0.0004) currentT = targetT;
+          renderAt(currentT);
+        }
+        drawTopoFrame(now);
+        rafTick = requestAnimationFrame(loop);
+      }
+
+      // Input handlers: wheel, touch, keyboard, bottom beat dots, replay
+      window.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        stopIntroNudge();
+        const delta = Math.max(-160, Math.min(160, e.deltaY)) * 0.00118;
+        targetT = Math.max(0, Math.min(MAX_T, targetT + delta));
+        scheduleSoftSnap();
+      }, { passive: false });
+
+      let touchY = null, touchBlocked = false;
+      window.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) return;
+        touchBlocked = !!e.target.closest("#razor-knob, #latency-svg, button, a");
+        if (e.target.closest("#razor-knob, #latency-svg")) {
+          touchY = null;
+          return;
+        }
+        touchY = e.touches[0].clientY;
+        stopIntroNudge();
+      }, { passive: true });
+      window.addEventListener("touchmove", (e) => {
+        if (touchY === null || e.touches.length !== 1) return;
+        const dy = touchY - e.touches[0].clientY;
+        if (touchBlocked && Math.abs(dy) < 10) return;
+        touchBlocked = false;
+        e.preventDefault();
+        touchY = e.touches[0].clientY;
+        targetT = Math.max(0, Math.min(MAX_T, targetT + dy * 0.0036));
+        scheduleSoftSnap();
+      }, { passive: false });
+      window.addEventListener("touchend", () => { touchY = null; touchBlocked = false; });
+
+      window.addEventListener("keydown", (e) => {
+        if (["ArrowDown", "ArrowRight", "PageDown", " "].includes(e.key)) {
+          e.preventDefault(); stopIntroNudge(); clearTimeout(snapTimer);
+          targetT = Math.min(MAX_T, Math.round(targetT) + 1);
+        } else if (["ArrowUp", "ArrowLeft", "PageUp"].includes(e.key)) {
+          e.preventDefault(); stopIntroNudge(); clearTimeout(snapTimer);
+          targetT = Math.max(0, Math.round(targetT) - 1);
+        } else if (e.key === "Home") {
+          e.preventDefault(); clearTimeout(snapTimer); targetT = 0;
+        } else if (e.key === "End") {
+          e.preventDefault(); clearTimeout(snapTimer); targetT = MAX_T;
+        }
+      });
+
+      beatDots.forEach((dot) => {
+        dot.addEventListener("click", () => {
+          stopIntroNudge(); clearTimeout(snapTimer);
+          targetT = Number(dot.dataset.jump);
+          playTone(460 + targetT * 45, 0.04, "sine", 0.03);
         });
-      }, { threshold: 0.16 });
-      document.querySelectorAll(".rv").forEach((el) => io.observe(el));
+      });
+      document.getElementById("btn-replay").addEventListener("click", () => {
+        clearTimeout(snapTimer);
+        targetT = 0;
+        playTone(540, 0.05, "triangle", 0.04);
+      });
+
+      // Expose tiny read-only jump helper strictly for automated verification (zero side effects)
+      window.__bingoStage = {
+        jump: (t) => { clearTimeout(snapTimer); stopIntroNudge(); targetT = currentT = Math.max(0, Math.min(MAX_T, t)); renderAt(currentT); },
+        get: () => ({ targetT, currentT, activeIdx: lastActiveIdx })
+      };
+
+      // Instant Frame-0 paint!
+      renderAt(0);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => { syncModeRail(); buildTrace(-1); renderAt(currentT); });
+      }
+      window.addEventListener("resize", () => renderAt(currentT));
+      rafTick = requestAnimationFrame(loop);
     })();
   </script>
 </body>
