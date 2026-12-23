@@ -128,6 +128,39 @@
     #sound-toggle.is-on { color: var(--amber-dark); border-color: var(--amber-dark); }
     #sound-toggle svg { width: 18px; height: 18px; }
 
+    /* Top 2px scroll-progress hairline (pure mechanical feedback, zero counter clutter) */
+    #scroll-rail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--amber-dark);
+      transform-origin: left center;
+      transform: scaleX(0);
+      z-index: 85;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    /* Section polarity transition hairline seam that draws left->right on enter */
+    .stage::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--violet-edge), var(--amber-dark), var(--orange-edge));
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 900ms var(--ease-snap);
+      z-index: 6;
+      pointer-events: none;
+    }
+    .stage.is-entered::before { transform: scaleX(1); }
+    #finale::before { background: var(--amber-dark); }
+
     /* Shared layout container */
     .stage {
       position: relative;
@@ -186,19 +219,114 @@
 
     .mono { font-family: var(--font-mono); }
 
-    /* Scroll reveal — crisp hardware snap, no fuzzy drift */
+    /* Scroll reveal — multi-axis hardware choreography, no fuzzy drift */
     .rv {
       opacity: 0;
-      transform: translateY(22px);
-      transition: opacity 520ms var(--ease-snap), transform 580ms var(--ease-snap);
+      transform: translateY(28px);
+      transition: opacity 620ms var(--ease-snap), transform 680ms var(--ease-snap);
+      will-change: opacity, transform;
+    }
+    .rv-left {
+      transform: translateX(-34px);
+    }
+    .rv-right {
+      transform: translateX(34px) scale(0.96);
+    }
+    .rv-deck {
+      transform: perspective(1200px) translateY(34px) rotateX(5deg) scale(0.95);
+      transform-origin: center bottom;
+      transition: opacity 720ms var(--ease-snap), transform 820ms var(--ease-snap);
     }
     .rv.is-in {
       opacity: 1;
+      transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+    }
+    .rv-d1 { transition-delay: 85ms; }
+    .rv-d2 { transition-delay: 170ms; }
+    .rv-d3 { transition-delay: 255ms; }
+    .rv-d4 { transition-delay: 340ms; }
+
+    /* Masked headline line-rise */
+    .line-mask {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 0.06em;
+      margin-bottom: -0.06em;
+    }
+    .line-inner {
+      display: block;
+      transform: translateY(108%);
+      transition: transform 740ms var(--ease-snap);
+      will-change: transform;
+    }
+    .is-entered .line-inner,
+    .sec-title.is-in .line-inner {
       transform: translateY(0);
     }
-    .rv-d1 { transition-delay: 80ms; }
-    .rv-d2 { transition-delay: 160ms; }
-    .rv-d3 { transition-delay: 240ms; }
+    .line-mask + .line-mask .line-inner { transition-delay: 110ms; }
+
+    /* Subtle tactile button press & lift across all controls */
+    .p-btn, .act-btn, .mini-btn, .lb-tab, .invite-btn, .cta-btn, .bot-opt {
+      position: relative;
+      overflow: hidden;
+      will-change: transform;
+    }
+    .act-btn:hover, .invite-btn:hover, .cta-btn:hover {
+      transform: translateY(-2px);
+    }
+    .act-btn:active, .invite-btn:active, .cta-btn:active, .p-btn:active, .mini-btn:active {
+      transform: translateY(2px) scale(0.98);
+    }
+    .mini-btn {
+      transition: transform 120ms var(--ease-snap), border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+    }
+    .bot-opt {
+      transition: background-color 180ms var(--ease-snap), color 180ms ease, transform 120ms ease;
+    }
+
+    /* Staggered keycap tile wave entrance */
+    @keyframes tileWaveIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.84); }
+      65% { opacity: 1; transform: translateY(-3px) scale(1.04); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .tile.is-wave {
+      animation: tileWaveIn 420ms var(--ease-spring) both;
+      animation-delay: var(--wd, 0ms);
+    }
+    @keyframes tileFlipPulse {
+      0% { transform: scale(1) rotateY(0deg); }
+      45% { transform: scale(0.88) rotateY(88deg); }
+      100% { transform: scale(1) rotateY(0deg); }
+    }
+    .tile.is-theme-flip {
+      animation: tileFlipPulse 360ms var(--ease-snap) both;
+      animation-delay: var(--wd, 0ms);
+    }
+
+    /* Live beacon pulse */
+    @keyframes livePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+    }
+    @keyframes knobBreathe {
+      0%, 100% { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(245, 158, 11, 0.45); }
+      50% { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 0 11px rgba(245, 158, 11, 0); }
+    }
+    @keyframes warnPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.22); opacity: 0.72; }
+    }
+    .live-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--online);
+      margin-right: 6px;
+      vertical-align: middle;
+      animation: livePulse 2s ease-in-out infinite;
+    }
 
     /* Tactile 5x5 keycap primitives */
     .bingo-headers {
@@ -362,6 +490,8 @@
       align-items: center;
       gap: clamp(32px, 5vw, 76px);
       pointer-events: none;
+      transform: translate3d(0, var(--hero-y, 0px), 0);
+      will-change: transform;
     }
 
     .hero-wordmark {
@@ -371,6 +501,12 @@
       letter-spacing: 0.12em;
       line-height: 0.92;
       margin-left: -0.04em;
+      animation: heroWordIn 760ms var(--ease-snap) both;
+      transform-origin: left center;
+    }
+    @keyframes heroWordIn {
+      from { transform: translateY(22px) scale(0.96); letter-spacing: 0.2em; }
+      to { transform: translateY(0) scale(1); letter-spacing: 0.12em; }
     }
     .hero-sub {
       margin-top: 22px;
@@ -378,33 +514,14 @@
       line-height: 1.45;
       font-weight: 500;
       max-width: 28ch;
+      animation: heroSubIn 720ms var(--ease-snap) 120ms both;
+    }
+    @keyframes heroSubIn {
+      from { opacity: 0.01; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .plane-dark .hero-sub { color: #d4d4d8; }
     .plane-light .hero-sub { color: #334155; }
-
-    .hero-specs {
-      margin-top: 28px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px 20px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-    .plane-dark .hero-specs { color: #a1a1aa; }
-    .plane-light .hero-specs { color: #475569; }
-    .hero-specs span {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-    }
-    .sq {
-      width: 8px;
-      height: 8px;
-      border-radius: 2px;
-      display: inline-block;
-    }
 
     .hero-board-shell {
       width: min(410px, 100%);
@@ -414,6 +531,13 @@
       border: 1px solid #26262c;
       background: #0b0b0e;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      transform: translate3d(0, var(--hero-board-y, 0px), 0) scale(var(--hero-board-s, 1));
+      animation: heroBoardIn 780ms var(--ease-snap) 80ms both;
+      will-change: transform;
+    }
+    @keyframes heroBoardIn {
+      from { opacity: 0.25; transform: translate3d(0, 28px, 0) scale(0.93); }
+      to { opacity: 1; transform: translate3d(0, var(--hero-board-y, 0px), 0) scale(var(--hero-board-s, 1)); }
     }
     .plane-light .hero-board-shell {
       border-color: #cbd5e1;
@@ -468,9 +592,11 @@
       cursor: ew-resize;
       touch-action: none;
       transition: transform 150ms var(--ease-spring);
+      animation: knobBreathe 2.8s ease-in-out infinite;
     }
     #razor-knob:hover, #razor-knob.is-drag {
       transform: translate(-50%, -50%) scale(1.1);
+      animation: none;
     }
     #razor-knob svg { width: 20px; height: 20px; }
 
@@ -696,6 +822,16 @@
       gap: 6px;
       align-items: center;
     }
+    #timer-arc {
+      transition: stroke-dashoffset 450ms var(--ease-snap), stroke 260ms ease;
+    }
+    .turn-readout.is-urgent .ring-val {
+      color: var(--offline);
+      animation: warnPulse 750ms ease-in-out infinite;
+    }
+    .arena-status .dot.is-pulse {
+      animation: livePulse 2s ease-in-out infinite;
+    }
     .pick-chip {
       min-width: 24px;
       height: 24px;
@@ -706,6 +842,11 @@
       font-size: 11px;
       font-weight: 700;
       color: #fff;
+      animation: chipIn 300ms var(--ease-spring) both;
+    }
+    @keyframes chipIn {
+      from { opacity: 0; transform: scale(0.5) translateX(-8px); }
+      to { opacity: 1; transform: scale(1) translateX(0); }
     }
     .float-layer {
       position: absolute;
@@ -739,10 +880,23 @@
       align-items: stretch;
     }
     .mode-stack {
+      position: relative;
       margin-top: 28px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+    .mode-rail-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 4px;
+      height: 92px;
+      border-radius: 12px 0 0 12px;
+      background: var(--violet-edge);
+      pointer-events: none;
+      z-index: 4;
+      transition: transform 360ms var(--ease-spring), height 320ms var(--ease-snap), background-color 260ms ease;
     }
     .mode-key {
       text-align: left;
@@ -753,13 +907,12 @@
       display: flex;
       align-items: flex-start;
       gap: 14px;
-      transition: transform 140ms var(--ease-snap), border-color 140ms ease, background-color 140ms ease;
+      transition: transform 220ms var(--ease-snap), border-color 200ms ease, background-color 200ms ease;
     }
-    .mode-key:hover { border-color: #52525b; transform: translateX(3px); }
+    .mode-key:hover { border-color: #52525b; transform: translateX(4px); }
     .mode-key.is-active {
       background: #1a1a22;
       border-color: var(--mode-accent, var(--amber-dark));
-      box-shadow: -4px 0 0 var(--mode-accent, var(--amber-dark));
     }
     .mode-icon {
       width: 38px;
@@ -771,6 +924,11 @@
       place-items: center;
       flex-shrink: 0;
       color: var(--mode-accent, #fff);
+      transition: transform 260ms var(--ease-spring), border-color 220ms ease;
+    }
+    .mode-key.is-active .mode-icon {
+      transform: scale(1.08) rotate(-4deg);
+      border-color: var(--mode-accent, var(--amber-dark));
     }
     .mode-icon svg { width: 19px; height: 19px; }
     .mode-key h3 {
@@ -830,6 +988,13 @@
       flex: 1;
       display: block;
       min-height: 300px;
+    }
+    .topo-panel.is-swap {
+      animation: topoSwap 340ms var(--ease-snap);
+    }
+    @keyframes topoSwap {
+      0% { transform: scale(0.975); opacity: 0.6; }
+      100% { transform: scale(1); opacity: 1; }
     }
     .topo-foot {
       padding: 12px 18px;
@@ -995,7 +1160,7 @@
       font-weight: 600;
     }
 
-    /* Interactive Leaderboard with FLIP-style podium bar reordering */
+    /* Interactive Leaderboard with true sliding pill + FLIP podium reordering */
     .lb-panel {
       border-radius: 16px;
       border: 1px solid var(--light-border);
@@ -1003,23 +1168,37 @@
       padding: 24px;
     }
     .lb-tabs {
-      display: flex;
-      gap: 6px;
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
       padding: 4px;
       border-radius: 10px;
       background: #f1f5f9;
     }
+    .lb-tab-pill {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc((100% - 16px) / 3);
+      border-radius: 7px;
+      background: #0f172a;
+      transition: transform 320ms var(--ease-spring);
+      pointer-events: none;
+      z-index: 0;
+    }
     .lb-tab {
-      flex: 1;
+      position: relative;
+      z-index: 1;
       padding: 9px 10px;
       border-radius: 7px;
       font-size: 13px;
       font-weight: 700;
       color: #64748b;
-      transition: background-color 150ms ease, color 150ms ease;
+      transition: color 180ms ease;
     }
     .lb-tab.is-active {
-      background: #0f172a;
       color: #fff;
     }
     .podium {
@@ -1028,13 +1207,15 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 14px;
       align-items: end;
-      min-height: 220px;
+      min-height: 232px;
+      position: relative;
     }
     .pod-col {
       display: flex;
       flex-direction: column;
       align-items: center;
-      transition: order 0ms;
+      will-change: transform;
+      transition: transform 520ms var(--ease-spring);
     }
     .pod-rank {
       width: 24px;
@@ -1047,6 +1228,15 @@
       font-weight: 700;
       color: #fff;
       margin-bottom: 8px;
+      transition: background-color 300ms ease, transform 340ms var(--ease-spring);
+    }
+    .pod-col.is-pop .pod-rank {
+      animation: badgePop 380ms var(--ease-spring);
+    }
+    @keyframes badgePop {
+      0% { transform: scale(0.65); }
+      65% { transform: scale(1.22); }
+      100% { transform: scale(1); }
     }
     .pod-name {
       margin-top: 8px;
@@ -1064,7 +1254,7 @@
       margin-top: 10px;
       width: 100%;
       border-radius: 8px 8px 0 0;
-      transition: height 480ms var(--ease-snap), background-color 300ms ease;
+      transition: height 560ms var(--ease-spring), background-color 320ms ease;
     }
 
     .invite-row {
@@ -1183,12 +1373,57 @@
       border-top: 1px solid var(--dark-border);
     }
     .spec-row {
+      position: relative;
       display: grid;
       grid-template-columns: 240px 1fr auto;
       gap: 20px;
       padding: 20px 0;
       border-bottom: 1px solid var(--dark-border);
       align-items: center;
+      transition: transform 240ms var(--ease-snap), background-color 220ms ease;
+    }
+    .spec-row:hover {
+      transform: translateX(6px);
+    }
+    .spec-row::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 1px;
+      background: var(--amber-dark);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 420ms var(--ease-snap);
+    }
+    .spec-row:hover::after { transform: scaleX(1); }
+    .trace-draw {
+      animation: traceDraw 1150ms var(--ease-snap) both;
+    }
+    .trace-area-in {
+      animation: traceAreaIn 900ms var(--ease-snap) 220ms both;
+    }
+    @keyframes traceDraw {
+      from { stroke-dashoffset: var(--dash-len, 1200); }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes traceAreaIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes beaconPing {
+      0%, 100% { r: 4; opacity: 1; }
+      50% { r: 9; opacity: 0.25; }
+    }
+    .scope-beacon-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: scopePulse 1.8s ease-out infinite;
+    }
+    @keyframes scopePulse {
+      0% { opacity: 0.85; transform: scale(1); }
+      100% { opacity: 0; transform: scale(2.8); }
     }
     .spec-row h3 {
       font-family: var(--font-display);
@@ -1221,17 +1456,21 @@
     }
     .finale-half-dark {
       position: absolute;
-      inset: 0 50% 0 0;
+      inset: 0 50% 0 -36px;
       background-color: var(--oled);
       background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
       background-size: 28px 28px;
+      transform: translateX(-28px);
+      transition: transform 900ms var(--ease-snap);
     }
     .finale-half-light {
       position: absolute;
-      inset: 0 0 0 50%;
+      inset: 0 -36px 0 50%;
       background-color: var(--paper);
       background-image: radial-gradient(rgba(15, 23, 42, 0.10) 1px, transparent 1px);
       background-size: 28px 28px;
+      transform: translateX(28px);
+      transition: transform 900ms var(--ease-snap);
     }
     .finale-seam {
       position: absolute;
@@ -1240,8 +1479,17 @@
       left: 50%;
       width: 2px;
       background: var(--amber-dark);
-      transform: translateX(-1px);
+      transform: translateX(-1px) scaleY(0);
+      transform-origin: top center;
+      transition: transform 860ms var(--ease-snap);
       z-index: 2;
+    }
+    #finale.is-entered .finale-seam {
+      transform: translateX(-1px) scaleY(1);
+    }
+    #finale.is-entered .finale-half-dark,
+    #finale.is-entered .finale-half-light {
+      transform: translateX(0);
     }
     .finale-center {
       position: relative;
@@ -1273,6 +1521,9 @@
       line-height: 0.9;
       padding-left: 0.14em;
       color: #ffffff;
+      transform: translateX(-22px) scale(0.96);
+      opacity: 0;
+      transition: transform 780ms var(--ease-snap) 160ms, opacity 580ms var(--ease-snap) 160ms;
     }
     .finale-word-dark {
       position: absolute;
@@ -1280,6 +1531,14 @@
       color: #0f172a;
       clip-path: inset(0 0 0 50%);
       pointer-events: none;
+      transform: translateX(22px) scale(0.96);
+      opacity: 0;
+      transition: transform 780ms var(--ease-snap) 160ms, opacity 580ms var(--ease-snap) 160ms;
+    }
+    #finale.is-entered .finale-word,
+    #finale.is-entered .finale-word-dark {
+      transform: translateX(0) scale(1);
+      opacity: 1;
     }
     .finale-credit {
       margin: 26px auto 0;
@@ -1293,6 +1552,9 @@
       font-size: 11.5px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 560ms var(--ease-snap) 320ms, transform 620ms var(--ease-snap) 320ms;
     }
     .finale-ctas {
       margin-top: 24px;
@@ -1300,6 +1562,27 @@
       justify-content: center;
       flex-wrap: wrap;
       gap: 10px;
+    }
+    .finale-ctas .cta-btn {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 500ms var(--ease-snap), transform 520ms var(--ease-spring), background-color 140ms ease;
+    }
+    #finale.is-entered .finale-credit {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    #finale.is-entered .finale-ctas .cta-btn {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    #finale.is-entered .finale-ctas .cta-btn:nth-child(1) { transition-delay: 400ms; }
+    #finale.is-entered .finale-ctas .cta-btn:nth-child(2) { transition-delay: 470ms; }
+    #finale.is-entered .finale-ctas .cta-btn:nth-child(3) { transition-delay: 540ms; }
+    #finale.is-entered .finale-ctas .cta-btn:nth-child(4) { transition-delay: 610ms; }
+    #finale.is-entered .finale-ctas .cta-btn:hover {
+      transform: translateY(-3px);
+      transition-delay: 0ms;
     }
     .cta-btn {
       padding: 12px 20px;
@@ -1359,12 +1642,6 @@
         font-size: 15px;
         max-width: 30ch;
       }
-      .hero-specs {
-        margin-top: 14px;
-        justify-content: center;
-        font-size: 10.5px;
-        gap: 8px 14px;
-      }
       .hero-board-shell {
         width: min(300px, 82vw);
         padding: 12px;
@@ -1421,6 +1698,7 @@
   </style>
 </head>
 <body>
+  <div id="scroll-rail" aria-hidden="true"></div>
   <canvas id="emoji-canvas" aria-hidden="true"></canvas>
 
   <button id="sound-toggle" type="button" aria-label="Toggle tactile sound" title="Toggle click sound">
@@ -1439,16 +1717,11 @@
         <div>
           <h1 class="hero-wordmark">BINGO</h1>
           <p class="hero-sub">Real-time 5×5 Android multiplayer. AMOLED black at night, paper white in daylight.</p>
-          <div class="hero-specs">
-            <span><i class="sq" style="background:var(--violet-edge)"></i>Kotlin &amp; Compose</span>
-            <span><i class="sq" style="background:var(--orange-edge)"></i>MQTT + Nearby</span>
-            <span><i class="sq" style="background:var(--amber-dark)"></i>Equal Peers</span>
-          </div>
         </div>
         <div class="hero-board-shell">
           <div class="hero-shell-top">
             <strong>BINGO</strong>
-            <span class="mono" style="color:var(--online)">30s · LIVE</span>
+            <span class="mono" style="color:var(--online)"><i class="live-dot"></i>30s · LIVE</span>
           </div>
           <div class="bingo-headers" data-hero-headers="dark"></div>
           <div class="board-grid" data-hero-board="dark"></div>
@@ -1461,16 +1734,11 @@
         <div>
           <div class="hero-wordmark" aria-hidden="true">BINGO</div>
           <p class="hero-sub">Real-time 5×5 Android multiplayer. AMOLED black at night, paper white in daylight.</p>
-          <div class="hero-specs">
-            <span><i class="sq" style="background:var(--violet)"></i>Kotlin &amp; Compose</span>
-            <span><i class="sq" style="background:var(--orange)"></i>MQTT + Nearby</span>
-            <span><i class="sq" style="background:var(--amber-light)"></i>Equal Peers</span>
-          </div>
         </div>
         <div class="hero-board-shell">
           <div class="hero-shell-top">
             <strong>BINGO</strong>
-            <span class="mono" style="color:#16a34a">30s · LIVE</span>
+            <span class="mono" style="color:#16a34a"><i class="live-dot"></i>30s · LIVE</span>
           </div>
           <div class="bingo-headers" data-hero-headers="light"></div>
           <div class="board-grid" data-hero-board="light"></div>
@@ -1495,8 +1763,8 @@
     <div class="inner">
       <div class="arena-layout">
         <div>
-          <h2 class="sec-title rv">Tap. Clash.<br />Shout BINGO.</h2>
-          <p class="sec-lead rv rv-d1" style="color:var(--light-muted)">Equal peers, never-lose disconnects, and live emoji physics tuned straight from the Android release. Tap any cell on the board to play a round.</p>
+          <h2 class="sec-title rv"><span class="line-mask"><span class="line-inner">Tap. Clash.</span></span><span class="line-mask"><span class="line-inner">Shout BINGO.</span></span></h2>
+          <p class="sec-lead rv rv-left rv-d1" style="color:var(--light-muted)">Equal peers, never-lose disconnects, and live emoji physics tuned straight from the Android release. Tap any cell on the board to play a round.</p>
 
           <div class="presence-bar rv rv-d2" role="group" aria-label="Turn presence simulation">
             <button type="button" class="p-btn is-active" data-presence="online"><i class="dot" style="background:var(--online)"></i>Online · 30s</button>
@@ -1504,7 +1772,7 @@
             <button type="button" class="p-btn" data-presence="offline"><i class="dot" style="background:var(--offline)"></i>Offline · 5s</button>
           </div>
 
-          <div class="turn-readout rv rv-d2">
+          <div class="turn-readout rv rv-d2" id="turn-readout">
             <div class="ring-wrap">
               <svg viewBox="0 0 56 56">
                 <circle cx="28" cy="28" r="23" fill="none" stroke="#e2e8f0" stroke-width="5"></circle>
@@ -1535,10 +1803,10 @@
           </div>
         </div>
 
-        <div class="arena-board-deck rv rv-d1" id="arena-deck">
+        <div class="arena-board-deck rv rv-deck rv-d1" id="arena-deck">
           <div class="arena-top">
             <div class="arena-status">
-              <i class="dot" id="arena-dot"></i>
+              <i class="dot is-pulse" id="arena-dot"></i>
               <span id="arena-msg">Your turn — tap a number</span>
             </div>
             <div class="arena-ctrl">
@@ -1563,11 +1831,12 @@
   <!-- SLIDE 3: THREE MODES HARDWARE DECK + LIVE TOPOLOGY CANVAS -->
   <section id="modes" class="stage grid-dark" aria-label="Play modes and networking">
     <div class="inner">
-      <h2 class="sec-title rv">Online, offline,<br />or solo.</h2>
-      <p class="sec-lead rv rv-d1" style="color:var(--dark-muted)">One Android app switches cleanly between local bot logic, direct zero-internet peer discovery, and real-time MQTT rooms.</p>
+      <h2 class="sec-title rv"><span class="line-mask"><span class="line-inner">Online, offline,</span></span><span class="line-mask"><span class="line-inner">or solo.</span></span></h2>
+      <p class="sec-lead rv rv-left rv-d1" style="color:var(--dark-muted)">One Android app switches cleanly between local bot logic, direct zero-internet peer discovery, and real-time MQTT rooms.</p>
 
       <div class="modes-layout">
-        <div class="mode-stack rv rv-d2">
+        <div class="mode-stack rv rv-left rv-d2">
+          <div class="mode-rail-bar" id="mode-rail-bar" aria-hidden="true"></div>
           <button type="button" class="mode-key is-active" data-mode="mqtt" style="--mode-accent:var(--violet-edge)">
             <span class="mode-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>
@@ -1603,7 +1872,7 @@
           </div>
         </div>
 
-        <div class="topo-panel rv rv-d2">
+        <div class="topo-panel rv rv-deck rv-d2" id="topo-panel">
           <div class="topo-bar">
             <strong id="topo-title">MQTT PUB/SUB TOPOLOGY</strong>
             <span id="topo-badge">BROKER RELAY · EQUAL PEERS</span>
@@ -1622,11 +1891,11 @@
   <!-- SLIDE 4: SOCIAL, RANKS & INTERACTIVE FLIP LEADERBOARD -->
   <section id="social" class="stage grid-light" aria-label="Player profile and friends leaderboard">
     <div class="inner">
-      <h2 class="sec-title rv">Climb to<br />Grandmaster.</h2>
-      <p class="sec-lead rv rv-d1" style="color:var(--light-muted)">Live career stats, shareable player cards, friend invites, and instant leaderboard sorting across Victories, Streak, and Level.</p>
+      <h2 class="sec-title rv"><span class="line-mask"><span class="line-inner">Climb to</span></span><span class="line-mask"><span class="line-inner">Grandmaster.</span></span></h2>
+      <p class="sec-lead rv rv-left rv-d1" style="color:var(--light-muted)">Live career stats, shareable player cards, friend invites, and instant leaderboard sorting across Victories, Streak, and Level.</p>
 
       <div class="social-layout">
-        <div class="rv rv-d1">
+        <div class="rv rv-left rv-d1">
           <div class="profile-flip-scene">
             <div class="profile-flip" id="profile-flip" role="button" tabindex="0" aria-label="Flip profile card to inspect share invite">
               <div class="profile-face">
@@ -1674,11 +1943,12 @@
           </div>
         </div>
 
-        <div class="lb-panel rv rv-d2">
+        <div class="lb-panel rv rv-deck rv-d2">
           <div class="lb-tabs" role="tablist" aria-label="Leaderboard sort metric">
-            <button type="button" class="lb-tab is-active" data-sort="victories" role="tab">Victories</button>
-            <button type="button" class="lb-tab" data-sort="streak" role="tab">Streak</button>
-            <button type="button" class="lb-tab" data-sort="level" role="tab">Level</button>
+            <div class="lb-tab-pill" id="lb-tab-pill" aria-hidden="true"></div>
+            <button type="button" class="lb-tab is-active" data-sort="victories" data-idx="0" role="tab">Victories</button>
+            <button type="button" class="lb-tab" data-sort="streak" data-idx="1" role="tab">Streak</button>
+            <button type="button" class="lb-tab" data-sort="level" data-idx="2" role="tab">Level</button>
           </div>
           <div class="podium" id="podium"></div>
           <div class="invite-row">
@@ -1690,17 +1960,17 @@
     </div>
   </section>
 
-  <!-- SLIDE 5: TELEMETRY SCOPE & NATIVE ADMIN ENGINE -->
-  <section id="engine" class="stage grid-dark" aria-label="Admin control and latency telemetry">
+  <!-- SLIDE 5: TELEMETRY SCOPE & NATIVE ENGINE -->
+  <section id="engine" class="stage grid-dark" aria-label="Network latency telemetry and updates">
     <div class="inner">
       <div class="engine-head">
         <div>
-          <h2 class="sec-title rv">Every millisecond,<br />measured.</h2>
-          <p class="sec-lead rv rv-d1" style="color:var(--dark-muted)">Native Admin Control with passkey-protected cleanup, retained-topic partitions, and a Cloudflare SQLite monitor probing MQTT every 60 seconds.</p>
+          <h2 class="sec-title rv"><span class="line-mask"><span class="line-inner">Every millisecond,</span></span><span class="line-mask"><span class="line-inner">measured.</span></span></h2>
+          <p class="sec-lead rv rv-left rv-d1" style="color:var(--dark-muted)">Retained-topic partitions and a Cloudflare SQLite monitor probing MQTT every 60 seconds.</p>
         </div>
       </div>
 
-      <div class="scope-deck rv rv-d2">
+      <div class="scope-deck rv rv-deck rv-d2">
         <div class="scope-bar">
           <div class="scope-metrics">
             <span>WINDOW<strong id="sc-win">60s</strong></span>
@@ -1724,11 +1994,6 @@
       </div>
 
       <div class="spec-rows rv rv-d3">
-        <div class="spec-row">
-          <h3>Biometric Admin</h3>
-          <p>Native controls for configured administrators with device passkey approval before mutating player data or running MQTT cleanup.</p>
-          <span class="spec-val">Passkey gated</span>
-        </div>
         <div class="spec-row">
           <h3>Retained Cleanup</h3>
           <p>Inspect topic partitions and run shared manual or automatic cleanup safely without touching active rooms.</p>
@@ -1840,7 +2105,9 @@
         });
         BOARD_NUMS.forEach((n, idx) => {
           const t = document.createElement("div");
-          t.className = "tile";
+          t.className = "tile is-wave";
+          const row = Math.floor(idx / 5), col = idx % 5;
+          t.style.setProperty("--wd", `${140 + (row + col) * 32}ms`);
           t.textContent = n;
           if (heroPlayer.has(idx)) t.classList.add("is-player");
           else if (heroOpp.has(idx)) t.classList.add("is-opponent");
@@ -1853,12 +2120,39 @@
       const knob = document.getElementById("razor-knob");
       const heroHint = document.getElementById("hero-hint");
       let dragging = false;
+      let userTouchedSeam = false;
       let splitPct = 52;
+      let introNudgeRaf = 0;
 
       function applySplit(pct) {
         splitPct = Math.max(8, Math.min(92, pct));
         document.documentElement.style.setProperty("--split", `${splitPct.toFixed(2)}%`);
       }
+      function stopIntroNudge() {
+        if (introNudgeRaf) {
+          cancelAnimationFrame(introNudgeRaf);
+          introNudgeRaf = 0;
+        }
+      }
+      // One-time gentle seam demonstration so visitors instantly feel Dark<->Light interactivity
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setTimeout(() => {
+          if (userTouchedSeam || window.scrollY > 24) return;
+          const t0 = performance.now();
+          const dur = 1150;
+          const stepNudge = (now) => {
+            if (userTouchedSeam || dragging || window.scrollY > 24) { introNudgeRaf = 0; return; }
+            const p = Math.min(1, (now - t0) / dur);
+            // Smooth damped wave: 52 -> 43 -> 59 -> 52
+            const wave = Math.sin(p * Math.PI * 2) * (1 - p) * 11;
+            applySplit(52 - wave);
+            if (p < 1) introNudgeRaf = requestAnimationFrame(stepNudge);
+            else { applySplit(52); introNudgeRaf = 0; }
+          };
+          introNudgeRaf = requestAnimationFrame(stepNudge);
+        }, 680);
+      }
+
       function updateFromPointer(e) {
         const r = hero.getBoundingClientRect();
         if (isMobile()) {
@@ -1868,6 +2162,8 @@
         }
       }
       knob.addEventListener("pointerdown", (e) => {
+        stopIntroNudge();
+        userTouchedSeam = true;
         dragging = true;
         knob.classList.add("is-drag");
         knob.setPointerCapture(e.pointerId);
@@ -1875,6 +2171,8 @@
       });
       hero.addEventListener("pointerdown", (e) => {
         if (e.target.closest("#sound-toggle")) return;
+        stopIntroNudge();
+        userTouchedSeam = true;
         dragging = true;
         knob.classList.add("is-drag");
         updateFromPointer(e);
@@ -1889,7 +2187,7 @@
         knob.classList.remove("is-drag");
       });
       window.addEventListener("scroll", () => {
-        if (window.scrollY > 40) heroHint.style.opacity = "0";
+        if (window.scrollY > 40) { stopIntroNudge(); heroHint.style.opacity = "0"; }
       }, { passive: true });
 
       // =====================================================================
@@ -2045,7 +2343,7 @@
         return { count: Math.min(count, 5), winSet };
       }
 
-      function renderArena(popIdx = -1) {
+      function renderArena(popIdx = -1, waveIn = false) {
         const { count, winSet } = completedCells();
         Array.from(arenaHeaders.children).forEach((el, i) => {
           el.classList.toggle("is-lit", i < count);
@@ -2064,7 +2362,13 @@
           else if (isRecent) b.classList.add("is-recent", "is-picked");
           else if (playerSet.has(idx)) b.classList.add("is-player", "is-picked");
           else if (oppSet.has(idx)) b.classList.add("is-opponent", "is-picked");
-          if (idx === popIdx) b.classList.add("is-pop");
+          if (waveIn) {
+            b.classList.add("is-wave");
+            const r = Math.floor(idx / 5), c = idx % 5;
+            b.style.setProperty("--wd", `${(r + c) * 28}ms`);
+          } else if (idx === popIdx) {
+            b.classList.add("is-pop");
+          }
           if (picked || gameWon) b.disabled = true;
           b.addEventListener("click", () => handleTilePick(idx));
           arenaBoard.appendChild(b);
@@ -2134,6 +2438,14 @@
         const isLight = arenaDeck.classList.toggle("theme-light");
         e.currentTarget.textContent = isLight ? "☾ Dark" : "☀ Light";
         playTone(isLight ? 600 : 380, 0.04, "sine", 0.03);
+        // Diagonal flip ripple across all 25 tiles on polarity swap
+        Array.from(arenaBoard.children).forEach((tile, idx) => {
+          const r = Math.floor(idx / 5), c = idx % 5;
+          tile.classList.remove("is-theme-flip", "is-wave");
+          tile.style.setProperty("--wd", `${(r + c) * 20}ms`);
+          void tile.offsetWidth;
+          tile.classList.add("is-theme-flip");
+        });
       });
       document.getElementById("arena-reset-btn").addEventListener("click", () => {
         playerSet = new Set([0, 6, 12]);
@@ -2147,7 +2459,7 @@
         gameWon = false;
         arenaMsg.textContent = "Your turn — tap a number";
         resetTurnTimer();
-        renderArena();
+        renderArena(-1, true);
       });
       renderArena();
 
@@ -2159,6 +2471,7 @@
       };
       let currentPresence = "online";
       let timerLeft = 30;
+      const turnReadout = document.getElementById("turn-readout");
       const timerArc = document.getElementById("timer-arc");
       const timerVal = document.getElementById("timer-val");
       const turnTitle = document.getElementById("turn-title");
@@ -2171,6 +2484,7 @@
         timerArc.setAttribute("stroke", meta.color);
         timerArc.setAttribute("stroke-dashoffset", String(ARC_LEN * (1 - timerLeft / meta.max)));
         arenaDot.style.background = meta.color;
+        if (turnReadout) turnReadout.classList.toggle("is-urgent", timerLeft <= 5 && currentPresence !== "online");
       }
       function resetTurnTimer() {
         timerLeft = PRESENCE_META[currentPresence].max;
@@ -2232,6 +2546,25 @@
       }
       window.addEventListener("resize", resizeTopo);
 
+      const topoPanel = document.getElementById("topo-panel");
+      const modeRailBar = document.getElementById("mode-rail-bar");
+      function syncModeRail() {
+        const active = document.querySelector(".mode-key.is-active");
+        if (!active || !modeRailBar) return;
+        modeRailBar.style.transform = `translateY(${active.offsetTop}px)`;
+        modeRailBar.style.height = `${active.offsetHeight}px`;
+        const col = getComputedStyle(active).getPropertyValue("--mode-accent").trim() || "#f59e0b";
+        modeRailBar.style.backgroundColor = col;
+      }
+      function pulseTopoPanel() {
+        if (!topoPanel) return;
+        topoPanel.classList.remove("is-swap");
+        void topoPanel.offsetWidth;
+        topoPanel.classList.add("is-swap");
+      }
+      requestAnimationFrame(syncModeRail);
+      window.addEventListener("resize", syncModeRail);
+
       document.querySelectorAll(".mode-key").forEach((el) => {
         el.addEventListener("click", (e) => {
           if (e.target.closest(".bot-opt")) return;
@@ -2246,6 +2579,8 @@
             const bl = document.getElementById("bot-lbl");
             if (bl) bl.textContent = botDiff === "master" ? "MASTER BOT" : "EASY BOT";
           }
+          syncModeRail();
+          pulseTopoPanel();
           playTone(activeMode === "nearby" ? 560 : activeMode === "ai" ? 420 : 500, 0.04, "triangle", 0.03);
         });
       });
@@ -2264,6 +2599,8 @@
           topoFoot.innerHTML = MODE_COPY.ai.foot;
           const bl = document.getElementById("bot-lbl");
           if (bl) bl.textContent = botDiff === "master" ? "MASTER BOT" : "EASY BOT";
+          syncModeRail();
+          pulseTopoPanel();
         });
       });
 
@@ -2429,54 +2766,116 @@
       requestAnimationFrame(renderTopo);
 
       // =====================================================================
-      // 6. SOCIAL PROFILE FLIP + COUNT-UP + LEADERBOARD REORDERING
+      // 6. SOCIAL PROFILE FLIP + 3D TILT + COUNT-UP + TRUE FLIP PODIUM
       // =====================================================================
       const profFlip = document.getElementById("profile-flip");
+      const profScene = profFlip.closest(".profile-flip-scene");
       profFlip.addEventListener("click", () => {
         profFlip.classList.toggle("is-flipped");
+        profFlip.style.transform = "";
         playTone(480, 0.045, "triangle", 0.03);
       });
       profFlip.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); profFlip.click(); }
       });
+      if (profScene && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        profScene.addEventListener("pointermove", (e) => {
+          if (isMobile() || profFlip.classList.contains("is-flipped")) return;
+          const r = profScene.getBoundingClientRect();
+          const rx = ((e.clientY - r.top) / r.height - 0.5) * -9;
+          const ry = ((e.clientX - r.left) / r.width - 0.5) * 11;
+          profFlip.style.transition = "transform 120ms ease-out";
+          profFlip.style.transform = `rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
+        });
+        profScene.addEventListener("pointerleave", () => {
+          profFlip.style.transition = "transform 620ms var(--ease-snap)";
+          profFlip.style.transform = "";
+        });
+      }
 
       const PLAYERS = [
         { id: "you", name: "You", init: "B", bg: "#f59e0b", fg: "#000", victories: 528, streak: 9, level: 348 },
         { id: "vampire", name: "vampire", init: "V", bg: "#7e22ce", fg: "#fff", victories: 412, streak: 11, level: 291 },
-        { id: "realme", name: "realme", init: "R", bg: "#c2410c", fg: "#fff", victories: 355, streak: 6, level: 364 }
+        { id: "kiran", name: "kiran", init: "K", bg: "#c2410c", fg: "#fff", victories: 355, streak: 6, level: 364 }
       ];
       const podium = document.getElementById("podium");
+      const lbTabPill = document.getElementById("lb-tab-pill");
+      const podNodes = {};
 
-      function renderPodium(metric) {
+      // Persistent DOM nodes so FLIP animates smoothly across podium swaps
+      PLAYERS.forEach((p) => {
+        const col = document.createElement("div");
+        col.className = "pod-col";
+        col.id = `pod-${p.id}`;
+        col.innerHTML = `
+          <span class="pod-rank"></span>
+          <div class="avatar-vec" style="width:46px;height:46px;font-size:18px;background:${p.bg};color:${p.fg}">${p.init}</div>
+          <div class="pod-name">${p.name}</div>
+          <div class="pod-score"></div>
+          <div class="pod-bar" style="height:24px"></div>
+        `;
+        podium.appendChild(col);
+        podNodes[p.id] = col;
+      });
+
+      function renderPodium(metric, animate = true) {
         const sorted = [...PLAYERS].sort((a, b) => b[metric] - a[metric]);
         // Visual podium order: [2nd, 1st, 3rd]
         const arranged = [sorted[1], sorted[0], sorted[2]];
         const ranks = [2, 1, 3];
         const heights = [104, 146, 78];
         const rankColors = ["#64748b", "#f59e0b", "#c2410c"];
+        const barColors = ["#475569", "#0f172a", "#94a3b8"];
         const maxLabel = { victories: "wins", streak: "best", level: "lvl" }[metric];
 
-        podium.innerHTML = "";
+        // FLIP FIRST: measure old horizontal centers
+        const firstLeft = {};
+        if (animate) {
+          PLAYERS.forEach((p) => { firstLeft[p.id] = podNodes[p.id].getBoundingClientRect().left; });
+        }
+
         arranged.forEach((p, idx) => {
-          const col = document.createElement("div");
-          col.className = "pod-col";
-          col.innerHTML = `
-            <span class="pod-rank" style="background:${rankColors[idx]}">${ranks[idx]}</span>
-            <div class="avatar-vec" style="width:46px;height:46px;font-size:18px;background:${p.bg};color:${p.fg}">${p.init}</div>
-            <div class="pod-name">${p.name}</div>
-            <div class="pod-score">${p[metric]} ${maxLabel}</div>
-            <div class="pod-bar" style="height:${heights[idx]}px;background:${ranks[idx] === 1 ? "#0f172a" : ranks[idx] === 2 ? "#475569" : "#94a3b8"}"></div>
-          `;
+          const col = podNodes[p.id];
+          const badge = col.querySelector(".pod-rank");
+          const score = col.querySelector(".pod-score");
+          const bar = col.querySelector(".pod-bar");
+          badge.textContent = ranks[idx];
+          badge.style.background = rankColors[idx];
+          score.textContent = `${p[metric]} ${maxLabel}`;
+          bar.style.height = `${heights[idx]}px`;
+          bar.style.background = barColors[idx];
           podium.appendChild(col);
+          if (animate) {
+            col.classList.remove("is-pop");
+            void col.offsetWidth;
+            col.classList.add("is-pop");
+          }
         });
+
+        // FLIP LAST -> INVERT -> PLAY
+        if (animate) {
+          arranged.forEach((p) => {
+            const col = podNodes[p.id];
+            const dx = firstLeft[p.id] - col.getBoundingClientRect().left;
+            if (Math.abs(dx) > 1) {
+              col.style.transition = "none";
+              col.style.transform = `translateX(${dx.toFixed(1)}px)`;
+              void col.offsetWidth;
+              col.style.transition = "transform 520ms var(--ease-spring)";
+              col.style.transform = "translateX(0)";
+            }
+          });
+        }
       }
-      renderPodium("victories");
+      renderPodium("victories", false);
 
       document.querySelectorAll(".lb-tab").forEach((tab) => {
         tab.addEventListener("click", () => {
           document.querySelectorAll(".lb-tab").forEach((t) => t.classList.remove("is-active"));
           tab.classList.add("is-active");
-          renderPodium(tab.dataset.sort);
+          const idx = Number(tab.dataset.idx || 0);
+          if (lbTabPill) lbTabPill.style.transform = `translateX(calc(${idx} * (100% + 4px)))`;
+          renderPodium(tab.dataset.sort, true);
           playTone(540, 0.04, "sine", 0.03);
         });
       });
@@ -2516,7 +2915,8 @@
       let zoomLevel = 1;
       let lastSvgW = 920;
 
-      function renderTrace(hoverIdx = -1) {
+      let traceDrawnOnce = false;
+      function renderTrace(hoverIdx = -1, animateDraw = false) {
         const slice = zoomLevel === 2 ? TRACE_FULL.slice(30) : TRACE_FULL;
         const rect = svg.getBoundingClientRect();
         const W = Math.max(300, Math.round(rect.width || 920));
@@ -2546,9 +2946,15 @@
         const pkPath = slice.map((d, i) => `${i === 0 ? "M" : "L"}${xOf(i).toFixed(1)},${yOf(d.peak).toFixed(1)}`).join(" ");
         const areaPath = `${avgPath} L${xOf(slice.length - 1).toFixed(1)},${yOf(0).toFixed(1)} L${xOf(0).toFixed(1)},${yOf(0).toFixed(1)} Z`;
 
-        out += `<path d="${areaPath}" fill="rgba(147,51,234,0.14)"/>`;
-        out += `<path d="${pkPath}" fill="none" stroke="rgba(245,158,11,0.55)" stroke-width="1.3" stroke-dasharray="4 4"/>`;
-        out += `<path d="${avgPath}" fill="none" stroke="#9333ea" stroke-width="2.4" stroke-linejoin="round"/>`;
+        out += `<path class="${animateDraw ? 'trace-area-in' : ''}" d="${areaPath}" fill="rgba(147,51,234,0.14)"/>`;
+        out += `<path id="pk-line" d="${pkPath}" fill="none" stroke="rgba(245,158,11,0.55)" stroke-width="1.3" stroke-dasharray="4 4"/>`;
+        out += `<path id="avg-line" class="${animateDraw ? 'trace-draw' : ''}" d="${avgPath}" fill="none" stroke="#9333ea" stroke-width="2.4" stroke-linejoin="round"/>`;
+
+        // Live pulsing probe beacon on latest right-edge datapoint
+        const lastD = slice[slice.length - 1];
+        const bx = xOf(slice.length - 1);
+        const by = yOf(lastD.avg);
+        out += `<g transform="translate(${bx.toFixed(1)},${by.toFixed(1)})"><circle class="scope-beacon-ring" cx="0" cy="0" r="4.5" fill="rgba(147,51,234,0.55)"/><circle cx="0" cy="0" r="4" fill="#9333ea" stroke="#fff" stroke-width="1.4"/></g>`;
 
         const tickEvery = W < 440 ? (zoomLevel === 2 ? 10 : 15) : (zoomLevel === 2 ? 5 : 10);
         slice.forEach((d, i) => {
@@ -2566,32 +2972,88 @@
           tip.textContent = `t-${slice.length - 1 - hoverIdx}s  ·  avg ${d.avg} ms  ·  peak ${d.peak} ms`;
         }
         svg.innerHTML = out;
+        if (animateDraw) {
+          const avgLine = document.getElementById("avg-line");
+          if (avgLine && avgLine.getTotalLength) {
+            const len = Math.ceil(avgLine.getTotalLength());
+            avgLine.style.strokeDasharray = String(len);
+            avgLine.style.setProperty("--dash-len", String(len));
+          }
+        }
       }
-      renderTrace();
-      window.addEventListener("resize", () => renderTrace(-1));
+      renderTrace(-1, false);
+      window.addEventListener("resize", () => renderTrace(-1, false));
 
       function scrubTrace(e) {
         const r = svg.getBoundingClientRect();
         const sliceLen = zoomLevel === 2 ? 30 : 60;
         const frac = Math.max(0, Math.min(1, ((e.clientX - r.left) / r.width - 34 / lastSvgW) / ((lastSvgW - 46) / lastSvgW)));
-        renderTrace(Math.round(frac * (sliceLen - 1)));
+        renderTrace(Math.round(frac * (sliceLen - 1)), false);
       }
       svg.addEventListener("pointermove", scrubTrace);
       svg.addEventListener("pointerdown", scrubTrace);
       svg.addEventListener("pointerleave", () => {
-        renderTrace(-1);
+        renderTrace(-1, false);
         tip.textContent = "Hover or drag across trace to inspect peaks";
       });
       document.querySelectorAll("[data-zoom]").forEach((btn) => {
         btn.addEventListener("click", () => {
           zoomLevel = Number(btn.dataset.zoom);
-          renderTrace(-1);
+          renderTrace(-1, true);
         });
       });
 
       // =====================================================================
-      // 8. INTERSECTION REVEALS + CAREER COUNT-UP + XP BAR
+      // 8. SCROLL CHOREOGRAPHY: PROGRESS RAIL + HERO PARALLAX + STAGE ENTRIES
       // =====================================================================
+      const scrollRail = document.getElementById("scroll-rail");
+      let scrollTicking = false;
+      function updateScrollMotion() {
+        scrollTicking = false;
+        const sy = window.scrollY;
+        const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        if (scrollRail) scrollRail.style.transform = `scaleX(${Math.min(1, sy / docH).toFixed(4)})`;
+
+        // Smooth depth parallax on Hero while scrolling toward Slide 2
+        const heroH = Math.max(1, hero.offsetHeight);
+        if (sy < heroH * 1.25) {
+          const p = Math.min(1, sy / heroH);
+          hero.style.setProperty("--hero-y", `${(-p * 68).toFixed(1)}px`);
+          hero.style.setProperty("--hero-board-y", `${(p * 34).toFixed(1)}px`);
+          hero.style.setProperty("--hero-board-s", `${(1 - p * 0.065).toFixed(3)}`);
+          if (!userTouchedSeam && !dragging && !introNudgeRaf) {
+            applySplit(52 + p * 12);
+          }
+        }
+      }
+      window.addEventListener("scroll", () => {
+        if (!scrollTicking) {
+          scrollTicking = true;
+          requestAnimationFrame(updateScrollMotion);
+        }
+      }, { passive: true });
+      updateScrollMotion();
+
+      let arenaWaveDone = false;
+      const stageIo = new IntersectionObserver((entries) => {
+        entries.forEach((ent) => {
+          if (!ent.isIntersecting) return;
+          ent.target.classList.add("is-entered");
+          if (ent.target.id === "arena" && !arenaWaveDone) {
+            arenaWaveDone = true;
+            renderArena(-1, true);
+          }
+          if (ent.target.id === "modes") {
+            syncModeRail();
+          }
+          if (ent.target.id === "engine" && !traceDrawnOnce) {
+            traceDrawnOnce = true;
+            renderTrace(-1, true);
+          }
+        });
+      }, { threshold: 0.14 });
+      document.querySelectorAll(".stage").forEach((s) => stageIo.observe(s));
+
       const io = new IntersectionObserver((entries) => {
         entries.forEach((ent) => {
           if (!ent.isIntersecting) return;
