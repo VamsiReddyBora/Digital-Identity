@@ -60,13 +60,21 @@
     html, body {
       width: 100%;
       height: 100%;
+      height: 100dvh;
       overflow: hidden;
       overscroll-behavior: none;
+      touch-action: none;
       background: var(--oled);
       color: var(--dark-ink);
       font-family: var(--font-body);
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
+    }
+    /* Prevent CSS transition conflicts while scroll-scrubbing frames */
+    body.is-scrubbing .tile,
+    body.is-scrubbing .cta-btn,
+    body.is-scrubbing .spec-row {
+      transition: none !important;
     }
 
     button {
@@ -213,27 +221,35 @@
       clip-path: inset(0 0 0 52%);
     }
 
-    /* Sweeping amber razor blade marking the live Dark<->Light boundary */
+    /* Sweeping amber razor blade marking the live Dark<->Light boundary (GPU transform only) */
     #razor-seam {
       position: fixed;
       top: 0;
-      bottom: 0;
-      left: 52%;
+      left: 0;
       width: 2px;
+      height: 100%;
+      margin-left: -1px;
       background: var(--amber-dark);
-      transform: translateX(-1px);
+      transform: translate3d(0, 0, 0);
       z-index: 45;
       pointer-events: none;
-      will-change: left, top, opacity, transform;
+      will-change: transform, opacity;
+    }
+    #razor-seam.is-horiz {
+      width: 100%;
+      height: 2px;
+      margin-left: 0;
+      margin-top: -1px;
     }
     #razor-knob {
       position: fixed;
-      top: 50%;
-      left: 52%;
+      top: 0;
+      left: 0;
       width: 48px;
       height: 48px;
+      margin: -24px 0 0 -24px;
       border-radius: 50%;
-      transform: translate(-50%, -50%);
+      transform: translate3d(0, 0, 0);
       background: #000000;
       border: 2px solid var(--amber-dark);
       color: var(--amber-dark);
@@ -243,7 +259,7 @@
       z-index: 60;
       cursor: ew-resize;
       touch-action: none;
-      will-change: left, top, opacity, transform;
+      will-change: transform, opacity;
       animation: knobBreathe 2.8s ease-in-out infinite;
     }
     #razor-knob:hover, #razor-knob.is-drag {
@@ -690,6 +706,8 @@
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
       border: 1px solid #2e2e36;
       color: #d4d4d8;
       background: #141418;
@@ -1026,8 +1044,9 @@
       margin-top: 10px;
       width: 100%;
       border-radius: 8px 8px 0 0;
-      transition: background-color 300ms ease;
-      will-change: height;
+      transform-origin: bottom center;
+      transition: background-color 300ms ease, height 340ms var(--ease-spring);
+      will-change: transform;
     }
     .invite-row {
       margin-top: 18px;
@@ -1260,7 +1279,7 @@
         cursor: ns-resize;
         width: 44px;
         height: 44px;
-        left: calc(100% - 34px);
+        margin: -22px 0 0 -22px;
       }
       #razor-knob svg { transform: rotate(90deg); }
       #finale-mob-bg { display: block; opacity: 0; }
@@ -1371,6 +1390,48 @@
       .cta-btn { padding: 11px 12px; font-size: 12.5px; text-align: center; }
 
       #sound-toggle { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); width: 36px; height: 36px; }
+    }
+
+    /* Extra-short mobile viewport safety (e.g., Chrome Android with address bar expanded) */
+    @media (max-width: 900px) and (max-height: 700px) {
+      .slide-pane { padding-bottom: 34px; }
+      .sec-title { font-size: 21px; line-height: 1.04; }
+      .sec-lead { font-size: 11px; margin-top: 4px; line-height: 1.28; }
+      .hero-board-shell { width: min(244px, 72vw); padding: 9px; }
+      .arena-layout { gap: 8px; }
+      .arena-board-deck { max-width: 242px; padding: 8px; }
+      .arena-top { margin-bottom: 5px; font-size: 10px; gap: 6px; }
+      .arena-status { min-width: 0; flex: 1; gap: 5px; }
+      .arena-status .dot { flex-shrink: 0; }
+      .arena-status span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+      .arena-ctrl { gap: 4px; flex-shrink: 0; }
+      .arena-board-deck .mini-btn { padding: 3px 6px; font-size: 9.5px; }
+      .arena-footer { margin-top: 5px; padding-top: 5px; font-size: 10px; }
+      .bingo-headers { gap: 4px; margin-bottom: 4px; }
+      .bingo-letter { height: 22px; font-size: 11px; }
+      .board-grid { gap: 4px; }
+      .tile { font-size: 11px; border-radius: 6px; }
+      .presence-bar, .turn-readout, .emoji-dock, .burst-actions { margin-top: 5px; }
+      .p-btn { padding: 5px 8px; font-size: 10.5px; }
+      .turn-readout { padding: 5px 9px; }
+      .ring-wrap, .ring-wrap svg { width: 36px; height: 36px; }
+      .ring-val { font-size: 10.5px; }
+      .turn-copy strong { font-size: 11.5px; }
+      .turn-copy span { font-size: 10px; line-height: 1.25; }
+      .em-btn { max-height: 28px; font-size: 14px; }
+      .act-btn { padding: 5px 10px; font-size: 10.5px; }
+      .modes-layout, .social-layout, .scope-deck { margin-top: 8px; gap: 8px; }
+      .mode-key { padding: 8px 10px; }
+      .topo-panel { min-height: 185px; }
+      #topo-canvas { min-height: 128px; }
+      .profile-face { padding: 10px 12px; }
+      .career-strip { margin-top: 6px; }
+      .stat-cell { padding: 7px 6px 7px 0; }
+      .podium { margin-top: 10px; min-height: 132px; }
+      .lb-panel { padding: 10px 11px; }
+      #latency-svg { height: 136px; }
+      .spec-rows { margin-top: 8px; }
+      .spec-row { padding: 8px 0; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -2060,11 +2121,13 @@
         return { count: Math.min(count, 5), winSet };
       }
 
+      let arenaTiles = [];
       function renderArena(popIdx = -1) {
         const { count, winSet } = completedCells();
         Array.from(arenaHeaders.children).forEach((el, i) => el.classList.toggle("is-lit", i < count));
         linesCountEl.textContent = `${count} / 5 lines`;
         arenaBoard.innerHTML = "";
+        arenaTiles = [];
         BOARD_NUMS.forEach((num, idx) => {
           const b = document.createElement("button");
           b.type = "button";
@@ -2080,6 +2143,7 @@
           if (picked || gameWon) b.disabled = true;
           b.addEventListener("click", () => handleTilePick(idx));
           arenaBoard.appendChild(b);
+          arenaTiles.push(b);
         });
         recentChips.innerHTML = "<span>Moves:</span>";
         moveHistory.slice(0, 3).forEach((m) => {
@@ -2214,11 +2278,16 @@
         ai: { title: "ON-DEVICE BOT ENGINE", badge: "LOCAL HEURISTIC · OFFLINE", foot: '<span>NETWORK: <strong>0 PACKETS</strong></span><span>DIFFICULTY: <strong id="bot-lbl">EASY BOT</strong></span><span>EXECUTION: <strong>IN-PROCESS</strong></span>' }
       };
 
-      function resizeTopo() {
+      let lastTopoW = 0, lastTopoH = 0;
+      function resizeTopo(force = false) {
         const r = topoCanvas.getBoundingClientRect();
+        const rw = Math.round(r.width), rh = Math.round(r.height);
+        if (rw < 10 || rh < 10) return;
+        if (!force && rw === lastTopoW && rh === lastTopoH) return;
+        lastTopoW = rw; lastTopoH = rh;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        topoCanvas.width = Math.max(1, Math.floor(r.width * dpr));
-        topoCanvas.height = Math.max(1, Math.floor(r.height * dpr));
+        topoCanvas.width = Math.max(1, Math.floor(rw * dpr));
+        topoCanvas.height = Math.max(1, Math.floor(rh * dpr));
         tCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
       function syncModeRail() {
@@ -2427,12 +2496,19 @@
       });
 
       let lastPodScale = 0;
+      const podBars = {};
+      PLAYERS.forEach((p) => { podBars[p.id] = podNodes[p.id].querySelector(".pod-bar"); });
+      function syncPodiumBaseHeights() {
+        const hScale = window.innerHeight <= 700 && isMobile() ? 0.50 : isMobile() ? 0.68 : 1.0;
+        PLAYERS.forEach((p) => {
+          podBars[p.id].style.height = `${Math.round(podTargets[p.id] * hScale)}px`;
+        });
+      }
       function applyPodiumHeights(scale) {
         lastPodScale = scale;
-        const hScale = isMobile() ? 0.68 : 1.0;
+        const sy = Math.max(0, scale).toFixed(3);
         PLAYERS.forEach((p) => {
-          const bar = podNodes[p.id].querySelector(".pod-bar");
-          bar.style.height = `${Math.max(0, podTargets[p.id] * hScale * scale).toFixed(1)}px`;
+          podBars[p.id].style.transform = `scaleY(${sy})`;
         });
       }
 
@@ -2455,11 +2531,12 @@
           badge.textContent = ranks[idx];
           badge.style.background = rankColors[idx];
           col.querySelector(".pod-score").textContent = `${p[metric]} ${maxLabel}`;
-          col.querySelector(".pod-bar").style.background = barColors[idx];
+          podBars[p.id].style.background = barColors[idx];
           podium.appendChild(col);
           if (animate) { col.classList.remove("is-pop"); void col.offsetWidth; col.classList.add("is-pop"); }
         });
 
+        syncPodiumBaseHeights();
         applyPodiumHeights(animate ? Math.max(lastPodScale, 0.99) : lastPodScale);
         if (animate) {
           arranged.forEach((p) => {
@@ -2520,11 +2597,15 @@
       let zoomLevel = 1, lastSvgW = 920;
       let avgLineEl = null, pkLineEl = null, areaEl = null, beaconEl = null, avgLineLen = 1200, pkLineLen = 1200;
 
-      function buildTrace(hoverIdx = -1) {
+      let lastTraceKey = "";
+      function buildTrace(hoverIdx = -1, force = false) {
         const slice = zoomLevel === 2 ? TRACE_FULL.slice(30) : TRACE_FULL;
         const rect = svg.getBoundingClientRect();
         const W = Math.max(300, Math.round(rect.width || 920));
-        const H = Math.max(168, Math.round(rect.height || 220));
+        const H = Math.max(132, Math.round(rect.height || 220));
+        const key = `${W}x${H}:${zoomLevel}:${hoverIdx}`;
+        if (!force && key === lastTraceKey) return;
+        lastTraceKey = key;
         lastSvgW = W;
         svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
         const padL = 34, padR = 12, padT = 16, padB = 26;
@@ -2666,27 +2747,33 @@
       let targetT = 0;
       let currentT = 0;
       let lastArenaTileScrubbed = false;
+      let lastHeroTilesScrubbed = false;
+      let lastSeamHoriz = null;
       let lastActiveIdx = -1;
       let snapTimer = null;
+      let isScrubbing = false;
 
       function scheduleSoftSnap() {
         clearTimeout(snapTimer);
         snapTimer = setTimeout(() => {
           if (draggingSeam) return;
           const nearest = Math.round(targetT);
-          if (Math.abs(targetT - nearest) > 0.02) {
+          const dist = Math.abs(targetT - nearest);
+          if (dist > 0.03) {
             targetT = nearest;
           }
-        }, 520);
+        }, 620);
       }
 
       function renderAt(t) {
         const mob = isMobile();
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
 
         // Top 2px amber rail
         scrollRail.style.transform = `scaleX(${(t / MAX_T).toFixed(4)})`;
 
-        // Active slide index & bottom dots (strict pointer-events isolation)
+        // Active slide index & bottom dots (strict pointer-events isolation, no mid-scroll DOM thrashing!)
         const activeIdx = Math.max(0, Math.min(MAX_T, Math.round(t)));
         if (activeIdx !== lastActiveIdx) {
           lastActiveIdx = activeIdx;
@@ -2699,10 +2786,10 @@
           if (activeIdx === 4) { buildTrace(-1); }
         }
 
-        // ---- 1. BACKGROUND RAZOR POLARITY WIPE (ZERO BACKGROUND SCROLLING!) ----
+        // ---- 1. BACKGROUND RAZOR POLARITY WIPE (PURE GPU TRANSFORM, ZERO REFLOW!) ----
         let seamPct = heroSplitPct;
         let seamOp = 1;
-        let horizontalMode = mob && t < 4.24;
+        const horizontalMode = mob && t < 4.30;
         let mobFinaleOp = 0;
 
         if (t <= 0.58) {
@@ -2732,66 +2819,65 @@
           }
         }
 
+        if (horizontalMode !== lastSeamHoriz) {
+          lastSeamHoriz = horizontalMode;
+          razorSeam.classList.toggle("is-horiz", horizontalMode);
+        }
+
+        const knobOp = 1 - easeInCubic(seg(t, 0.02, 0.24));
+        const knobScale = (0.75 + knobOp * 0.25).toFixed(3);
         if (horizontalMode) {
+          const sy = (seamPct * 0.01 * vh).toFixed(1);
           bgLight.style.clipPath = `inset(${seamPct.toFixed(2)}% 0 0 0)`;
-          razorSeam.style.left = "0";
-          razorSeam.style.right = "0";
-          razorSeam.style.top = `${seamPct.toFixed(2)}%`;
-          razorSeam.style.bottom = "auto";
-          razorSeam.style.width = "100%";
-          razorSeam.style.height = "2px";
-          razorSeam.style.transform = "translateY(-1px)";
-          razorKnob.style.top = `${seamPct.toFixed(2)}%`;
-          razorKnob.style.left = "calc(100% - 34px)";
+          razorSeam.style.transform = `translate3d(0,${sy}px,0)`;
+          razorKnob.style.transform = `translate3d(${(vw - 34).toFixed(1)}px,${sy}px,0) scale(${knobScale})`;
         } else {
+          const sx = (seamPct * 0.01 * vw).toFixed(1);
           bgLight.style.clipPath = `inset(0 0 0 ${seamPct.toFixed(2)}%)`;
-          razorSeam.style.top = "0";
-          razorSeam.style.bottom = "0";
-          razorSeam.style.right = "auto";
-          razorSeam.style.left = `${seamPct.toFixed(2)}%`;
-          razorSeam.style.width = "2px";
-          razorSeam.style.height = "100%";
-          razorSeam.style.transform = "translateX(-1px)";
-          razorKnob.style.top = "50%";
-          razorKnob.style.left = `${seamPct.toFixed(2)}%`;
+          razorSeam.style.transform = `translate3d(${sx}px,0,0)`;
+          razorKnob.style.transform = `translate3d(${sx}px,${(vh * 0.5).toFixed(1)}px,0) scale(${knobScale})`;
         }
         razorSeam.style.opacity = String((seamOp * (seamPct > 0.2 && seamPct < 99.8 ? 1 : 0)).toFixed(3));
         finaleMobBg.style.opacity = mobFinaleOp.toFixed(3);
 
-        // Hero knob + hint fade smoothly as you leave Slide 1 (and return cleanly when scrolling back!)
-        const knobOp = 1 - easeInCubic(seg(t, 0.02, 0.24));
         razorKnob.style.opacity = knobOp.toFixed(3);
         razorKnob.style.pointerEvents = knobOp > 0.15 ? "auto" : "none";
-        razorKnob.style.transform = `translate(-50%,-50%) scale(${(0.75 + knobOp * 0.25).toFixed(3)})`;
         heroHint.style.opacity = (1 - easeInCubic(seg(t, 0.01, 0.22))).toFixed(3);
-        heroHint.style.transform = `translateX(-50%) translateY(${(seg(t, 0.01, 0.22) * 14).toFixed(1)}px)`;
+        heroHint.style.transform = `translate3d(-50%,${(seg(t, 0.01, 0.22) * 14).toFixed(1)}px,0)`;
 
         // ---- 2. SLIDE 1: DUAL-POLARITY HERO (t = 0) — fully gone by 0.30 ----
         const hExit = easeInCubic(seg(t, 0.0, 0.30));
         const hAlpha = 1 - hExit;
         vis(heroDark, hAlpha > 0.005);
         vis(heroLight, hAlpha > 0.005);
-        heroLight.style.clipPath = horizontalMode
-          ? `inset(${seamPct.toFixed(2)}% 0 0 0)`
-          : `inset(0 0 0 ${seamPct.toFixed(2)}%)`;
-
-        els.heroCopies.forEach((c) => {
-          c.style.opacity = hAlpha.toFixed(3);
-          c.style.transform = `translate3d(${(-hExit * 52).toFixed(1)}px,${(-hExit * 22).toFixed(1)}px,0)`;
-        });
-        els.heroBoards.forEach((b) => {
-          b.style.opacity = hAlpha.toFixed(3);
-          b.style.transform = `translate3d(${(hExit * 52).toFixed(1)}px,${(hExit * 26).toFixed(1)}px,0) scale(${(1 - hExit * 0.09).toFixed(3)})`;
-        });
-        if (t < 0.36) {
-          ["dark", "light"].forEach((mode) => {
-            heroTileNodes[mode].forEach((tile, idx) => {
-              const r = Math.floor(idx / 5), c = idx % 5;
-              const tp = easeInCubic(seg(t, 0.01 + (r + c) * 0.014, 0.18 + (r + c) * 0.014));
-              tile.style.transform = tp > 0.001 ? `scale(${(1 - tp * 0.18).toFixed(3)}) translateY(${(-tp * 10).toFixed(1)}px)` : "";
-              tile.style.opacity = tp > 0.001 ? (1 - tp * 0.9).toFixed(3) : "";
-            });
+        if (hAlpha > 0.005) {
+          heroLight.style.clipPath = horizontalMode
+            ? `inset(${seamPct.toFixed(2)}% 0 0 0)`
+            : `inset(0 0 0 ${seamPct.toFixed(2)}%)`;
+          els.heroCopies.forEach((c) => {
+            c.style.opacity = hAlpha.toFixed(3);
+            c.style.transform = `translate3d(${(-hExit * 52).toFixed(1)}px,${(-hExit * 22).toFixed(1)}px,0)`;
           });
+          els.heroBoards.forEach((b) => {
+            b.style.opacity = hAlpha.toFixed(3);
+            b.style.transform = `translate3d(${(hExit * 52).toFixed(1)}px,${(hExit * 26).toFixed(1)}px,0) scale(${(1 - hExit * 0.09).toFixed(3)})`;
+          });
+          if (t > 0.005 && t < 0.36) {
+            lastHeroTilesScrubbed = true;
+            ["dark", "light"].forEach((mode) => {
+              heroTileNodes[mode].forEach((tile, idx) => {
+                const r = Math.floor(idx / 5), c = idx % 5;
+                const tp = easeInCubic(seg(t, 0.01 + (r + c) * 0.014, 0.18 + (r + c) * 0.014));
+                tile.style.transform = tp > 0.001 ? `scale(${(1 - tp * 0.18).toFixed(3)}) translate3d(0,${(-tp * 10).toFixed(1)}px,0)` : "";
+                tile.style.opacity = tp > 0.001 ? (1 - tp * 0.9).toFixed(3) : "";
+              });
+            });
+          } else if (lastHeroTilesScrubbed && t <= 0.005) {
+            lastHeroTilesScrubbed = false;
+            ["dark", "light"].forEach((mode) => {
+              heroTileNodes[mode].forEach((tile) => { tile.style.transform = ""; tile.style.opacity = ""; });
+            });
+          }
         }
 
         // ---- 3. SLIDE 2: MATCH ARENA (t = 1) — clean [0.46..1.30] zero overlap ----
@@ -2807,24 +2893,25 @@
           scrubMove(els.s2.bursts, t, 0.67, 0.89, 1.12, 1.30, -18, 18, -12);
           scrubMove(els.s2.deck, t, 0.50, 0.84, 1.09, 1.30, mob ? 0 : 48, mob ? 36 : 24, -24, 0.92);
 
-          // Reversible 25-tile staggered wave (clears inline transform strictly while settled!)
+          // Cached tile array, inline transforms cleared strictly while settled so hover/tap/flip work!
           const inWaveWindow = t < 0.95 || t > 1.08;
           if (inWaveWindow) {
             lastArenaTileScrubbed = true;
-            Array.from(arenaBoard.children).forEach((tile, idx) => {
-              const r = Math.floor(idx / 5), c = idx % 5;
+            for (let idx = 0; idx < arenaTiles.length; idx++) {
+              const tile = arenaTiles[idx];
+              const r = (idx / 5) | 0, c = idx % 5;
               const en = easeOutBack(seg(t, 0.54 + (r + c) * 0.020, 0.78 + (r + c) * 0.020));
               const ex = easeInCubic(seg(t, 1.08 + (r + c) * 0.011, 1.22 + (r + c) * 0.011));
               const p = clamp01(en) * (1 - ex);
               tile.style.opacity = p.toFixed(3);
               tile.style.transform = `translate3d(0,${(lerp(18, 0, en) - ex * 14).toFixed(1)}px,0) scale(${(lerp(0.76, 1, en) * (1 - ex * 0.16)).toFixed(3)})`;
-            });
+            }
           } else if (lastArenaTileScrubbed) {
             lastArenaTileScrubbed = false;
-            Array.from(arenaBoard.children).forEach((tile) => {
-              tile.style.opacity = "";
-              tile.style.transform = "";
-            });
+            for (let idx = 0; idx < arenaTiles.length; idx++) {
+              arenaTiles[idx].style.opacity = "";
+              arenaTiles[idx].style.transform = "";
+            }
           }
         }
 
@@ -2904,50 +2991,85 @@
         }
       }
 
-      // Main 60fps loop — smooth damped interpolation + live topology canvas
+      // Delta-time normalized 60/120/144Hz-consistent loop (zero speed shifts!)
       let rafTick = 0;
+      let lastLoopNow = performance.now();
       function loop(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastLoopNow) / 1000));
+        lastLoopNow = now;
         const diff = targetT - currentT;
-        if (Math.abs(diff) > 0.0004) {
-          currentT += diff * (prefersReduced() ? 1 : 0.095);
-          if (Math.abs(targetT - currentT) <= 0.0004) currentT = targetT;
+        const moving = Math.abs(diff) > 0.0005;
+        const scrubbingNow = Math.abs(diff) > 0.004;
+        if (scrubbingNow !== isScrubbing) {
+          isScrubbing = scrubbingNow;
+          document.body.classList.toggle("is-scrubbing", scrubbingNow);
+        }
+        if (moving) {
+          const k = prefersReduced() ? 1 : (1 - Math.exp(-9.5 * dt));
+          currentT += diff * k;
+          if (Math.abs(targetT - currentT) <= 0.0005) currentT = targetT;
           renderAt(currentT);
         }
         drawTopoFrame(now);
         rafTick = requestAnimationFrame(loop);
       }
 
-      // Input handlers: wheel, touch, keyboard, bottom beat dots, replay
+      // Wheel normalization (handles pixel, line, and page deltaMode across Linux/Mac/Windows)
       window.addEventListener("wheel", (e) => {
         e.preventDefault();
         stopIntroNudge();
-        const delta = Math.max(-160, Math.min(160, e.deltaY)) * 0.00118;
+        let rawY = e.deltaY;
+        if (e.deltaMode === 1) rawY *= 32;
+        else if (e.deltaMode === 2) rawY *= window.innerHeight * 0.85;
+        const delta = Math.max(-160, Math.min(160, rawY)) * 0.00145;
         targetT = Math.max(0, Math.min(MAX_T, targetT + delta));
         scheduleSoftSnap();
       }, { passive: false });
 
-      let touchY = null, touchBlocked = false;
+      // Smooth native-feeling mobile touch scrolling + light momentum flick (6px tap dead-zone)
+      let touchY = null, touchStartY = 0, touchMoved = false, touchLastTime = 0, touchVel = 0, touchStartedControl = false;
       window.addEventListener("touchstart", (e) => {
         if (e.touches.length !== 1) return;
-        touchBlocked = !!e.target.closest("#razor-knob, #latency-svg, button, a");
         if (e.target.closest("#razor-knob, #latency-svg")) {
           touchY = null;
+          touchStartedControl = true;
           return;
         }
-        touchY = e.touches[0].clientY;
+        touchStartedControl = false;
+        touchStartY = touchY = e.touches[0].clientY;
+        touchMoved = false;
+        touchLastTime = performance.now();
+        touchVel = 0;
+        clearTimeout(snapTimer);
         stopIntroNudge();
       }, { passive: true });
       window.addEventListener("touchmove", (e) => {
-        if (touchY === null || e.touches.length !== 1) return;
-        const dy = touchY - e.touches[0].clientY;
-        if (touchBlocked && Math.abs(dy) < 10) return;
-        touchBlocked = false;
+        if (touchStartedControl || touchY === null || e.touches.length !== 1) return;
+        const curY = e.touches[0].clientY;
+        if (!touchMoved && Math.abs(touchStartY - curY) < 6) return;
+        touchMoved = true;
+        const now = performance.now();
+        const dy = touchY - curY;
+        if (Math.abs(dy) < 0.5) return;
         e.preventDefault();
-        touchY = e.touches[0].clientY;
-        targetT = Math.max(0, Math.min(MAX_T, targetT + dy * 0.0036));
-        scheduleSoftSnap();
+        const dtMs = Math.max(8, now - touchLastTime);
+        touchVel = (touchVel * 0.45) + ((dy / dtMs) * 0.55);
+        touchY = curY;
+        touchLastTime = now;
+        targetT = Math.max(0, Math.min(MAX_T, targetT + dy * 0.0038));
       }, { passive: false });
-      window.addEventListener("touchend", () => { touchY = null; touchBlocked = false; });
+      window.addEventListener("touchend", () => {
+        if (!touchStartedControl && touchMoved) {
+          // Gentle release momentum so phone flicks glide cleanly to the next slide
+          const flick = Math.max(-0.55, Math.min(0.55, touchVel * 0.42));
+          targetT = Math.max(0, Math.min(MAX_T, targetT + flick));
+          scheduleSoftSnap();
+        }
+        touchY = null;
+        touchMoved = false;
+        touchVel = 0;
+        touchStartedControl = false;
+      });
 
       window.addEventListener("keydown", (e) => {
         if (["ArrowDown", "ArrowRight", "PageDown", " "].includes(e.key)) {
@@ -2982,12 +3104,14 @@
         get: () => ({ targetT, currentT, activeIdx: lastActiveIdx })
       };
 
+      // Clear inline CTA transform once fully settled on finale so :hover lifts crisply
       // Instant Frame-0 paint!
+      syncPodiumBaseHeights();
       renderAt(0);
       if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(() => { syncModeRail(); buildTrace(-1); renderAt(currentT); });
+        document.fonts.ready.then(() => { syncModeRail(); syncPodiumBaseHeights(); buildTrace(-1, true); renderAt(currentT); });
       }
-      window.addEventListener("resize", () => renderAt(currentT));
+      window.addEventListener("resize", () => { syncPodiumBaseHeights(); renderAt(currentT); });
       rafTick = requestAnimationFrame(loop);
     })();
   </script>
