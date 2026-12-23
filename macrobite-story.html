@@ -234,25 +234,11 @@
       mix-blend-mode: screen;
     }
 
-    .scan-laser {
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 2.5px;
-      top: 0;
-      z-index: 15;
-      opacity: 0;
-      pointer-events: none;
-      background: linear-gradient(90deg, transparent, #fda30b, #fff9de, #fda30b, transparent);
-      box-shadow: 0 0 24px 5px rgba(var(--amber-rgb), 0.78);
-      will-change: transform, opacity;
-    }
-
     /* Subtle cutout recess left inside the phone screen when a real card lifts off */
     .cutout-slot {
       position: absolute;
       z-index: 11;
-      border-radius: 8px;
+      border-radius: 7.5px;
       background: rgba(6, 4, 2, 0.72);
       border: 1px dashed rgba(253, 163, 11, 0.58);
       box-shadow: 0 0 14px rgba(0, 0, 0, 0.85) inset;
@@ -260,6 +246,24 @@
       pointer-events: none;
       will-change: opacity;
     }
+    .cutout-slot.slot-meal { border-radius: 5.5px; }
+    .cutout-slot.slot-compound {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+    }
+    .cutout-slot .sub-slot {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      background: rgba(6, 4, 2, 0.74);
+      border: 1px dashed rgba(253, 163, 11, 0.62);
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.85) inset;
+      box-sizing: border-box;
+    }
+    .cutout-slot .sub-pill { border-radius: 4px; }
+    .cutout-slot .sub-capsule { border-radius: 999px; }
+    .cutout-slot .sub-circle { border-radius: 50%; }
 
     .phone-notch {
       position: absolute;
@@ -293,6 +297,8 @@
       will-change: transform, opacity;
     }
     .beat-lane.is-live { pointer-events: auto; }
+    /* Hero lane is immediately visible on first paint before any scroll */
+    #lane-1 { opacity: 1; }
 
     /* Non-overlapping layout strictly inside the 75% viewport box */
     .lane-hero {
@@ -322,20 +328,19 @@
       text-align: center;
     }
 
-    /* Masked kinetic headline typography */
+    /* Soft feathered kinetic headline typography (no sharp horizontal clip edge) */
     .headline {
       font-size: clamp(28px, 3.6vw, 50px);
       font-weight: 800;
-      line-height: 1.05;
+      line-height: 1.06;
       letter-spacing: -0.04em;
       color: var(--ink);
       text-shadow: 0 12px 34px rgba(0, 0, 0, 0.78);
     }
     .headline .w-mask {
       display: inline-block;
-      overflow: hidden;
       vertical-align: bottom;
-      padding: 0 0.04em 0.08em 0;
+      padding: 0 0.04em 0.06em 0;
     }
     .headline .w {
       display: inline-block;
@@ -372,18 +377,34 @@
     /* Do NOT transition transform or opacity here — GSAP owns them per frame. */
     .app-card {
       position: relative;
-      border-radius: 12px;
+      border-radius: 11px;
       overflow: hidden;
       border: 1px solid rgba(253, 163, 11, 0.28);
-      background: #100c08;
+      background: transparent;
       box-shadow:
         0 24px 56px -14px rgba(0, 0, 0, 0.88),
         0 0 32px -12px rgba(var(--amber-rgb), 0.26);
       will-change: transform, opacity;
       transition: border-color 220ms ease, box-shadow 240ms ease, filter 220ms ease;
     }
+    .app-card.meal-card { border-radius: 8px; }
     .app-card img { display: block; width: 100%; height: auto; }
+    .app-card.shape-cut {
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      overflow: visible;
+      filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.86)) drop-shadow(0 0 14px rgba(253, 163, 11, 0.22));
+    }
+    .app-card.shape-cut:hover {
+      box-shadow: none;
+      filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.94)) drop-shadow(0 0 22px rgba(253, 163, 11, 0.52));
+    }
     .hover-group:hover .app-card:not(:hover) { filter: brightness(0.68); }
+    .hover-group:hover .app-card.shape-cut:not(:hover) {
+      filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.72)) brightness(0.68);
+    }
     .app-card:hover {
       border-color: rgba(253, 163, 11, 0.82);
       box-shadow:
@@ -401,22 +422,23 @@
     }
     .b2-col { display: flex; flex-direction: column; gap: 18px; }
 
-    /* Beat 3 stack (real input card with live typing INSIDE it + quickpills + meal card) */
-    .b3-stack { display: flex; flex-direction: column; gap: 16px; }
+    /* Beat 3 stack (real input capsule + circular send + quickpills + meal card) */
+    .b3-stack { display: flex; flex-direction: column; gap: 18px; }
     .input-card-wrap { position: relative; }
     .input-type-overlay {
       position: absolute;
-      left: 11.4%;
-      right: 29.5%;
-      top: 19%;
-      bottom: 19%;
+      left: 3.73%;
+      right: 27.77%;
+      top: 16%;
+      bottom: 16%;
       display: flex;
       align-items: center;
-      background: #111111;
+      background: #181818;
+      border-radius: 999px;
       opacity: 0;
       pointer-events: none;
       overflow: hidden;
-      padding: 0 2px;
+      padding: 0 6px;
     }
     .input-type-text {
       color: #f6f2ea;
@@ -439,13 +461,13 @@
 
     .send-pulse {
       position: absolute;
-      right: 1.2%;
-      top: 12%;
-      bottom: 12%;
-      width: 10.5%;
-      border-radius: 999px;
-      border: 2px solid rgba(253, 163, 11, 0.9);
-      box-shadow: 0 0 18px 4px rgba(253, 163, 11, 0.65);
+      left: 90.09%;
+      top: 14.18%;
+      width: 9.91%;
+      height: 70.92%;
+      border-radius: 50%;
+      border: 2px solid rgba(253, 163, 11, 0.95);
+      box-shadow: 0 0 18px 4px rgba(253, 163, 11, 0.72);
       opacity: 0;
       pointer-events: none;
     }
@@ -479,16 +501,70 @@
       margin: 22px auto 0;
     }
 
-    /* Beat 5 chart card sizing (balanced next to phone, not oversized) */
-    .b5-card { width: min(100%, 440px); }
+    /* Beat 5 cinematic finale styling */
+    .finale-halo {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(860px, 120%);
+      height: min(560px, 120%);
+      transform: translate(-50%, -50%);
+      background: radial-gradient(ellipse at center, rgba(var(--amber-rgb), 0.16), rgba(192, 54, 77, 0.08) 45%, transparent 72%);
+      pointer-events: none;
+      z-index: -1;
+      opacity: 0;
+    }
+    .b5-sub {
+      margin-top: 2px;
+      margin-bottom: 18px;
+      font-size: clamp(13px, 1.1vw, 15px);
+      font-weight: 500;
+      color: rgba(253, 246, 233, 0.68);
+      letter-spacing: -0.01em;
+      line-height: 1.5;
+      max-width: 440px;
+    }
+    .b5-card { width: min(100%, 416px); }
+    .b5-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(253, 163, 11, 0.18);
+      max-width: 416px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: rgba(253, 246, 233, 0.56);
+    }
+    .b5-meta span + span::before {
+      content: "·";
+      margin-right: 14px;
+      color: rgba(var(--amber-rgb), 0.65);
+    }
 
     /* Beat 5 CTAs */
     .b5-cta {
       display: flex;
+      align-items: center;
       gap: 12px;
       margin-top: 16px;
       flex-wrap: wrap;
     }
+    .cta-replay {
+      background: transparent;
+      border: none;
+      color: rgba(253, 246, 233, 0.62);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      padding: 8px 10px;
+      transition: color 200ms ease;
+    }
+    .cta-replay:hover { color: var(--amber); }
     .cta-btn {
       display: inline-flex;
       align-items: center;
@@ -534,6 +610,8 @@
       .fan-item { width: 20vw; border-radius: 12px; }
       .coach-bar { width: 92%; margin-top: 14px; }
       .b5-cta { justify-content: center; }
+      .b5-sub, .b5-meta { margin-left: auto; margin-right: auto; text-align: center; justify-content: center; }
+      .b5-card { margin-left: auto; margin-right: auto; }
       .input-type-text { font-size: 11px; }
     }
   </style>
@@ -575,15 +653,21 @@
           <img src="assets/macrobite/01_home_clean.png" id="scr-home" class="scr" width="1080" height="2264" alt="MacroBite Home">
           <img src="assets/macrobite/02_log_meals_clean.png" id="scr-log" class="scr" width="1080" height="2264" alt="MacroBite Meal Logger">
           <img src="assets/macrobite/04_history_clean.png" id="scr-hist" class="scr" width="1080" height="2264" alt="MacroBite History">
-          <!-- Pixel-exact cutout recesses (rmse = 0.00 against 1080x2264 source screenshots) -->
-          <div class="cutout-slot slot-b2" id="slot-ring" style="left:3.1481%;top:7.8622%;width:93.7037%;height:36.2191%;"></div>
-          <div class="cutout-slot slot-b2" id="slot-steps" style="left:3.1481%;top:45.3180%;width:93.7037%;height:22.4382%;"></div>
-          <div class="cutout-slot slot-b2" id="slot-hydration" style="left:3.1481%;top:68.8163%;width:93.7037%;height:18.8163%;"></div>
-          <div class="cutout-slot slot-b3" id="slot-input" style="left:2.22%;top:87.72%;width:95.56%;height:6.63%;"></div>
-          <div class="cutout-slot slot-b3" id="slot-quickpills" style="left:2.22%;top:65.50%;width:95.56%;height:4.20%;"></div>
-          <div class="cutout-slot slot-b3" id="slot-meal" style="left:3.15%;top:73.90%;width:93.70%;height:8.83%;"></div>
-          <div class="cutout-slot slot-b5" id="slot-chart" style="left:3.1481%;top:7.6855%;width:93.7037%;height:32.3322%;"></div>
-          <div class="scan-laser" id="scan-laser"></div>
+          <!-- Pixel-exact cutout recesses matching exact rounded / pill card silhouettes -->
+          <div class="cutout-slot slot-b2" id="slot-ring" style="left:3.7037%;top:8.1714%;width:92.5926%;height:35.6449%;"></div>
+          <div class="cutout-slot slot-b2" id="slot-steps" style="left:3.7037%;top:45.3180%;width:92.5926%;height:22.3057%;"></div>
+          <div class="cutout-slot slot-b2" id="slot-hydration" style="left:3.7037%;top:69.1254%;width:92.5926%;height:18.3304%;"></div>
+          <div class="cutout-slot slot-b3 slot-compound" id="slot-input" style="left:2.7778%;top:88.2067%;width:94.3519%;height:6.2279%;">
+            <div class="sub-slot sub-capsule" style="left:0%;width:87.83%;"></div>
+            <div class="sub-slot sub-circle" style="left:90.09%;top:14.18%;width:9.91%;height:70.92%;"></div>
+          </div>
+          <div class="cutout-slot slot-b3 slot-compound" id="slot-quickpills" style="left:3.7037%;top:62.9859%;width:86.3889%;height:3.4894%;">
+            <div class="sub-slot sub-pill" style="left:0%;width:37.41%;"></div>
+            <div class="sub-slot sub-pill" style="left:39.55%;width:30.33%;"></div>
+            <div class="sub-slot sub-pill" style="left:72.13%;width:27.87%;"></div>
+          </div>
+          <div class="cutout-slot slot-b3 slot-meal" id="slot-meal" style="left:3.7037%;top:74.0283%;width:92.5926%;height:8.3922%;"></div>
+          <div class="cutout-slot slot-b5" id="slot-chart" style="left:3.7037%;top:8.1714%;width:92.5926%;height:31.6254%;"></div>
           <div class="phone-glare"></div>
         </div>
       </div>
@@ -603,28 +687,28 @@
       <h2 class="headline js-split">Every signal, <span class="amber-serif">crystal clear.</span></h2>
       <div class="accent-bar"></div>
       <div class="b2-grid">
-        <div class="app-card b2-card" id="card-ring" data-slot="0.031481,0.078622,0.937037,0.362191" data-slot-id="slot-ring" data-phone-side="left"><img src="assets/macrobite/card_ring.png" width="1012" height="820" alt="Calorie ring"></div>
+        <div class="app-card b2-card" id="card-ring" data-slot="0.037037,0.081714,0.925926,0.356449" data-slot-id="slot-ring" data-phone-side="left"><img src="assets/macrobite/card_ring.png" width="1000" height="807" alt="Calorie ring"></div>
         <div class="b2-col">
-          <div class="app-card b2-card" id="card-steps" data-slot="0.031481,0.453180,0.937037,0.224382" data-slot-id="slot-steps" data-phone-side="left"><img src="assets/macrobite/card_steps.png" width="1012" height="508" alt="Steps"></div>
-          <div class="app-card b2-card" id="card-hydration" data-slot="0.031481,0.688163,0.937037,0.188163" data-slot-id="slot-hydration" data-phone-side="left"><img src="assets/macrobite/card_hydration.png" width="1012" height="426" alt="Hydration"></div>
+          <div class="app-card b2-card" id="card-steps" data-slot="0.037037,0.453180,0.925926,0.223057" data-slot-id="slot-steps" data-phone-side="left"><img src="assets/macrobite/card_steps.png" width="1000" height="505" alt="Steps"></div>
+          <div class="app-card b2-card" id="card-hydration" data-slot="0.037037,0.691254,0.925926,0.183304" data-slot-id="slot-hydration" data-phone-side="left"><img src="assets/macrobite/card_hydration.png" width="1000" height="415" alt="Hydration"></div>
         </div>
       </div>
     </div>
 
-    <!-- BEAT 03: Real Meal Log Cards Cut Out + Live Typing INSIDE card_input.png -->
+    <!-- BEAT 03: Real Meal Log Cards Cut Out + Live Typing INSIDE real Log food pill -->
     <div class="beat-lane lane-left hover-group" id="lane-3">
       <h2 class="headline js-split">Log meals in <span class="amber-serif">two seconds.</span></h2>
       <div class="accent-bar"></div>
       <div class="b3-stack">
-        <div class="app-card input-card-wrap b3-card" id="card-input" data-slot="0.0222,0.8772,0.9556,0.0663" data-slot-id="slot-input" data-phone-side="right">
-          <img src="assets/macrobite/card_input.png" width="1032" height="150" alt="MacroBite quick input bar">
+        <div class="app-card shape-cut input-card-wrap b3-card" id="card-input" data-slot="0.027778,0.882067,0.943519,0.062279" data-slot-id="slot-input" data-phone-side="right">
+          <img src="assets/macrobite/card_input.png" width="1019" height="141" alt="MacroBite quick input bar">
           <div class="input-type-overlay" id="input-type-overlay">
             <span class="input-type-text" id="typed-meal"></span><span class="input-caret"></span>
           </div>
           <div class="send-pulse" id="send-pulse"></div>
         </div>
-        <div class="app-card b3-card" id="card-quickpills" data-slot="0.0222,0.6550,0.9556,0.0420" data-slot-id="slot-quickpills" data-phone-side="right"><img src="assets/macrobite/card_quickpills.png" width="1032" height="95" alt="Quick meal pills"></div>
-        <div class="app-card b3-card" id="card-meal" data-slot="0.0315,0.7390,0.9370,0.0883" data-slot-id="slot-meal" data-phone-side="right"><img src="assets/macrobite/card_meal.png" width="1012" height="200" alt="Logged meal card"></div>
+        <div class="app-card shape-cut b3-card" id="card-quickpills" data-slot="0.037037,0.629859,0.863889,0.034894" data-slot-id="slot-quickpills" data-phone-side="right"><img src="assets/macrobite/card_quickpills.png" width="933" height="79" alt="Quick meal pills"></div>
+        <div class="app-card meal-card b3-card" id="card-meal" data-slot="0.037037,0.740283,0.925926,0.083922" data-slot-id="slot-meal" data-phone-side="right"><img src="assets/macrobite/card_meal.png" width="1000" height="190" alt="Logged meal card"></div>
       </div>
     </div>
 
@@ -638,17 +722,23 @@
         <div class="fan-item f3"><img src="assets/macrobite/03_chat_clean.png" width="1080" height="2264" alt="AI Coach"></div>
         <div class="fan-item f4"><img src="assets/macrobite/04_history_clean.png" width="1080" height="2264" alt="History"></div>
       </div>
-      <div class="app-card coach-bar f5"><img src="assets/macrobite/card_coach.png" width="1012" height="252" alt="AI Coach"></div>
+      <div class="app-card coach-bar f5"><img src="assets/macrobite/card_coach.png" width="1000" height="230" alt="AI Coach"></div>
     </div>
 
-    <!-- BEAT 05: Real Weekly Trends Card Cut Out from History -->
+    <!-- BEAT 05: Cinematic Finale Slide -->
     <div class="beat-lane lane-right hover-group" id="lane-5">
+      <div class="finale-halo" id="finale-halo" aria-hidden="true"></div>
       <h2 class="headline js-split">MacroBite.<br><span class="amber-serif">Scale daily.</span></h2>
       <div class="accent-bar"></div>
-      <div class="app-card b5-card" id="card-chart" data-slot="0.031481,0.076855,0.937037,0.323322" data-slot-id="slot-chart" data-phone-side="left"><img src="assets/macrobite/card_chart.png" width="1012" height="732" alt="Weekly trends chart"></div>
+      <p class="b5-sub">Native speed, exact macros, and adaptive weekly insight — built to log in seconds and run offline every day.</p>
+      <div class="app-card b5-card" id="card-chart" data-slot="0.037037,0.081714,0.925926,0.316254" data-slot-id="slot-chart" data-phone-side="left"><img src="assets/macrobite/card_chart.png" width="1000" height="716" alt="Weekly trends chart"></div>
+      <div class="b5-meta">
+        <span>MacroBite</span><span>Designed &amp; Built by Vamsi Reddy</span>
+      </div>
       <div class="b5-cta">
         <a href="index.html" class="cta-btn cta-primary">Back to Portfolio</a>
         <a href="https://github.com/VamsiReddyBora" target="_blank" rel="noopener noreferrer" class="cta-btn cta-ghost">GitHub</a>
+        <button type="button" class="cta-replay" id="btn-replay">↑ Replay</button>
       </div>
     </div>
   </div>
@@ -805,21 +895,23 @@
         cards.forEach((card, i) => {
           const orig = computeFlipOrigin(card, card.dataset.phoneSide);
           const slot = (card.dataset.slotId && document.getElementById(card.dataset.slotId)) || fallbackSlots[i];
+          const isShape = card.classList.contains("shape-cut");
           const t0 = startTime + i * stagger;
           // 1. Appear EXACT 1:1 directly over its pixel slot on the parked phone screen
-          timeline.fromTo(card,
-            { opacity: 0, x: orig.x, y: orig.y, scale: orig.scale, boxShadow: "0 0 0 0 rgba(253,163,11,0)" },
-            { opacity: 1, x: orig.x, y: orig.y, scale: orig.scale * 1.03, duration: liftDur, ease: "power2.out",
-              boxShadow: "0 18px 40px -6px rgba(0,0,0,0.92), 0 0 22px 2px rgba(253,163,11,0.55)" },
-            t0);
+          const fromVars = { opacity: 0, x: orig.x, y: orig.y, scale: orig.scale, immediateRender: false };
+          const popVars = { opacity: 1, x: orig.x, y: orig.y, scale: orig.scale * 1.03, duration: liftDur, ease: "power2.out" };
+          const restVars = { x: 0, y: 0, scale: 1, duration: slideDur, ease: "power3.inOut" };
+          if (!isShape) {
+            fromVars.boxShadow = "0 0 0 0 rgba(253,163,11,0)";
+            popVars.boxShadow = "0 18px 40px -6px rgba(0,0,0,0.92), 0 0 22px 2px rgba(253,163,11,0.55)";
+            restVars.boxShadow = "0 24px 56px -14px rgba(0,0,0,0.88), 0 0 32px -12px rgba(253,163,11,0.26)";
+          }
+          timeline.fromTo(card, fromVars, popVars, t0);
           if (slot) {
             timeline.to(slot, { opacity: 1, duration: liftDur * 0.85 }, t0);
           }
           // 2. Glide cleanly sideways into its non-overlapping highlight position
-          timeline.to(card,
-            { x: 0, y: 0, scale: 1, duration: slideDur, ease: "power3.inOut",
-              boxShadow: "0 24px 56px -14px rgba(0,0,0,0.88), 0 0 32px -12px rgba(253,163,11,0.26)" },
-            t0 + liftDur * 0.8);
+          timeline.to(card, restVars, t0 + liftDur * 0.8);
         });
       };
 
@@ -868,10 +960,10 @@
         if (tl) { tl.kill(); tl = null; }
         cameraRig.style.transform = "none";
         gsap.set([
-          "#phone-chassis", "#watermark", "#hud-rings", "#scan-laser",
+          "#phone-chassis", "#watermark", "#hud-rings", "#finale-halo",
           "#vol-amber", "#vol-berry", "#scr-home", "#scr-log", "#scr-hist",
           ".beat-lane", ".w", ".accent-bar", ".app-card", ".cutout-slot",
-          ".f1", ".f2", ".f3", ".f4", ".f5", ".b5-cta"
+          ".f1", ".f2", ".f3", ".f4", ".f5", ".b5-cta", ".b5-sub", ".b5-meta"
         ], { clearProps: "transform,opacity,filter,boxShadow" });
         void lanesLayer.offsetHeight;
 
@@ -881,10 +973,14 @@
 
         tl = gsap.timeline({ paused: true, defaults: { ease: "power3.inOut", force3D: true } });
 
-        // Frame 0 (Beat 01)
-        tl.set("#phone-chassis", { x: 0, y: mob ? "14svh" : "9svh", rotateY: -6, rotateX: 9, scale: mob ? 0.92 : 0.92, opacity: 1, filter: "blur(0px)" }, 0)
+        // Beat 1 is immediately visible on first paint — never wait for scroll
+        tl.set("#phone-chassis", { x: 0, y: mob ? "14svh" : "9svh", rotateY: -6, rotateX: 9, scale: 0.92, opacity: 1, filter: "blur(0px)" }, 0)
+          .set("#scr-home", { opacity: 1 }, 0)
+          .set("#scr-log", { opacity: 0 }, 0)
+          .set("#scr-hist", { opacity: 0 }, 0)
           .set("#lane-1", { opacity: 1 }, 0)
-          .set(wordsOf("#lane-1"), { yPercent: 0, opacity: 1, filter: "blur(0px)" }, 0)
+          .set(wordsOf("#lane-1"), { y: 0, opacity: 1, filter: "blur(0px)" }, 0)
+          .set("#lane-1 .accent-bar", { scaleX: 1, opacity: 1 }, 0)
           .set("#watermark", { opacity: 0.90, scale: 1 }, 0)
           .set("#hud-rings", { scale: 0.90, x: 0, opacity: 0.42 }, 0);
 
@@ -895,68 +991,69 @@
 
         // ---- 0 -> 1 : BEAT 02 (Phone parks first at t=0.34 -> exact 1:1 FLIP lift -> all settled by t=0.90) ----
         tl.to("#watermark", { opacity: 0, scale: 1.4, duration: 0.36 }, 0.02)
-          .to(wordsOf("#lane-1"), { yPercent: -115, opacity: 0, filter: "blur(8px)", stagger: 0.025, duration: 0.26, ease: "power2.in" }, 0.01)
+          .to(wordsOf("#lane-1"), { y: -22, opacity: 0, filter: "blur(8px)", stagger: 0.025, duration: 0.26, ease: "power2.in" }, 0.01)
           .to("#lane-1 .accent-bar", { scaleX: 0, opacity: 0, duration: 0.20 }, 0.02)
-          .to("#lane-1", { opacity: 0, duration: 0.14 }, 0.22)
+          .to("#lane-1", { opacity: 0, duration: 0.14, immediateRender: false }, 0.22)
           .to("#hud-rings", { x: mob ? 0 : "-16vw", scale: 0.80, rotate: 48, duration: 0.44 }, 0.02)
           .to("#phone-chassis", { x: phoneXLeft, y: mob ? phoneYMob : "0svh", rotateY: 0, rotateX: 0, rotateZ: 0, scale: mob ? 0.88 : 1.0, duration: 0.32, ease: "power3.out" }, 0.02)
-          .fromTo("#scan-laser", { y: "0%", opacity: 0 }, { y: "98%", opacity: 1, duration: 0.24, ease: "sine.inOut" }, 0.12)
-          .to("#scan-laser", { opacity: 0, duration: 0.10 }, 0.34)
           .set("#lane-2", { opacity: 1 }, 0.16)
-          .fromTo(wordsOf("#lane-2"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.04, duration: 0.38, ease: "power3.out" }, 0.18)
-          .fromTo("#lane-2 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.28, ease: "power3.out" }, 0.22);
+          .fromTo(wordsOf("#lane-2"), { y: 20, opacity: 0, filter: "blur(9px)" }, { y: 0, opacity: 1, filter: "blur(0px)", stagger: 0.035, duration: 0.38, ease: "power3.out", immediateRender: false }, 0.18)
+          .fromTo("#lane-2 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.28, ease: "power3.out", immediateRender: false }, 0.22);
         addLiftAndSlide(tl, ".b2-card", ".slot-b2", 0.36, 0.06, 0.10, 0.34);
 
         // ---- 1 -> 2 : BEAT 03 (Cards retract into exact Home slots -> phone parks at t=1.42 -> exact FLIP lift -> settled by t=1.93) ----
         addRetractToPhone(tl, ".b2-card", ".slot-b2", 1.0, 0.02, 0.18);
-        tl.to(wordsOf("#lane-2"), { yPercent: -115, opacity: 0, filter: "blur(8px)", stagger: 0.02, duration: 0.24, ease: "power2.in" }, 1.0)
+        tl.to(wordsOf("#lane-2"), { y: -22, opacity: 0, filter: "blur(8px)", stagger: 0.02, duration: 0.24, ease: "power2.in" }, 1.0)
           .to("#lane-2", { opacity: 0, duration: 0.12 }, 1.20)
           .to("#hud-rings", { x: mob ? 0 : "16vw", scale: 0.84, rotate: 108, duration: 0.44 }, 1.12)
           .to("#phone-chassis", { x: phoneXRight, y: mob ? phoneYMob : "0svh", rotateY: 0, rotateX: 0, rotateZ: 0, scale: mob ? 0.88 : 1.0, duration: 0.30, ease: "power3.out" }, 1.12)
-          .fromTo("#scr-log", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.24 }, 1.18)
-          .fromTo("#scan-laser", { y: "0%", opacity: 0 }, { y: "98%", opacity: 1, duration: 0.24, ease: "sine.inOut" }, 1.22)
-          .to("#scan-laser", { opacity: 0, duration: 0.10 }, 1.44)
+          .fromTo("#scr-log", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.24, immediateRender: false }, 1.18)
           .set("#lane-3", { opacity: 1 }, 1.20)
-          .fromTo(wordsOf("#lane-3"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.04, duration: 0.36, ease: "power3.out" }, 1.22)
-          .fromTo("#lane-3 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.26, ease: "power3.out" }, 1.26);
+          .fromTo(wordsOf("#lane-3"), { y: 20, opacity: 0, filter: "blur(9px)" }, { y: 0, opacity: 1, filter: "blur(0px)", stagger: 0.035, duration: 0.36, ease: "power3.out", immediateRender: false }, 1.22)
+          .fromTo("#lane-3 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.26, ease: "power3.out", immediateRender: false }, 1.26);
         addLiftAndSlide(tl, ".b3-card", ".slot-b3", 1.44, 0.05, 0.09, 0.32);
 
         // ---- 2 -> 3 : BEAT 04 (Cards retract -> Camera dive into 4-screen orbital arc inside 75% box) ----
         addRetractToPhone(tl, ".b3-card", ".slot-b3", 2.0, 0.02, 0.18);
-        tl.to(wordsOf("#lane-3"), { yPercent: -115, opacity: 0, filter: "blur(8px)", stagger: 0.025, duration: 0.28, ease: "power2.in" }, 2.0)
+        tl.to(wordsOf("#lane-3"), { y: -22, opacity: 0, filter: "blur(8px)", stagger: 0.025, duration: 0.28, ease: "power2.in" }, 2.0)
           .to("#lane-3", { opacity: 0, duration: 0.16 }, 2.22)
           .to("#hud-rings", { x: 0, scale: 1.06, rotate: 170, duration: 0.78 }, 2.05)
           .to("#phone-chassis", { x: 0, y: "0svh", scale: 1.28, opacity: 0, filter: "blur(8px)", duration: 0.44, ease: "power2.in" }, 2.08)
           .set("#lane-4", { opacity: 1 }, 2.22)
-          .fromTo(wordsOf("#lane-4"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.04, duration: 0.42, ease: "power3.out" }, 2.22)
-          .fromTo("#lane-4 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.32, ease: "power3.out" }, 2.26)
-          .fromTo(".f1", { opacity: 0, x: 140, y: 54, rotateY: -32, scale: 0.72 }, { opacity: 1, x: 0, y: 8, rotateY: 16, scale: 0.96, duration: 0.56, ease: "back.out(1.2)" }, 2.24)
-          .fromTo(".f2", { opacity: 0, x: 54, y: 64, rotateY: -18, scale: 0.78 }, { opacity: 1, x: 0, y: -12, rotateY: 7, scale: 1.04, duration: 0.56, ease: "back.out(1.2)" }, 2.30)
-          .fromTo(".f3", { opacity: 0, x: -54, y: 64, rotateY: 18, scale: 0.78 }, { opacity: 1, x: 0, y: -12, rotateY: -7, scale: 1.04, duration: 0.56, ease: "back.out(1.2)" }, 2.36)
-          .fromTo(".f4", { opacity: 0, x: -140, y: 54, rotateY: 32, scale: 0.72 }, { opacity: 1, x: 0, y: 8, rotateY: -16, scale: 0.96, duration: 0.56, ease: "back.out(1.2)" }, 2.42)
-          .fromTo(".f5", { opacity: 0, y: 40, scale: 0.82 }, { opacity: 1, y: 0, scale: 1, duration: 0.50, ease: "back.out(1.2)" }, 2.46);
+          .fromTo(wordsOf("#lane-4"), { y: 20, opacity: 0, filter: "blur(9px)" }, { y: 0, opacity: 1, filter: "blur(0px)", stagger: 0.035, duration: 0.42, ease: "power3.out", immediateRender: false }, 2.22)
+          .fromTo("#lane-4 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.32, ease: "power3.out", immediateRender: false }, 2.26)
+          .fromTo(".f1", { opacity: 0, x: 140, y: 54, rotateY: -32, scale: 0.72 }, { opacity: 1, x: 0, y: 8, rotateY: 16, scale: 0.96, duration: 0.56, ease: "back.out(1.2)", immediateRender: false }, 2.24)
+          .fromTo(".f2", { opacity: 0, x: 54, y: 64, rotateY: -18, scale: 0.78 }, { opacity: 1, x: 0, y: -12, rotateY: 7, scale: 1.04, duration: 0.56, ease: "back.out(1.2)", immediateRender: false }, 2.30)
+          .fromTo(".f3", { opacity: 0, x: -54, y: 64, rotateY: 18, scale: 0.78 }, { opacity: 1, x: 0, y: -12, rotateY: -7, scale: 1.04, duration: 0.56, ease: "back.out(1.2)", immediateRender: false }, 2.36)
+          .fromTo(".f4", { opacity: 0, x: -140, y: 54, rotateY: 32, scale: 0.72 }, { opacity: 1, x: 0, y: 8, rotateY: -16, scale: 0.96, duration: 0.56, ease: "back.out(1.2)", immediateRender: false }, 2.42)
+          .fromTo(".f5", { opacity: 0, y: 40, scale: 0.82 }, { opacity: 1, y: 0, scale: 1, duration: 0.50, ease: "back.out(1.2)", immediateRender: false }, 2.46);
 
-        // ---- 3 -> 4 : BEAT 05 (Arc collapses -> History phone parks at t=3.38 -> Exact FLIP lift -> settled by t=3.82) ----
+        // ---- 3 -> 4 : BEAT 05 (Arc collapses -> History phone parks at t=3.38 -> Exact FLIP lift -> Cinematic Finale by t=3.92) ----
         tl.to([".f1", ".f2", ".f3", ".f4"], { opacity: 0, y: -44, scale: 0.70, stagger: 0.03, duration: 0.28, ease: "power2.in" }, 3.0)
           .to(".f5", { opacity: 0, y: 30, scale: 0.86, duration: 0.26, ease: "power2.in" }, 3.02)
-          .to(wordsOf("#lane-4"), { yPercent: -115, opacity: 0, filter: "blur(8px)", stagger: 0.02, duration: 0.26, ease: "power2.in" }, 3.0)
+          .to(wordsOf("#lane-4"), { y: -22, opacity: 0, filter: "blur(8px)", stagger: 0.02, duration: 0.26, ease: "power2.in" }, 3.0)
           .to("#lane-4", { opacity: 0, duration: 0.14 }, 3.20)
           .to("#hud-rings", { x: mob ? 0 : "-16vw", scale: 0.86, rotate: 235, duration: 0.62 }, 3.06)
           .set("#scr-log", { opacity: 0 }, 3.06)
           .set("#scr-hist", { opacity: 1, scale: 1 }, 3.06)
           .fromTo("#phone-chassis",
             { opacity: 0, x: 0, y: "0svh", scale: 0.62, rotateY: 0, filter: "blur(6px)" },
-            { opacity: 1, x: phoneXLeft, y: mob ? phoneYMob : "0svh", scale: mob ? 0.88 : 1.0, rotateY: 0, rotateX: 0, rotateZ: 0, filter: "blur(0px)", duration: 0.32, ease: "power3.out" },
+            { opacity: 1, x: phoneXLeft, y: mob ? phoneYMob : "0svh", scale: mob ? 0.88 : 1.0, rotateY: 0, rotateX: 0, rotateZ: 0, filter: "blur(0px)", duration: 0.32, ease: "power3.out", immediateRender: false },
             3.06)
-          .fromTo("#scan-laser", { y: "98%", opacity: 0 }, { y: "0%", opacity: 1, duration: 0.24, ease: "sine.inOut" }, 3.14)
-          .to("#scan-laser", { opacity: 0, duration: 0.10 }, 3.36)
           .set("#lane-5", { opacity: 1 }, 3.18)
-          .fromTo(wordsOf("#lane-5"), { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", stagger: 0.04, duration: 0.36, ease: "power3.out" }, 3.20)
-          .fromTo("#lane-5 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.28, ease: "power3.out" }, 3.24);
+          .fromTo("#finale-halo", { opacity: 0, scale: 0.82 }, { opacity: 1, scale: 1, duration: 0.60, ease: "power2.out", immediateRender: false }, 3.22)
+          .fromTo(wordsOf("#lane-5"), { y: 20, opacity: 0, filter: "blur(9px)" }, { y: 0, opacity: 1, filter: "blur(0px)", stagger: 0.04, duration: 0.36, ease: "power3.out", immediateRender: false }, 3.20)
+          .fromTo("#lane-5 .accent-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.28, ease: "power3.out", immediateRender: false }, 3.24)
+          .fromTo(".b5-sub", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out", immediateRender: false }, 3.30);
         addLiftAndSlide(tl, ".b5-card", ".slot-b5", 3.40, 0.06, 0.10, 0.34);
-        tl.fromTo(".b5-cta", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 3.58);
+        tl.fromTo(".b5-meta", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out", immediateRender: false }, 3.56)
+          .fromTo(".b5-cta", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.38, ease: "power3.out", immediateRender: false }, 3.62);
 
         tl.time(currentT, true);
+        if (currentT === 0) {
+          gsap.set("#lane-1", { opacity: 1 });
+          gsap.set("#phone-chassis", { opacity: 1 });
+        }
         syncLiveUI(currentT);
       };
 
@@ -1039,6 +1136,11 @@
         targetT = Math.max(0, Math.min(MAX_T, targetT + dy * 0.0018));
       }, { passive: false });
       window.addEventListener("touchend", () => { touchY = null; });
+
+      const btnReplay = document.getElementById("btn-replay");
+      if (btnReplay) {
+        btnReplay.addEventListener("click", () => { targetT = 0; });
+      }
 
       window.addEventListener("keydown", (e) => {
         if (e.key === "ArrowDown" || e.key === "ArrowRight" || e.key === " ") {
