@@ -305,13 +305,13 @@
       top: 50%;
       right: 0;
       transform: translateY(-50%);
-      width: 56%;
+      width: 60%;
     }
     .lane-left {
       top: 50%;
       left: 0;
       transform: translateY(-50%);
-      width: 56%;
+      width: 60%;
     }
     .lane-center {
       top: 50%;
@@ -359,7 +359,7 @@
       width: 48px;
       height: 2.5px;
       border-radius: 2px;
-      margin: 12px 0 20px;
+      margin: 16px 0 28px;
       background: linear-gradient(90deg, var(--amber), var(--berry));
       box-shadow: 0 0 14px rgba(var(--amber-rgb), 0.72);
       transform-origin: left center;
@@ -394,13 +394,13 @@
     .b2-grid {
       display: grid;
       grid-template-columns: 1.04fr 0.96fr;
-      gap: 12px;
+      gap: 18px;
       align-items: start;
     }
-    .b2-col { display: flex; flex-direction: column; gap: 12px; }
+    .b2-col { display: flex; flex-direction: column; gap: 18px; }
 
     /* Beat 3 stack (real input card with live typing INSIDE it + quickpills + meal card) */
-    .b3-stack { display: flex; flex-direction: column; gap: 12px; }
+    .b3-stack { display: flex; flex-direction: column; gap: 16px; }
     .input-card-wrap { position: relative; }
     .input-type-overlay {
       position: absolute;
@@ -754,6 +754,15 @@
       const wordsOf = (sel) => document.querySelectorAll(`${sel} .w`);
       const lanesLayer = document.querySelector(".lanes-layer");
 
+      // Compute phone X offset in pixels relative to the 75% viewport frame
+      // (GSAP % translates by the phone's own width, which caused overlap with lanes).
+      const getPhoneShiftX = (phoneSide) => {
+        if (mob) return 0;
+        const frameW = lanesLayer.offsetWidth;
+        const targetCenter = phoneSide === "left" ? frameW * 0.18 : frameW * 0.82;
+        return targetCenter - frameW * 0.5;
+      };
+
       // Compute exact FLIP delta from each card's resting highlight slot back to
       // its PIXEL-EXACT coordinate inside the phone screen (rmse = 0.00).
       const computeFlipOrigin = (cardEl, phoneSide) => {
@@ -762,7 +771,7 @@
         const box = lanesLayer.getBoundingClientRect();
         const phoneW = phoneChassis.offsetWidth - 10;
         const phoneH = phoneChassis.offsetHeight - 10;
-        const phoneShiftX = mob ? 0 : (phoneSide === "left" ? -0.29 * phoneChassis.offsetWidth : 0.29 * phoneChassis.offsetWidth);
+        const phoneShiftX = getPhoneShiftX(phoneSide);
         const phoneShiftY = mob ? 0.22 * window.innerHeight : 0;
 
         const screenLeft = box.left + box.width * 0.5 + phoneShiftX - phoneW * 0.5;
@@ -824,8 +833,8 @@
 
       // Phone offsets strictly INSIDE the 75% viewport box (zero overlap with lane text/cards!)
       const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.inOut", force3D: true } });
-      const phoneXLeft = mob ? 0 : "-29%";
-      const phoneXRight = mob ? 0 : "29%";
+      const phoneXLeft = getPhoneShiftX("left");
+      const phoneXRight = getPhoneShiftX("right");
       const phoneYMob = "22svh";
 
       // Frame 0 (Beat 01)
