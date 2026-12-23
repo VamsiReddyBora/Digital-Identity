@@ -18,7 +18,8 @@
       --frame-w: min(76vw, 1080px);
       --frame-h: min(76svh, 660px);
       --phone-h: min(56svh, 480px);
-      --phone-w: calc(var(--phone-h) * 0.44985);
+      /* Match inner screen aspect ratio exactly to 1080x2264 screenshots (0.47703) so zero horizontal crop */
+      --phone-w: calc((var(--phone-h) - 10px) * 0.47703 + 10px);
       --glare-x: 50%;
       --glare-y: 35%;
       --rim-angle: 130deg;
@@ -515,7 +516,7 @@
         --frame-w: 88vw;
         --frame-h: 82svh;
         --phone-h: min(42svh, 350px);
-        --phone-w: calc(var(--phone-h) * 0.44985);
+        --phone-w: calc((var(--phone-h) - 10px) * 0.47703 + 10px);
       }
       .lane-right, .lane-left {
         top: 0;
@@ -570,14 +571,14 @@
           <img src="assets/macrobite/01_home_clean.png" id="scr-home" class="scr" alt="MacroBite Home">
           <img src="assets/macrobite/02_log_meals_clean.png" id="scr-log" class="scr" alt="MacroBite Meal Logger">
           <img src="assets/macrobite/04_history_clean.png" id="scr-hist" class="scr" alt="MacroBite History">
-          <!-- Pixel-exact cutout recesses (rmse = 0.00 against source screenshots) -->
-          <div class="cutout-slot slot-b2" style="left:3.15%;top:7.86%;width:93.70%;height:36.22%;"></div>
-          <div class="cutout-slot slot-b2" style="left:3.15%;top:45.32%;width:93.70%;height:22.44%;"></div>
-          <div class="cutout-slot slot-b2" style="left:3.15%;top:68.82%;width:93.70%;height:18.82%;"></div>
-          <div class="cutout-slot slot-b3" style="left:2.22%;top:87.72%;width:95.56%;height:6.63%;"></div>
-          <div class="cutout-slot slot-b3" style="left:2.22%;top:65.50%;width:95.56%;height:4.20%;"></div>
-          <div class="cutout-slot slot-b3" style="left:3.15%;top:73.90%;width:93.70%;height:8.83%;"></div>
-          <div class="cutout-slot slot-b5" style="left:3.15%;top:7.69%;width:93.70%;height:32.33%;"></div>
+          <!-- Pixel-exact cutout recesses (rmse = 0.00 against 1080x2264 source screenshots) -->
+          <div class="cutout-slot slot-b2" id="slot-ring" style="left:3.1481%;top:7.8622%;width:93.7037%;height:36.2191%;"></div>
+          <div class="cutout-slot slot-b2" id="slot-hydration" style="left:3.1481%;top:68.8163%;width:93.7037%;height:18.8163%;"></div>
+          <div class="cutout-slot slot-b2" id="slot-steps" style="left:3.1481%;top:45.3180%;width:93.7037%;height:22.4382%;"></div>
+          <div class="cutout-slot slot-b3" id="slot-input" style="left:2.22%;top:87.72%;width:95.56%;height:6.63%;"></div>
+          <div class="cutout-slot slot-b3" id="slot-quickpills" style="left:2.22%;top:65.50%;width:95.56%;height:4.20%;"></div>
+          <div class="cutout-slot slot-b3" id="slot-meal" style="left:3.15%;top:73.90%;width:93.70%;height:8.83%;"></div>
+          <div class="cutout-slot slot-b5" id="slot-chart" style="left:3.1481%;top:7.6855%;width:93.7037%;height:32.3322%;"></div>
           <div class="scan-laser" id="scan-laser"></div>
           <div class="phone-glare"></div>
         </div>
@@ -598,10 +599,10 @@
       <h2 class="headline js-split">Every signal, <span class="amber-serif">crystal clear.</span></h2>
       <div class="accent-bar"></div>
       <div class="b2-grid">
-        <div class="app-card b2-card" id="card-ring" data-slot="0.0315,0.0786,0.9370,0.3622" data-phone-side="left"><img src="assets/macrobite/card_ring.png" alt="Calorie ring"></div>
+        <div class="app-card b2-card" id="card-ring" data-slot="0.031481,0.078622,0.937037,0.362191" data-slot-id="slot-ring" data-phone-side="left"><img src="assets/macrobite/card_ring.png" alt="Calorie ring"></div>
         <div class="b2-col">
-          <div class="app-card b2-card" id="card-hydration" data-slot="0.0315,0.6882,0.9370,0.1882" data-phone-side="left"><img src="assets/macrobite/card_hydration.png" alt="Hydration"></div>
-          <div class="app-card b2-card" id="card-steps" data-slot="0.0315,0.4532,0.9370,0.2244" data-phone-side="left"><img src="assets/macrobite/card_steps.png" alt="Steps"></div>
+          <div class="app-card b2-card" id="card-hydration" data-slot="0.031481,0.688163,0.937037,0.188163" data-slot-id="slot-hydration" data-phone-side="left"><img src="assets/macrobite/card_hydration.png" alt="Hydration"></div>
+          <div class="app-card b2-card" id="card-steps" data-slot="0.031481,0.453180,0.937037,0.224382" data-slot-id="slot-steps" data-phone-side="left"><img src="assets/macrobite/card_steps.png" alt="Steps"></div>
         </div>
       </div>
     </div>
@@ -611,15 +612,15 @@
       <h2 class="headline js-split">Log meals in <span class="amber-serif">two seconds.</span></h2>
       <div class="accent-bar"></div>
       <div class="b3-stack">
-        <div class="app-card input-card-wrap b3-card" id="card-input" data-slot="0.0222,0.8772,0.9556,0.0663" data-phone-side="right">
+        <div class="app-card input-card-wrap b3-card" id="card-input" data-slot="0.0222,0.8772,0.9556,0.0663" data-slot-id="slot-input" data-phone-side="right">
           <img src="assets/macrobite/card_input.png" alt="MacroBite quick input bar">
           <div class="input-type-overlay" id="input-type-overlay">
             <span class="input-type-text" id="typed-meal"></span><span class="input-caret"></span>
           </div>
           <div class="send-pulse" id="send-pulse"></div>
         </div>
-        <div class="app-card b3-card" id="card-quickpills" data-slot="0.0222,0.6550,0.9556,0.0420" data-phone-side="right"><img src="assets/macrobite/card_quickpills.png" alt="Quick meal pills"></div>
-        <div class="app-card b3-card" id="card-meal" data-slot="0.0315,0.7390,0.9370,0.0883" data-phone-side="right"><img src="assets/macrobite/card_meal.png" alt="Logged meal card"></div>
+        <div class="app-card b3-card" id="card-quickpills" data-slot="0.0222,0.6550,0.9556,0.0420" data-slot-id="slot-quickpills" data-phone-side="right"><img src="assets/macrobite/card_quickpills.png" alt="Quick meal pills"></div>
+        <div class="app-card b3-card" id="card-meal" data-slot="0.0315,0.7390,0.9370,0.0883" data-slot-id="slot-meal" data-phone-side="right"><img src="assets/macrobite/card_meal.png" alt="Logged meal card"></div>
       </div>
     </div>
 
@@ -640,7 +641,7 @@
     <div class="beat-lane lane-right hover-group" id="lane-5">
       <h2 class="headline js-split">MacroBite.<br><span class="amber-serif">Scale daily.</span></h2>
       <div class="accent-bar"></div>
-      <div class="app-card b5-card" id="card-chart" data-slot="0.0315,0.0769,0.9370,0.3233" data-phone-side="left"><img src="assets/macrobite/card_chart.png" alt="Weekly trends chart"></div>
+      <div class="app-card b5-card" id="card-chart" data-slot="0.031481,0.076855,0.937037,0.323322" data-slot-id="slot-chart" data-phone-side="left"><img src="assets/macrobite/card_chart.png" alt="Weekly trends chart"></div>
       <div class="b5-cta">
         <a href="index.html" class="cta-btn cta-primary">Back to Portfolio</a>
         <a href="https://github.com/VamsiReddyBora" target="_blank" rel="noopener noreferrer" class="cta-btn cta-ghost">GitHub</a>
@@ -769,8 +770,9 @@
         const parts = (cardEl.dataset.slot || "0,0,1,1").split(",").map(Number);
         const [sl, st, sw, sh] = parts;
         const box = lanesLayer.getBoundingClientRect();
-        const phoneW = phoneChassis.offsetWidth - 10;
-        const phoneH = phoneChassis.offsetHeight - 10;
+        const scrEl = document.getElementById("phone-screen");
+        const phoneW = scrEl ? scrEl.clientWidth : (phoneChassis.offsetWidth - 10);
+        const phoneH = scrEl ? scrEl.clientHeight : (phoneChassis.offsetHeight - 10);
         const phoneShiftX = getPhoneShiftX(phoneSide);
         const phoneShiftY = mob ? 0.22 * window.innerHeight : 0;
 
@@ -781,25 +783,28 @@
         const srcCy = screenTop + (st + sh * 0.5) * phoneH;
         const srcW = sw * phoneW;
 
-        // Measure card's resting (untransformed) box cleanly
+        // Measure card's resting (untransformed) box cleanly; match inner image width
         const prevTransform = cardEl.style.transform;
         const prevOpacity = cardEl.style.opacity;
         cardEl.style.transform = "none";
         const r = cardEl.getBoundingClientRect();
+        const imgEl = cardEl.querySelector("img");
+        const innerW = imgEl ? imgEl.getBoundingClientRect().width : r.width;
         cardEl.style.transform = prevTransform;
         cardEl.style.opacity = prevOpacity;
 
         const dstCx = r.left + r.width * 0.5;
         const dstCy = r.top + r.height * 0.5;
-        const scale = r.width > 0 ? (srcW / r.width) : 0.45;
+        const scale = innerW > 0 ? (srcW / innerW) : 0.45;
         return { x: srcCx - dstCx, y: srcCy - dstCy, scale };
       };
 
       const addLiftAndSlide = (timeline, selector, slotSelector, startTime, stagger = 0.10) => {
         const cards = Array.from(document.querySelectorAll(selector));
-        const slots = Array.from(document.querySelectorAll(slotSelector));
+        const fallbackSlots = Array.from(document.querySelectorAll(slotSelector));
         cards.forEach((card, i) => {
           const orig = computeFlipOrigin(card, card.dataset.phoneSide);
+          const slot = (card.dataset.slotId && document.getElementById(card.dataset.slotId)) || fallbackSlots[i];
           const t0 = startTime + i * stagger;
           // 1. Appear 1:1 directly over its exact pixel slot on the phone screen
           timeline.fromTo(card,
@@ -807,8 +812,8 @@
             { opacity: 1, x: orig.x, y: orig.y, scale: orig.scale * 1.12, duration: 0.16, ease: "power2.out",
               boxShadow: "0 18px 40px -6px rgba(0,0,0,0.92), 0 0 22px 2px rgba(253,163,11,0.55)" },
             t0);
-          if (slots[i]) {
-            timeline.to(slots[i], { opacity: 1, duration: 0.14 }, t0);
+          if (slot) {
+            timeline.to(slot, { opacity: 1, duration: 0.14 }, t0);
           }
           // 2. Glide cleanly sideways into its non-overlapping highlight position
           timeline.to(card,
@@ -820,13 +825,14 @@
 
       const addRetractToPhone = (timeline, selector, slotSelector, startTime, stagger = 0.04) => {
         const cards = Array.from(document.querySelectorAll(selector));
-        const slots = Array.from(document.querySelectorAll(slotSelector));
+        const fallbackSlots = Array.from(document.querySelectorAll(slotSelector));
         cards.forEach((card, i) => {
           const orig = computeFlipOrigin(card, card.dataset.phoneSide);
+          const slot = (card.dataset.slotId && document.getElementById(card.dataset.slotId)) || fallbackSlots[i];
           const t0 = startTime + i * stagger;
           timeline.to(card, { x: orig.x, y: orig.y, scale: orig.scale, opacity: 0, duration: 0.34, ease: "power2.in" }, t0);
-          if (slots[i]) {
-            timeline.to(slots[i], { opacity: 0, duration: 0.24 }, t0 + 0.12);
+          if (slot) {
+            timeline.to(slot, { opacity: 0, duration: 0.24 }, t0 + 0.12);
           }
         });
       };
