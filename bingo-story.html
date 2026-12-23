@@ -1,0 +1,2622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>BINGO — Android Multiplayer</title>
+  <meta name="description" content="Real-time 5x5 multiplayer Bingo for Android featuring AI bots, MQTT rooms, Nearby Network peer play, instant Dark and Light themes, live emoji physics, and native telemetry." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Authentic BingoTheme.kt tokens — solid pigments, zero neon gradient slop */
+      --oled: #000000;
+      --dark-deck: #0a0a0c;
+      --dark-surface: #141418;
+      --dark-border: #26262c;
+      --dark-ink: #ffffff;
+      --dark-muted: #a1a1aa;
+
+      --paper: #fafafc;
+      --light-deck: #f0f1f5;
+      --light-surface: #ffffff;
+      --light-border: #cbd5e1;
+      --light-ink: #0f172a;
+      --light-muted: #475569;
+
+      --violet: #7e22ce;
+      --violet-edge: #9333ea;
+      --violet-lip: #581c87;
+
+      --orange: #c2410c;
+      --orange-edge: #ea580c;
+      --orange-lip: #7c2d12;
+
+      --amber-dark: #f59e0b;
+      --amber-light: #d9b13d;
+      --amber-lip: #b45309;
+
+      --slate-win: #64748b;
+      --online: #22c55e;
+      --away: #eab308;
+      --offline: #ef4444;
+
+      --font-display: "Outfit", system-ui, -apple-system, sans-serif;
+      --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+      --split: 52%;
+      --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--oled);
+      color: var(--dark-ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: clip;
+    }
+
+    body {
+      background: var(--oled);
+      color: var(--dark-ink);
+      overflow-x: clip;
+      min-height: 100svh;
+    }
+
+    /* Ultra-subtle film grain for physical print/matte-hardware feel */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Global emoji burst canvas (matches exact Android ResultEmojiMotion release preset) */
+    #emoji-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 80;
+    }
+
+    /* Minimal opt-in tactile sound toggle — bottom-right only, zero corner clutter */
+    #sound-toggle {
+      position: fixed;
+      right: 18px;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      z-index: 75;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--dark-border);
+      background: rgba(10, 10, 12, 0.88);
+      color: var(--dark-muted);
+      display: grid;
+      place-items: center;
+      transition: transform 140ms var(--ease-snap), border-color 140ms ease, color 140ms ease;
+    }
+    #sound-toggle:hover { color: #fff; border-color: #52525b; transform: translateY(-1px); }
+    #sound-toggle.is-on { color: var(--amber-dark); border-color: var(--amber-dark); }
+    #sound-toggle svg { width: 18px; height: 18px; }
+
+    /* Shared layout container */
+    .stage {
+      position: relative;
+      width: 100%;
+      min-height: 100svh;
+      overflow-x: clip;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .inner {
+      width: min(1220px, 92vw);
+      margin: 0 auto;
+      padding: clamp(56px, 7vh, 88px) 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Crisp drafting dot grid */
+    .grid-dark {
+      background-color: var(--oled);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .grid-light {
+      background-color: var(--paper);
+      color: var(--light-ink);
+      background-image: radial-gradient(rgba(15, 23, 42, 0.12) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Typography */
+    .display-title {
+      font-family: var(--font-display);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 0.98;
+      font-size: clamp(40px, 5.4vw, 76px);
+    }
+
+    .sec-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.03;
+      font-size: clamp(32px, 4.1vw, 56px);
+    }
+
+    .sec-lead {
+      font-size: clamp(15px, 1.2vw, 18px);
+      line-height: 1.55;
+      max-width: 44ch;
+      margin-top: 14px;
+    }
+
+    .mono { font-family: var(--font-mono); }
+
+    /* Scroll reveal — crisp hardware snap, no fuzzy drift */
+    .rv {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 520ms var(--ease-snap), transform 580ms var(--ease-snap);
+    }
+    .rv.is-in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .rv-d1 { transition-delay: 80ms; }
+    .rv-d2 { transition-delay: 160ms; }
+    .rv-d3 { transition-delay: 240ms; }
+
+    /* Tactile 5x5 keycap primitives */
+    .bingo-headers {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .bingo-letter {
+      height: 36px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: 0.08em;
+      border: 1px solid var(--dark-border);
+      background: #101014;
+      color: var(--dark-muted);
+      transition: all 240ms var(--ease-spring);
+    }
+    .theme-light .bingo-letter {
+      border-color: var(--light-border);
+      background: #f1f5f9;
+      color: #64748b;
+    }
+    .bingo-letter.is-lit {
+      background: var(--amber-dark);
+      border-color: #d97706;
+      color: #000;
+      box-shadow: 0 3px 0 var(--amber-lip);
+      transform: translateY(-2px);
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    .tile {
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: clamp(14px, 1.35vw, 19px);
+      display: grid;
+      place-items: center;
+      border: 1px solid #28282f;
+      background: #141418;
+      color: #ffffff;
+      box-shadow: 0 4px 0 #09090b;
+      transform: translateY(0);
+      transition: transform 110ms var(--ease-snap), box-shadow 110ms var(--ease-snap), background-color 180ms ease, border-color 180ms ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tile:hover:not(.is-picked):not(:disabled) {
+      border-color: #52525b;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #09090b;
+    }
+    .tile:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #09090b;
+    }
+
+    .theme-light .tile {
+      background: #ffffff;
+      color: #1e293b;
+      border-color: #cbd5e1;
+      box-shadow: 0 4px 0 #cbd5e1;
+    }
+    .theme-light .tile:hover:not(.is-picked):not(:disabled) {
+      border-color: #64748b;
+      box-shadow: 0 6px 0 #94a3b8;
+    }
+    .theme-light .tile:active:not(:disabled) {
+      box-shadow: 0 1px 0 #cbd5e1;
+    }
+
+    .tile.is-player {
+      background: var(--violet);
+      border-color: var(--violet-edge);
+      color: #ffffff;
+      box-shadow: 0 4px 0 var(--violet-lip);
+    }
+    .tile.is-opponent {
+      background: var(--orange);
+      border-color: var(--orange-edge);
+      color: #ffffff;
+      box-shadow: 0 4px 0 var(--orange-lip);
+    }
+    .tile.is-recent {
+      background: var(--amber-dark);
+      border-color: #d97706;
+      color: #ffffff;
+      box-shadow: 0 4px 0 var(--amber-lip);
+    }
+    .theme-light .tile.is-recent {
+      background: var(--amber-light);
+      border-color: #b45309;
+      color: #0f172a;
+    }
+    .tile.is-winline {
+      background: var(--slate-win);
+      border-color: #94a3b8;
+      color: #ffffff;
+      box-shadow: 0 4px 0 #334155;
+    }
+    .tile.is-pop {
+      animation: keyPop 260ms var(--ease-spring);
+    }
+    @keyframes keyPop {
+      0% { transform: scale(1) translateY(0); }
+      35% { transform: scale(0.9) translateY(3px); }
+      72% { transform: scale(1.06) translateY(-2px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    /* =====================================================================
+       SLIDE 1: DUAL-POLARITY RAZOR WIPE (DRAGGABLE DARK <-> LIGHT ARENA)
+    ===================================================================== */
+    #hero {
+      height: 100svh;
+      min-height: 600px;
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+      cursor: ew-resize;
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .polarity-plane {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+    }
+    .plane-dark {
+      background-color: var(--oled);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.10) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: #ffffff;
+      z-index: 1;
+    }
+    .plane-light {
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(15, 23, 42, 0.11) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: #0f172a;
+      z-index: 2;
+      clip-path: inset(0 0 0 var(--split));
+    }
+
+    .hero-composition {
+      width: min(1160px, 90vw);
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: center;
+      gap: clamp(32px, 5vw, 76px);
+      pointer-events: none;
+    }
+
+    .hero-wordmark {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(58px, 8.8vw, 128px);
+      letter-spacing: 0.12em;
+      line-height: 0.92;
+      margin-left: -0.04em;
+    }
+    .hero-sub {
+      margin-top: 22px;
+      font-size: clamp(17px, 1.45vw, 22px);
+      line-height: 1.45;
+      font-weight: 500;
+      max-width: 28ch;
+    }
+    .plane-dark .hero-sub { color: #d4d4d8; }
+    .plane-light .hero-sub { color: #334155; }
+
+    .hero-specs {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .plane-dark .hero-specs { color: #a1a1aa; }
+    .plane-light .hero-specs { color: #475569; }
+    .hero-specs span {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .sq {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .hero-board-shell {
+      width: min(410px, 100%);
+      justify-self: center;
+      border-radius: 18px;
+      padding: 18px;
+      border: 1px solid #26262c;
+      background: #0b0b0e;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .plane-light .hero-board-shell {
+      border-color: #cbd5e1;
+      background: #ffffff;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.14);
+    }
+    .hero-shell-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .plane-dark .hero-shell-top { color: #a1a1aa; }
+    .plane-light .hero-shell-top { color: #475569; }
+    .hero-shell-top strong {
+      font-family: var(--font-display);
+      letter-spacing: 0.22em;
+      font-size: 13px;
+    }
+    .plane-dark .hero-shell-top strong { color: #fff; }
+    .plane-light .hero-shell-top strong { color: #0f172a; }
+
+    /* Draggable Razor Seam */
+    #razor-seam {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--split);
+      width: 2px;
+      background: var(--amber-dark);
+      transform: translateX(-1px);
+      z-index: 10;
+      pointer-events: none;
+    }
+    #razor-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: #000000;
+      border: 2px solid var(--amber-dark);
+      color: var(--amber-dark);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+      pointer-events: auto;
+      cursor: ew-resize;
+      touch-action: none;
+      transition: transform 150ms var(--ease-spring);
+    }
+    #razor-knob:hover, #razor-knob.is-drag {
+      transform: translate(-50%, -50%) scale(1.1);
+    }
+    #razor-knob svg { width: 20px; height: 20px; }
+
+    .hero-hint {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: #111115;
+      color: #d4d4d8;
+      border: 1px solid #2e2e36;
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 280ms ease;
+    }
+
+    /* =====================================================================
+       SLIDE 2: PLAYABLE 5x5 MATCH ARENA + PRESENCE CLOCK + EMOJI PHYSICS
+    ===================================================================== */
+    #arena {
+      border-top: 1px solid var(--light-border);
+    }
+    .arena-layout {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: clamp(32px, 5vw, 72px);
+      align-items: center;
+    }
+
+    .presence-bar {
+      margin-top: 26px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .p-btn {
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--light-border);
+      background: #fff;
+      color: var(--light-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 140ms ease;
+    }
+    .p-btn .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+    .p-btn.is-active {
+      border-color: #0f172a;
+      background: #0f172a;
+      color: #fff;
+    }
+
+    .turn-readout {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--light-border);
+      background: #ffffff;
+    }
+    .ring-wrap {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+    }
+    .ring-wrap svg { width: 56px; height: 56px; transform: rotate(-90deg); }
+    .ring-val {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--light-ink);
+    }
+    .turn-copy strong {
+      display: block;
+      font-size: 15px;
+      color: var(--light-ink);
+    }
+    .turn-copy span {
+      font-size: 13px;
+      color: var(--light-muted);
+      line-height: 1.4;
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Emoji reaction dock + exact Android release burst buttons */
+    .emoji-dock {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      align-items: center;
+      gap: 4px;
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid var(--light-border);
+      background: #fff;
+    }
+    .em-btn {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 44px;
+      border-radius: 8px;
+      font-size: clamp(18px, 1.5vw, 21px);
+      display: grid;
+      place-items: center;
+      transition: transform 130ms var(--ease-spring), background-color 130ms ease;
+    }
+    .em-btn:hover { background: #f1f5f9; transform: scale(1.18) translateY(-2px); }
+    .em-btn:active { transform: scale(0.92); }
+
+    .burst-actions {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .act-btn {
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid #0f172a;
+      transition: transform 120ms var(--ease-snap), background-color 120ms ease;
+    }
+    .act-btn:active { transform: translateY(1px); }
+    .act-win { background: var(--violet); border-color: var(--violet-lip); color: #fff; box-shadow: 0 3px 0 var(--violet-lip); }
+    .act-loss { background: #fff; border-color: var(--light-border); color: var(--light-ink); box-shadow: 0 3px 0 var(--light-border); }
+    .act-win:hover { background: #6b21a8; }
+    .act-loss:hover { border-color: #64748b; }
+
+    /* Interactive board shell */
+    .arena-board-deck {
+      position: relative;
+      border-radius: 18px;
+      padding: 20px;
+      background: #0b0b0e;
+      border: 1px solid #26262c;
+      box-shadow: 0 26px 56px rgba(15, 23, 42, 0.22);
+      color: #fff;
+      overflow: hidden;
+    }
+    .arena-board-deck.theme-light {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: #0f172a;
+      box-shadow: 0 26px 56px rgba(15, 23, 42, 0.12);
+    }
+    .arena-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .arena-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .arena-status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--online); }
+    .arena-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mini-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid #2e2e36;
+      color: #d4d4d8;
+      background: #141418;
+    }
+    .arena-board-deck.theme-light .mini-btn {
+      border-color: #cbd5e1;
+      color: #334155;
+      background: #f8fafc;
+    }
+    .mini-btn:hover { border-color: var(--amber-dark); color: var(--amber-dark); }
+
+    .arena-footer {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #222228;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #a1a1aa;
+    }
+    .arena-board-deck.theme-light .arena-footer {
+      border-top-color: #e2e8f0;
+      color: #475569;
+    }
+    .pick-chips {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .pick-chip {
+      min-width: 24px;
+      height: 24px;
+      padding: 0 5px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .float-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .float-em {
+      position: absolute;
+      bottom: 52px;
+      font-size: 28px;
+      will-change: transform, opacity;
+      animation: floatUp 1.65s var(--ease-snap) forwards;
+    }
+    @keyframes floatUp {
+      0% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+      15% { opacity: 1; transform: translate(var(--dx1, 6px), -34px) scale(1.1); }
+      100% { transform: translate(var(--dx2, -14px), -290px) scale(0.88) rotate(var(--rot, 12deg)); opacity: 0; }
+    }
+
+    /* =====================================================================
+       SLIDE 3: THREE MODES HARDWARE DECK + LIVE TOPOLOGY CANVAS
+    ===================================================================== */
+    #modes {
+      border-top: 1px solid var(--dark-border);
+    }
+    .modes-layout {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: clamp(28px, 4.5vw, 60px);
+      align-items: stretch;
+    }
+    .mode-stack {
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .mode-key {
+      text-align: left;
+      padding: 18px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--dark-border);
+      background: var(--dark-surface);
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: transform 140ms var(--ease-snap), border-color 140ms ease, background-color 140ms ease;
+    }
+    .mode-key:hover { border-color: #52525b; transform: translateX(3px); }
+    .mode-key.is-active {
+      background: #1a1a22;
+      border-color: var(--mode-accent, var(--amber-dark));
+      box-shadow: -4px 0 0 var(--mode-accent, var(--amber-dark));
+    }
+    .mode-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid #2e2e36;
+      background: #0d0d11;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: var(--mode-accent, #fff);
+    }
+    .mode-icon svg { width: 19px; height: 19px; }
+    .mode-key h3 {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .mode-key p {
+      margin-top: 4px;
+      font-size: 13.5px;
+      color: var(--dark-muted);
+      line-height: 1.45;
+    }
+    .bot-toggle {
+      margin-top: 10px;
+      display: inline-flex;
+      border: 1px solid #2e2e36;
+      border-radius: 7px;
+      overflow: hidden;
+    }
+    .bot-opt {
+      padding: 5px 11px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #a1a1aa;
+      background: #0d0d11;
+    }
+    .bot-opt.is-on {
+      background: #fff;
+      color: #000;
+    }
+
+    .topo-panel {
+      border-radius: 16px;
+      border: 1px solid var(--dark-border);
+      background: #09090c;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 410px;
+    }
+    .topo-bar {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--dark-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--dark-muted);
+    }
+    .topo-bar strong { color: #fff; }
+    #topo-canvas {
+      width: 100%;
+      flex: 1;
+      display: block;
+      min-height: 300px;
+    }
+    .topo-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--dark-border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #d4d4d8;
+    }
+
+    /* =====================================================================
+       SLIDE 4: SOCIAL, RANKS & INTERACTIVE FLIP LEADERBOARD
+    ===================================================================== */
+    #social {
+      border-top: 1px solid var(--light-border);
+    }
+    .social-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(32px, 5vw, 68px);
+      align-items: start;
+      margin-top: 32px;
+    }
+
+    /* Flip card: Front Profile <-> Back QR Invite */
+    .profile-flip-scene {
+      perspective: 1200px;
+    }
+    .profile-flip {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 620ms var(--ease-snap);
+      cursor: pointer;
+    }
+    .profile-flip.is-flipped { transform: rotateY(180deg); }
+    .profile-face {
+      backface-visibility: hidden;
+      border-radius: 16px;
+      border: 1px solid #0f172a;
+      background: #0a0a0c;
+      color: #fff;
+      padding: 24px;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.14);
+    }
+    .profile-back {
+      position: absolute;
+      inset: 0;
+      transform: rotateY(180deg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: var(--violet);
+      border-color: var(--violet-lip);
+    }
+    .prof-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .prof-id {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .avatar-vec {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .prof-name {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rank-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #1e1e26;
+      color: var(--amber-dark);
+      border: 1px solid #33333d;
+    }
+    .prof-meta {
+      margin-top: 3px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #a1a1aa;
+    }
+    .xp-track {
+      margin-top: 20px;
+      height: 8px;
+      border-radius: 99px;
+      background: #22222a;
+      overflow: hidden;
+    }
+    .xp-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--amber-dark);
+      transition: width 900ms var(--ease-snap);
+    }
+    .xp-labels {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #a1a1aa;
+    }
+    .flip-hint {
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid #2e2e36;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #d4d4d8;
+      white-space: nowrap;
+    }
+
+    /* Asymmetric numeric career stats (NOT uniform 6-box grid) */
+    .career-strip {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 1fr;
+      border-top: 1px solid var(--light-border);
+      border-bottom: 1px solid var(--light-border);
+    }
+    .stat-cell {
+      padding: 18px 16px 18px 0;
+    }
+    .stat-cell + .stat-cell {
+      border-left: 1px solid var(--light-border);
+      padding-left: 18px;
+    }
+    .stat-num {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: clamp(28px, 3vw, 40px);
+      color: var(--light-ink);
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .stat-label {
+      margin-top: 7px;
+      font-size: 12.5px;
+      color: var(--light-muted);
+      font-weight: 600;
+    }
+
+    /* Interactive Leaderboard with FLIP-style podium bar reordering */
+    .lb-panel {
+      border-radius: 16px;
+      border: 1px solid var(--light-border);
+      background: #ffffff;
+      padding: 24px;
+    }
+    .lb-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 10px;
+      background: #f1f5f9;
+    }
+    .lb-tab {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #64748b;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+    .lb-tab.is-active {
+      background: #0f172a;
+      color: #fff;
+    }
+    .podium {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      align-items: end;
+      min-height: 220px;
+    }
+    .pod-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: order 0ms;
+    }
+    .pod-rank {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .pod-name {
+      margin-top: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--light-ink);
+    }
+    .pod-score {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--light-muted);
+      margin-top: 2px;
+    }
+    .pod-bar {
+      margin-top: 10px;
+      width: 100%;
+      border-radius: 8px 8px 0 0;
+      transition: height 480ms var(--ease-snap), background-color 300ms ease;
+    }
+
+    .invite-row {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .invite-btn {
+      padding: 9px 15px;
+      border-radius: 8px;
+      background: var(--orange);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 3px 0 var(--orange-lip);
+      transition: transform 110ms ease, background-color 140ms ease;
+    }
+    .invite-btn:hover { background: #9a3412; }
+    .invite-btn:active { transform: translateY(2px); }
+    .invite-status {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--light-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .invite-status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--online); }
+
+    /* =====================================================================
+       SLIDE 5: TELEMETRY SCOPE & NATIVE ADMIN ENGINE (AMOLED BLACK)
+    ===================================================================== */
+    #engine {
+      border-top: 1px solid var(--dark-border);
+    }
+    .engine-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .scope-deck {
+      margin-top: 28px;
+      border-radius: 16px;
+      border: 1px solid var(--dark-border);
+      background: #08080a;
+      overflow: hidden;
+    }
+    .scope-bar {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--dark-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .scope-metrics {
+      display: flex;
+      gap: 22px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+    .scope-metrics span { color: var(--dark-muted); }
+    .scope-metrics strong { color: #fff; margin-left: 5px; }
+    .scope-zoom {
+      display: inline-flex;
+      gap: 6px;
+    }
+    .scope-body {
+      position: relative;
+      padding: 18px 20px 12px;
+    }
+    #latency-svg {
+      width: 100%;
+      height: 230px;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    #scope-tip {
+      position: absolute;
+      top: 18px;
+      right: 22px;
+      padding: 7px 11px;
+      border-radius: 7px;
+      border: 1px solid #33333d;
+      background: #121216;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #fff;
+      pointer-events: none;
+    }
+    .scope-note {
+      padding: 10px 20px 13px;
+      border-top: 1px solid var(--dark-border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #71717a;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Architectural specification rows — zero boxy card clutter */
+    .spec-rows {
+      margin-top: 32px;
+      border-top: 1px solid var(--dark-border);
+    }
+    .spec-row {
+      display: grid;
+      grid-template-columns: 240px 1fr auto;
+      gap: 20px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--dark-border);
+      align-items: center;
+    }
+    .spec-row h3 {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .spec-row p {
+      font-size: 14px;
+      color: var(--dark-muted);
+      line-height: 1.5;
+      max-width: 60ch;
+    }
+    .spec-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--amber-dark);
+      white-space: nowrap;
+    }
+
+    /* =====================================================================
+       SLIDE 6: MIRROR DUAL-POLARITY BOOKEND FINALE
+    ===================================================================== */
+    #finale {
+      height: 86svh;
+      min-height: 520px;
+      position: relative;
+      overflow: hidden;
+      border-top: 1px solid var(--dark-border);
+    }
+    .finale-half-dark {
+      position: absolute;
+      inset: 0 50% 0 0;
+      background-color: var(--oled);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .finale-half-light {
+      position: absolute;
+      inset: 0 0 0 50%;
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(15, 23, 42, 0.10) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .finale-seam {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: var(--amber-dark);
+      transform: translateX(-1px);
+      z-index: 2;
+    }
+    .finale-center {
+      position: relative;
+      z-index: 5;
+      text-align: center;
+      padding: 0 20px;
+    }
+    .finale-stack {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 20px;
+      width: 100%;
+    }
+    .finale-word-wrap {
+      position: relative;
+      display: inline-block;
+      line-height: 0.9;
+    }
+    .finale-word {
+      display: block;
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(64px, 11vw, 152px);
+      letter-spacing: 0.14em;
+      line-height: 0.9;
+      padding-left: 0.14em;
+      color: #ffffff;
+    }
+    .finale-word-dark {
+      position: absolute;
+      inset: 0;
+      color: #0f172a;
+      clip-path: inset(0 0 0 50%);
+      pointer-events: none;
+    }
+    .finale-credit {
+      margin: 26px auto 0;
+      display: inline-flex;
+      padding: 8px 16px;
+      border-radius: 99px;
+      background: #0f172a;
+      color: #f4f4f5;
+      border: 1px solid #334155;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .finale-ctas {
+      margin-top: 24px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .cta-btn {
+      padding: 12px 20px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      transition: transform 130ms var(--ease-snap), background-color 140ms ease;
+    }
+    .cta-btn:hover { transform: translateY(-2px); }
+    .cta-primary { background: var(--amber-dark); color: #000; box-shadow: 0 3px 0 var(--amber-lip); }
+    .cta-dark { background: #0a0a0c; color: #fff; border-color: #33333d; }
+    .cta-light { background: #fff; color: #0f172a; border-color: #cbd5e1; }
+
+    /* =====================================================================
+       MOBILE RESPONSIVE (<= 900px) — VERTICAL RAZOR SEAM, ZERO OVERFLOW
+    ===================================================================== */
+    @media (max-width: 900px) {
+      #hero {
+        cursor: ns-resize;
+        touch-action: pan-x;
+        min-height: 100svh;
+      }
+      .plane-light {
+        clip-path: inset(var(--split) 0 0 0);
+      }
+      #razor-seam {
+        left: 0;
+        right: 0;
+        top: var(--split);
+        bottom: auto;
+        width: 100%;
+        height: 2px;
+        transform: translateY(-1px);
+      }
+      #razor-knob {
+        cursor: ns-resize;
+        width: 44px;
+        height: 44px;
+        left: calc(100% - 34px);
+      }
+      #razor-knob svg { transform: rotate(90deg); }
+
+      .hero-composition {
+        grid-template-columns: 1fr;
+        gap: 22px;
+        text-align: center;
+        padding: 20px 0;
+      }
+      .hero-wordmark {
+        font-size: clamp(46px, 14vw, 68px);
+        letter-spacing: 0.1em;
+        margin-left: 0.05em;
+      }
+      .hero-sub {
+        margin: 12px auto 0;
+        font-size: 15px;
+        max-width: 30ch;
+      }
+      .hero-specs {
+        margin-top: 14px;
+        justify-content: center;
+        font-size: 10.5px;
+        gap: 8px 14px;
+      }
+      .hero-board-shell {
+        width: min(300px, 82vw);
+        padding: 12px;
+        border-radius: 14px;
+      }
+      .bingo-headers { gap: 5px; margin-bottom: 6px; }
+      .bingo-letter { height: 28px; font-size: 13px; border-radius: 6px; }
+      .board-grid { gap: 5px; }
+      .tile { border-radius: 7px; font-size: 13px; box-shadow: 0 3px 0 #09090b; }
+      .theme-light .tile { box-shadow: 0 3px 0 #cbd5e1; }
+      .tile.is-player { box-shadow: 0 3px 0 var(--violet-lip); }
+      .tile.is-opponent { box-shadow: 0 3px 0 var(--orange-lip); }
+      .tile.is-recent { box-shadow: 0 3px 0 var(--amber-lip); }
+
+      .hero-hint { bottom: 16px; left: 50%; transform: translateX(-50%); font-size: 10px; padding: 6px 12px; }
+
+      .arena-layout,
+      .modes-layout,
+      .social-layout {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+      .arena-board-deck { padding: 14px; }
+      .career-strip { grid-template-columns: 1fr 1fr 1fr; }
+      .stat-cell { padding: 14px 8px 14px 0; }
+      .stat-cell + .stat-cell { padding-left: 10px; }
+      .stat-num { font-size: 26px; }
+      .prof-top { flex-wrap: wrap; }
+      .prof-meta { font-size: 11px; }
+
+      .spec-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        padding: 16px 0;
+      }
+      .scope-body { padding: 12px 10px 8px; }
+      #latency-svg { height: 205px; }
+      #scope-tip { position: static; margin-top: 8px; display: inline-block; }
+
+      .finale-word { font-size: clamp(50px, 15vw, 88px); }
+      .finale-credit { font-size: 10px; padding: 7px 12px; margin-top: 22px; }
+      .finale-ctas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; width: min(330px, 88vw); }
+      .cta-btn { padding: 11px 12px; font-size: 12.5px; text-align: center; }
+
+      #sound-toggle { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); width: 36px; height: 36px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="emoji-canvas" aria-hidden="true"></canvas>
+
+  <button id="sound-toggle" type="button" aria-label="Toggle tactile sound" title="Toggle click sound">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <path class="snd-wave" d="M15.54 8.46a5 5 0 0 1 0 7.07" opacity="0.25"></path>
+      <line class="snd-mute" x1="22" y1="9" x2="16" y2="15"></line>
+      <line class="snd-mute" x1="16" y1="9" x2="22" y2="15"></line>
+    </svg>
+  </button>
+
+  <!-- SLIDE 1: DUAL-POLARITY RAZOR WIPE (DRAGGABLE DARK <-> LIGHT) -->
+  <section id="hero" aria-label="BINGO dual-theme showcase">
+    <div class="polarity-plane plane-dark">
+      <div class="hero-composition">
+        <div>
+          <h1 class="hero-wordmark">BINGO</h1>
+          <p class="hero-sub">Real-time 5×5 Android multiplayer. AMOLED black at night, paper white in daylight.</p>
+          <div class="hero-specs">
+            <span><i class="sq" style="background:var(--violet-edge)"></i>Kotlin &amp; Compose</span>
+            <span><i class="sq" style="background:var(--orange-edge)"></i>MQTT + Nearby</span>
+            <span><i class="sq" style="background:var(--amber-dark)"></i>Equal Peers</span>
+          </div>
+        </div>
+        <div class="hero-board-shell">
+          <div class="hero-shell-top">
+            <strong>BINGO</strong>
+            <span class="mono" style="color:var(--online)">30s · LIVE</span>
+          </div>
+          <div class="bingo-headers" data-hero-headers="dark"></div>
+          <div class="board-grid" data-hero-board="dark"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="polarity-plane plane-light theme-light" id="hero-light-plane">
+      <div class="hero-composition">
+        <div>
+          <div class="hero-wordmark" aria-hidden="true">BINGO</div>
+          <p class="hero-sub">Real-time 5×5 Android multiplayer. AMOLED black at night, paper white in daylight.</p>
+          <div class="hero-specs">
+            <span><i class="sq" style="background:var(--violet)"></i>Kotlin &amp; Compose</span>
+            <span><i class="sq" style="background:var(--orange)"></i>MQTT + Nearby</span>
+            <span><i class="sq" style="background:var(--amber-light)"></i>Equal Peers</span>
+          </div>
+        </div>
+        <div class="hero-board-shell">
+          <div class="hero-shell-top">
+            <strong>BINGO</strong>
+            <span class="mono" style="color:#16a34a">30s · LIVE</span>
+          </div>
+          <div class="bingo-headers" data-hero-headers="light"></div>
+          <div class="board-grid" data-hero-board="light"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="razor-seam" aria-hidden="true">
+      <button id="razor-knob" type="button" aria-label="Drag to compare Dark and Light mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="8 7 3 12 8 17"></polyline>
+          <polyline points="16 7 21 12 16 17"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <div class="hero-hint" id="hero-hint">Drag seam · Scroll</div>
+  </section>
+
+  <!-- SLIDE 2: PLAYABLE 5x5 MATCH ARENA + PRESENCE CLOCK + EMOJI PHYSICS -->
+  <section id="arena" class="stage grid-light" aria-label="Interactive match arena">
+    <div class="inner">
+      <div class="arena-layout">
+        <div>
+          <h2 class="sec-title rv">Tap. Clash.<br />Shout BINGO.</h2>
+          <p class="sec-lead rv rv-d1" style="color:var(--light-muted)">Equal peers, never-lose disconnects, and live emoji physics tuned straight from the Android release. Tap any cell on the board to play a round.</p>
+
+          <div class="presence-bar rv rv-d2" role="group" aria-label="Turn presence simulation">
+            <button type="button" class="p-btn is-active" data-presence="online"><i class="dot" style="background:var(--online)"></i>Online · 30s</button>
+            <button type="button" class="p-btn" data-presence="away"><i class="dot" style="background:var(--away)"></i>Away · 5s</button>
+            <button type="button" class="p-btn" data-presence="offline"><i class="dot" style="background:var(--offline)"></i>Offline · 5s</button>
+          </div>
+
+          <div class="turn-readout rv rv-d2">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 56 56">
+                <circle cx="28" cy="28" r="23" fill="none" stroke="#e2e8f0" stroke-width="5"></circle>
+                <circle id="timer-arc" cx="28" cy="28" r="23" fill="none" stroke="#22c55e" stroke-width="5" stroke-linecap="round" stroke-dasharray="144.51" stroke-dashoffset="0"></circle>
+              </svg>
+              <div class="ring-val" id="timer-val">30s</div>
+            </div>
+            <div class="turn-copy">
+              <strong id="turn-title">Active player · full 30-second turn</strong>
+              <span id="turn-desc">Leaving mid-turn never shortens an active 30s clock — grace starts only on the next turn.</span>
+            </div>
+          </div>
+
+          <div class="emoji-dock rv rv-d3" aria-label="Live match reactions">
+            <button type="button" class="em-btn" data-em="🔥">🔥</button>
+            <button type="button" class="em-btn" data-em="😂">😂</button>
+            <button type="button" class="em-btn" data-em="👀">👀</button>
+            <button type="button" class="em-btn" data-em="😱">😱</button>
+            <button type="button" class="em-btn" data-em="😤">😤</button>
+            <button type="button" class="em-btn" data-em="😎">😎</button>
+            <button type="button" class="em-btn" data-em="😘">😘</button>
+            <button type="button" class="em-btn" data-em="😩">😩</button>
+          </div>
+
+          <div class="burst-actions rv rv-d3">
+            <button type="button" class="act-btn act-win" id="btn-win-burst">Fire Win Burst (50)</button>
+            <button type="button" class="act-btn act-loss" id="btn-loss-burst">Fire Loss Burst</button>
+          </div>
+        </div>
+
+        <div class="arena-board-deck rv rv-d1" id="arena-deck">
+          <div class="arena-top">
+            <div class="arena-status">
+              <i class="dot" id="arena-dot"></i>
+              <span id="arena-msg">Your turn — tap a number</span>
+            </div>
+            <div class="arena-ctrl">
+              <button type="button" class="mini-btn" id="arena-theme-btn">☀ Light</button>
+              <button type="button" class="mini-btn" id="arena-reset-btn">Reset</button>
+            </div>
+          </div>
+          <div class="bingo-headers" id="arena-headers"></div>
+          <div class="board-grid" id="arena-board"></div>
+          <div class="arena-footer">
+            <div class="pick-chips" id="recent-chips">
+              <span>Moves:</span>
+            </div>
+            <span id="lines-count">0 / 5 lines</span>
+          </div>
+          <div class="float-layer" id="float-layer"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: THREE MODES HARDWARE DECK + LIVE TOPOLOGY CANVAS -->
+  <section id="modes" class="stage grid-dark" aria-label="Play modes and networking">
+    <div class="inner">
+      <h2 class="sec-title rv">Online, offline,<br />or solo.</h2>
+      <p class="sec-lead rv rv-d1" style="color:var(--dark-muted)">One Android app switches cleanly between local bot logic, direct zero-internet peer discovery, and real-time MQTT rooms.</p>
+
+      <div class="modes-layout">
+        <div class="mode-stack rv rv-d2">
+          <button type="button" class="mode-key is-active" data-mode="mqtt" style="--mode-accent:var(--violet-edge)">
+            <span class="mode-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>
+            </span>
+            <div>
+              <h3>Online Match</h3>
+              <p>Real-time MQTT pub/sub rooms with friends, live presence indicators, and LWT disconnect grace.</p>
+            </div>
+          </button>
+
+          <button type="button" class="mode-key" data-mode="nearby" style="--mode-accent:var(--online)">
+            <span class="mode-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><circle cx="12" cy="20" r="1"></circle></svg>
+            </span>
+            <div>
+              <h3>Nearby Network</h3>
+              <p>Zero-internet Wi-Fi and hotspot peer discovery for instant couch matches with no broker hop.</p>
+            </div>
+          </button>
+
+          <div class="mode-key" role="button" tabindex="0" data-mode="ai" style="--mode-accent:var(--amber-dark)">
+            <span class="mode-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="2"></rect><path d="M12 8V4"></path><circle cx="9" cy="14" r="1"></circle><circle cx="15" cy="14" r="1"></circle></svg>
+            </span>
+            <div>
+              <h3>Play vs AI</h3>
+              <p>Solo practice directly on device — zero packets leave the phone.</p>
+              <div class="bot-toggle" role="group" aria-label="Bot difficulty">
+                <button type="button" class="bot-opt is-on" data-bot="easy">Easy Bot</button>
+                <button type="button" class="bot-opt" data-bot="master">Master Bot</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="topo-panel rv rv-d2">
+          <div class="topo-bar">
+            <strong id="topo-title">MQTT PUB/SUB TOPOLOGY</strong>
+            <span id="topo-badge">BROKER RELAY · EQUAL PEERS</span>
+          </div>
+          <canvas id="topo-canvas"></canvas>
+          <div class="topo-foot" id="topo-foot">
+            <span>TRANSPORT: <strong>MQTT TLS</strong></span>
+            <span>PRESENCE: <strong>LWT 5s</strong></span>
+            <span>AUTHORITY: <strong>PEER-TO-PEER</strong></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: SOCIAL, RANKS & INTERACTIVE FLIP LEADERBOARD -->
+  <section id="social" class="stage grid-light" aria-label="Player profile and friends leaderboard">
+    <div class="inner">
+      <h2 class="sec-title rv">Climb to<br />Grandmaster.</h2>
+      <p class="sec-lead rv rv-d1" style="color:var(--light-muted)">Live career stats, shareable player cards, friend invites, and instant leaderboard sorting across Victories, Streak, and Level.</p>
+
+      <div class="social-layout">
+        <div class="rv rv-d1">
+          <div class="profile-flip-scene">
+            <div class="profile-flip" id="profile-flip" role="button" tabindex="0" aria-label="Flip profile card to inspect share invite">
+              <div class="profile-face">
+                <div class="prof-top">
+                  <div class="prof-id">
+                    <div class="avatar-vec" style="background:#f59e0b;color:#000">B</div>
+                    <div>
+                      <div class="prof-name">BOB <span class="rank-tag">Grandmaster</span></div>
+                      <div class="prof-meta">username: bob · Level 348 · 139,400 XP</div>
+                    </div>
+                  </div>
+                  <span class="flip-hint">Flip card ↻</span>
+                </div>
+                <div class="xp-track"><div class="xp-fill" id="xp-fill"></div></div>
+                <div class="xp-labels">
+                  <span>Rank: Level 348</span>
+                  <span>50% to Level 349</span>
+                </div>
+              </div>
+              <div class="profile-face profile-back">
+                <div style="font-family:var(--font-mono);font-size:11px;letter-spacing:0.12em;text-transform:uppercase;opacity:0.85">Friend Invite</div>
+                <div style="font-family:var(--font-display);font-weight:900;font-size:32px;margin-top:6px">@bob</div>
+                <div style="margin-top:10px;font-size:13px;opacity:0.9">Tap to flip back · Instant add via Firestore friends</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="career-strip" id="career-strip">
+            <div class="stat-cell">
+              <div class="stat-num" data-count="861">0</div>
+              <div class="stat-label">Total Matches</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-num" data-count="528">0</div>
+              <div class="stat-label">Victories</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-num" data-count="61" data-suffix="%">0%</div>
+              <div class="stat-label">Win Rate</div>
+            </div>
+          </div>
+          <div style="margin-top:14px;display:flex;gap:24px;font-family:var(--font-mono);font-size:12.5px;color:var(--light-muted)">
+            <span>Best Streak: <strong style="color:var(--light-ink)">9</strong></span>
+            <span>Active Friends: <strong style="color:var(--light-ink)">Online now</strong></span>
+          </div>
+        </div>
+
+        <div class="lb-panel rv rv-d2">
+          <div class="lb-tabs" role="tablist" aria-label="Leaderboard sort metric">
+            <button type="button" class="lb-tab is-active" data-sort="victories" role="tab">Victories</button>
+            <button type="button" class="lb-tab" data-sort="streak" role="tab">Streak</button>
+            <button type="button" class="lb-tab" data-sort="level" role="tab">Level</button>
+          </div>
+          <div class="podium" id="podium"></div>
+          <div class="invite-row">
+            <span class="invite-status" id="invite-status"><i class="dot"></i>vampire is online</span>
+            <button type="button" class="invite-btn" id="invite-btn">Send Match Invite</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: TELEMETRY SCOPE & NATIVE ADMIN ENGINE -->
+  <section id="engine" class="stage grid-dark" aria-label="Admin control and latency telemetry">
+    <div class="inner">
+      <div class="engine-head">
+        <div>
+          <h2 class="sec-title rv">Every millisecond,<br />measured.</h2>
+          <p class="sec-lead rv rv-d1" style="color:var(--dark-muted)">Native Admin Control with passkey-protected cleanup, retained-topic partitions, and a Cloudflare SQLite monitor probing MQTT every 60 seconds.</p>
+        </div>
+      </div>
+
+      <div class="scope-deck rv rv-d2">
+        <div class="scope-bar">
+          <div class="scope-metrics">
+            <span>WINDOW<strong id="sc-win">60s</strong></span>
+            <span>AVG<strong id="sc-avg">—</strong></span>
+            <span>PEAK<strong id="sc-peak" style="color:var(--amber-dark)">—</strong></span>
+            <span>SCALE<strong>0–250 ms</strong></span>
+          </div>
+          <div class="scope-zoom">
+            <button type="button" class="mini-btn" data-zoom="1">Reset 60s</button>
+            <button type="button" class="mini-btn" data-zoom="2">2× Zoom</button>
+          </div>
+        </div>
+        <div class="scope-body">
+          <svg id="latency-svg" viewBox="0 0 920 230" aria-label="MQTT echo probe latency trace"></svg>
+          <div id="scope-tip">Hover or drag across trace to inspect peaks</div>
+        </div>
+        <div class="scope-note">
+          <span>Illustrative 60s echo-probe replay (3 non-retained MQTT probes/min · 30-day Cloudflare SQLite retention)</span>
+          <span>Phone RTT tracked separately</span>
+        </div>
+      </div>
+
+      <div class="spec-rows rv rv-d3">
+        <div class="spec-row">
+          <h3>Biometric Admin</h3>
+          <p>Native controls for configured administrators with device passkey approval before mutating player data or running MQTT cleanup.</p>
+          <span class="spec-val">Passkey gated</span>
+        </div>
+        <div class="spec-row">
+          <h3>Retained Cleanup</h3>
+          <p>Inspect topic partitions and run shared manual or automatic cleanup safely without touching active rooms.</p>
+          <span class="spec-val">Topic partitioned</span>
+        </div>
+        <div class="spec-row">
+          <h3>In-App OTA Updates</h3>
+          <p>Built-in version checker, signing verification, and streamlined APK release channels for direct Android upgrades.</p>
+          <span class="spec-val">1,252 Android tests</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: MIRROR DUAL-POLARITY BOOKEND FINALE -->
+  <section id="finale" class="stage" aria-label="BINGO ending">
+    <div class="finale-half-dark" aria-hidden="true"></div>
+    <div class="finale-half-light" aria-hidden="true"></div>
+    <div class="finale-seam" aria-hidden="true"></div>
+
+    <div class="finale-stack">
+      <div class="finale-word-wrap">
+        <div class="finale-word">BINGO</div>
+        <div class="finale-word finale-word-dark" aria-hidden="true">BINGO</div>
+      </div>
+      <span class="finale-credit">Android Multiplayer · Built by Vamsi Reddy</span>
+      <div class="finale-ctas">
+        <a href="index.html" class="cta-btn cta-primary">Back to Portfolio</a>
+        <a href="https://github.com/VamsiReddyBora/BINGO" target="_blank" rel="noopener noreferrer" class="cta-btn cta-dark">GitHub</a>
+        <button type="button" class="cta-btn cta-light" id="btn-finale-burst">Fire Win Burst</button>
+        <a href="#hero" class="cta-btn cta-dark">↑ Top</a>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const isMobile = () => window.matchMedia("(max-width: 900px)").matches;
+      const LETTERS = ["B", "I", "N", "G", "O"];
+
+      // Canonical seeded board order matching real BINGO match visuals
+      const BOARD_NUMS = [
+        22, 20, 12, 11, 23,
+        19, 14,  3,  1, 17,
+         2, 13, 25,  8,  9,
+        18,  5,  4, 16,  7,
+        15, 10,  6, 24, 21
+      ];
+      const WIN_LINES = [
+        [0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14],[15,16,17,18,19],[20,21,22,23,24],
+        [0,5,10,15,20],[1,6,11,16,21],[2,7,12,17,22],[3,8,13,18,23],[4,9,14,19,24],
+        [0,6,12,18,24],[4,8,12,16,20]
+      ];
+
+      // =====================================================================
+      // 1. OPTIONAL SUBTLE WEB AUDIO (strictly OFF until user clicks toggle)
+      // =====================================================================
+      let soundOn = false;
+      let audioCtx = null;
+      const soundBtn = document.getElementById("sound-toggle");
+      soundBtn.addEventListener("click", () => {
+        soundOn = !soundOn;
+        soundBtn.classList.toggle("is-on", soundOn);
+        soundBtn.querySelectorAll(".snd-mute").forEach((el) => { el.style.display = soundOn ? "none" : "block"; });
+        soundBtn.querySelector(".snd-wave").setAttribute("opacity", soundOn ? "1" : "0.25");
+        if (soundOn) playTone(520, 0.045, "triangle", 0.05);
+      });
+      function playTone(freq, dur, type = "triangle", gainAmt = 0.04) {
+        if (!soundOn) return;
+        try {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(80, freq * 0.65), audioCtx.currentTime + dur);
+          g.gain.setValueAtTime(gainAmt, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+          osc.connect(g).connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + dur);
+        } catch {}
+      }
+      function playWinChime() {
+        if (!soundOn) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => playTone(f, 0.22, "sine", 0.05), i * 80);
+        });
+      }
+
+      // =====================================================================
+      // 2. HERO BOARDS + DRAGGABLE DUAL-POLARITY RAZOR SEAM
+      // =====================================================================
+      const heroPlayer = new Set([0, 6, 12]);
+      const heroOpp = new Set([7, 17]);
+      const heroRecent = 4;
+
+      ["dark", "light"].forEach((mode) => {
+        const hdr = document.querySelector(`[data-hero-headers="${mode}"]`);
+        const grd = document.querySelector(`[data-hero-board="${mode}"]`);
+        LETTERS.forEach((l) => {
+          const el = document.createElement("div");
+          el.className = "bingo-letter";
+          el.textContent = l;
+          hdr.appendChild(el);
+        });
+        BOARD_NUMS.forEach((n, idx) => {
+          const t = document.createElement("div");
+          t.className = "tile";
+          t.textContent = n;
+          if (heroPlayer.has(idx)) t.classList.add("is-player");
+          else if (heroOpp.has(idx)) t.classList.add("is-opponent");
+          else if (idx === heroRecent) t.classList.add("is-recent");
+          grd.appendChild(t);
+        });
+      });
+
+      const hero = document.getElementById("hero");
+      const knob = document.getElementById("razor-knob");
+      const heroHint = document.getElementById("hero-hint");
+      let dragging = false;
+      let splitPct = 52;
+
+      function applySplit(pct) {
+        splitPct = Math.max(8, Math.min(92, pct));
+        document.documentElement.style.setProperty("--split", `${splitPct.toFixed(2)}%`);
+      }
+      function updateFromPointer(e) {
+        const r = hero.getBoundingClientRect();
+        if (isMobile()) {
+          applySplit(((e.clientY - r.top) / r.height) * 100);
+        } else {
+          applySplit(((e.clientX - r.left) / r.width) * 100);
+        }
+      }
+      knob.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        knob.classList.add("is-drag");
+        knob.setPointerCapture(e.pointerId);
+        e.stopPropagation();
+      });
+      hero.addEventListener("pointerdown", (e) => {
+        if (e.target.closest("#sound-toggle")) return;
+        dragging = true;
+        knob.classList.add("is-drag");
+        updateFromPointer(e);
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        updateFromPointer(e);
+        heroHint.style.opacity = "0";
+      });
+      window.addEventListener("pointerup", () => {
+        dragging = false;
+        knob.classList.remove("is-drag");
+      });
+      window.addEventListener("scroll", () => {
+        if (window.scrollY > 40) heroHint.style.opacity = "0";
+      }, { passive: true });
+
+      // =====================================================================
+      // 3. EXACT ANDROID RELEASE EMOJI BURST PHYSICS (RESULT_EMOJI_ANIMATION.md)
+      // =====================================================================
+      // Android ResultEmojiMotion release preset (50 particles, 900ms spread, ~4.14s arc)
+      // Uses ✨/⭐ in place of 🎇/🎆 so desktop Linux Noto Color Emoji never paints dark square tiles
+      const WIN_PALETTE = ["🥳","😍","🤩","💥","🎊","🎉","🔥","🩵","💚","💛","❤️‍🔥","🎈","🎁","✨","⭐"];
+      const LOSS_PALETTE = ["🤐","😵‍💫","😩","🤧","💀","🙊","💔","🤦🏻‍♂️","🥀","🙆🏻‍♂️","😱","🫪","😑","😭","🙄"];
+      const eCanvas = document.getElementById("emoji-canvas");
+      const eCtx = eCanvas.getContext("2d");
+      let particles = [];
+      let burstRaf = 0;
+
+      function resizeEmojiCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        eCanvas.width = Math.floor(window.innerWidth * dpr);
+        eCanvas.height = Math.floor(window.innerHeight * dpr);
+        eCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resizeEmojiCanvas();
+      window.addEventListener("resize", resizeEmojiCanvas);
+
+      function fireResultBurst(kind = "win") {
+        const palette = kind === "win" ? WIN_PALETTE : LOSS_PALETTE;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const now = performance.now();
+        const count = 50;
+        const spreadMs = 900;
+        const areaTop = h * 0.20;
+        const areaBottom = h * 0.90;
+        const areaW = w * 0.96;
+        const areaLeft = (w - areaW) * 0.5;
+        if (kind === "win") playWinChime();
+        else playTone(190, 0.28, "sawtooth", 0.03);
+
+        for (let i = 0; i < count; i++) {
+          const glyph = palette[Math.floor(Math.random() * palette.length)];
+          const startX = areaLeft + Math.random() * areaW;
+          const startY = areaBottom + Math.random() * 24;
+          const peakRise = (areaBottom - areaTop) * (0.55 + Math.random() * 0.45);
+          // Tuned to match the release preset ratios: 2.00x rise, 0.70x fall, 1.95x drift, 2.00x spin
+          const g = 920 * 0.70;
+          const vy = -Math.sqrt(2 * g * peakRise) * (0.9 + Math.random() * 0.24) * 1.15;
+          particles.push({
+            glyph,
+            x: startX,
+            y: startY,
+            vx: (Math.random() - 0.5) * 115 * 1.95,
+            vy,
+            g,
+            rot: (Math.random() - 0.5) * 0.6,
+            vRot: (Math.random() - 0.5) * 4.2 * 2.0,
+            size: (26 + Math.random() * 14) * 0.88,
+            delay: Math.random() * spreadMs,
+            born: now,
+            life: 4140
+          });
+        }
+        if (!burstRaf) burstRaf = requestAnimationFrame(stepBurst);
+      }
+
+      function stepBurst(ts) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        eCtx.clearRect(0, 0, w, h);
+        const alive = [];
+        for (const p of particles) {
+          const elapsed = ts - p.born - p.delay;
+          if (elapsed < 0) { alive.push(p); continue; }
+          if (elapsed > p.life) continue;
+          const t = elapsed / 1000;
+          const x = p.x + p.vx * t;
+          const y = p.y + p.vy * t + 0.5 * p.g * t * t;
+          if (y > h + 90) continue;
+          const alpha = elapsed > p.life - 450 ? Math.max(0, (p.life - elapsed) / 450) : 1;
+          eCtx.save();
+          eCtx.globalAlpha = alpha;
+          eCtx.translate(x, y);
+          eCtx.rotate(p.rot + p.vRot * t);
+          eCtx.font = `${p.size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+          eCtx.textAlign = "center";
+          eCtx.textBaseline = "middle";
+          eCtx.fillText(p.glyph, 0, 0);
+          eCtx.restore();
+          alive.push(p);
+        }
+        particles = alive;
+        burstRaf = particles.length ? requestAnimationFrame(stepBurst) : 0;
+      }
+
+      document.getElementById("btn-win-burst").addEventListener("click", () => fireResultBurst("win"));
+      document.getElementById("btn-loss-burst").addEventListener("click", () => fireResultBurst("loss"));
+      document.getElementById("btn-finale-burst").addEventListener("click", () => fireResultBurst("win"));
+
+      // Floating live emoji reaction dock
+      const floatLayer = document.getElementById("float-layer");
+      document.querySelectorAll(".em-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const glyph = btn.dataset.em;
+          playTone(620 + Math.random() * 140, 0.06, "sine", 0.03);
+          const span = document.createElement("span");
+          span.className = "float-em";
+          span.textContent = glyph;
+          span.style.left = `${14 + Math.random() * 72}%`;
+          span.style.setProperty("--dx1", `${(Math.random() - 0.5) * 40}px`);
+          span.style.setProperty("--dx2", `${(Math.random() - 0.5) * 90}px`);
+          span.style.setProperty("--rot", `${(Math.random() - 0.5) * 34}deg`);
+          floatLayer.appendChild(span);
+          span.addEventListener("animationend", () => span.remove());
+        });
+      });
+
+      // =====================================================================
+      // 4. PLAYABLE 5x5 MATCH BOARD + PRESENCE TIMER SIMULATOR
+      // =====================================================================
+      const arenaDeck = document.getElementById("arena-deck");
+      const arenaHeaders = document.getElementById("arena-headers");
+      const arenaBoard = document.getElementById("arena-board");
+      const arenaMsg = document.getElementById("arena-msg");
+      const arenaDot = document.getElementById("arena-dot");
+      const recentChips = document.getElementById("recent-chips");
+      const linesCountEl = document.getElementById("lines-count");
+
+      let playerSet = new Set([0, 6, 12]);
+      let oppSet = new Set([7, 17]);
+      let recentIdx = 4;
+      let moveHistory = [
+        { num: 23, owner: "opp" },
+        { num: 25, owner: "player" },
+        { num: 4, owner: "opp" }
+      ];
+      let gameWon = false;
+
+      LETTERS.forEach((l) => {
+        const el = document.createElement("div");
+        el.className = "bingo-letter";
+        el.textContent = l;
+        arenaHeaders.appendChild(el);
+      });
+
+      function completedCells() {
+        const picked = new Set([...playerSet, ...oppSet, ...(recentIdx !== null ? [recentIdx] : [])]);
+        let count = 0;
+        const winSet = new Set();
+        WIN_LINES.forEach((line) => {
+          if (line.every((i) => picked.has(i))) {
+            count++;
+            line.forEach((i) => winSet.add(i));
+          }
+        });
+        return { count: Math.min(count, 5), winSet };
+      }
+
+      function renderArena(popIdx = -1) {
+        const { count, winSet } = completedCells();
+        Array.from(arenaHeaders.children).forEach((el, i) => {
+          el.classList.toggle("is-lit", i < count);
+        });
+        linesCountEl.textContent = `${count} / 5 lines`;
+
+        arenaBoard.innerHTML = "";
+        BOARD_NUMS.forEach((num, idx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "tile";
+          b.textContent = num;
+          const isRecent = idx === recentIdx;
+          const picked = playerSet.has(idx) || oppSet.has(idx) || isRecent;
+          if (winSet.has(idx)) b.classList.add("is-winline", "is-picked");
+          else if (isRecent) b.classList.add("is-recent", "is-picked");
+          else if (playerSet.has(idx)) b.classList.add("is-player", "is-picked");
+          else if (oppSet.has(idx)) b.classList.add("is-opponent", "is-picked");
+          if (idx === popIdx) b.classList.add("is-pop");
+          if (picked || gameWon) b.disabled = true;
+          b.addEventListener("click", () => handleTilePick(idx));
+          arenaBoard.appendChild(b);
+        });
+
+        recentChips.innerHTML = "<span>Moves:</span>";
+        moveHistory.slice(0, 3).forEach((m) => {
+          const c = document.createElement("span");
+          c.className = "pick-chip";
+          c.textContent = m.num;
+          c.style.background = m.owner === "player" ? "var(--violet)" : "var(--orange)";
+          recentChips.appendChild(c);
+        });
+      }
+
+      function promoteRecent() {
+        if (recentIdx === null) return;
+        const owner = moveHistory[0]?.owner || "opp";
+        if (owner === "player") playerSet.add(recentIdx);
+        else oppSet.add(recentIdx);
+        recentIdx = null;
+      }
+
+      function handleTilePick(idx) {
+        if (gameWon) return;
+        promoteRecent();
+        recentIdx = idx;
+        moveHistory.unshift({ num: BOARD_NUMS[idx], owner: "player" });
+        playTone(460, 0.055, "triangle", 0.05);
+        resetTurnTimer();
+
+        const afterPlayer = completedCells();
+        if (afterPlayer.count >= 5) {
+          gameWon = true;
+          arenaMsg.textContent = "BINGO! 5 lines complete";
+          renderArena(idx);
+          fireResultBurst("win");
+          return;
+        }
+        arenaMsg.textContent = "Opponent choosing...";
+        renderArena(idx);
+
+        // Quick smart opponent reply
+        setTimeout(() => {
+          if (gameWon) return;
+          const used = new Set([...playerSet, ...oppSet, ...(recentIdx !== null ? [recentIdx] : [])]);
+          const open = BOARD_NUMS.map((_, i) => i).filter((i) => !used.has(i));
+          if (!open.length) return;
+          const pick = open[Math.floor(Math.random() * open.length)];
+          promoteRecent();
+          recentIdx = pick;
+          moveHistory.unshift({ num: BOARD_NUMS[pick], owner: "opp" });
+          playTone(320, 0.05, "square", 0.025);
+          const afterOpp = completedCells();
+          if (afterOpp.count >= 5) {
+            gameWon = true;
+            arenaMsg.textContent = "BINGO! Match complete";
+            fireResultBurst("win");
+          } else {
+            arenaMsg.textContent = "Your turn — tap a number";
+          }
+          renderArena(pick);
+        }, 380);
+      }
+
+      document.getElementById("arena-theme-btn").addEventListener("click", (e) => {
+        const isLight = arenaDeck.classList.toggle("theme-light");
+        e.currentTarget.textContent = isLight ? "☾ Dark" : "☀ Light";
+        playTone(isLight ? 600 : 380, 0.04, "sine", 0.03);
+      });
+      document.getElementById("arena-reset-btn").addEventListener("click", () => {
+        playerSet = new Set([0, 6, 12]);
+        oppSet = new Set([7, 17]);
+        recentIdx = 4;
+        moveHistory = [
+          { num: 23, owner: "opp" },
+          { num: 25, owner: "player" },
+          { num: 4, owner: "opp" }
+        ];
+        gameWon = false;
+        arenaMsg.textContent = "Your turn — tap a number";
+        resetTurnTimer();
+        renderArena();
+      });
+      renderArena();
+
+      // SimplifiedGameRules Turn Presence Timer Simulator
+      const PRESENCE_META = {
+        online: { max: 30, color: "#22c55e", title: "Active player · full 30-second turn", desc: "Leaving mid-turn never shortens an active 30s clock — grace starts only on the next turn." },
+        away: { max: 5, color: "#eab308", title: "Minimized / away · 5-second grace", desc: "Triggered only if a player is already backgrounded when their next turn starts." },
+        offline: { max: 5, color: "#ef4444", title: "Disconnected (MQTT LWT) · 5-second grace", desc: "Zero unfair forfeits — match holds smoothly and passes cleanly on timeout." }
+      };
+      let currentPresence = "online";
+      let timerLeft = 30;
+      const timerArc = document.getElementById("timer-arc");
+      const timerVal = document.getElementById("timer-val");
+      const turnTitle = document.getElementById("turn-title");
+      const turnDesc = document.getElementById("turn-desc");
+      const ARC_LEN = 144.51;
+
+      function paintTimer() {
+        const meta = PRESENCE_META[currentPresence];
+        timerVal.textContent = `${timerLeft}s`;
+        timerArc.setAttribute("stroke", meta.color);
+        timerArc.setAttribute("stroke-dashoffset", String(ARC_LEN * (1 - timerLeft / meta.max)));
+        arenaDot.style.background = meta.color;
+      }
+      function resetTurnTimer() {
+        timerLeft = PRESENCE_META[currentPresence].max;
+        paintTimer();
+      }
+      document.querySelectorAll(".p-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".p-btn").forEach((b) => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          currentPresence = btn.dataset.presence;
+          const meta = PRESENCE_META[currentPresence];
+          turnTitle.textContent = meta.title;
+          turnDesc.textContent = meta.desc;
+          resetTurnTimer();
+        });
+      });
+      setInterval(() => {
+        timerLeft = timerLeft > 1 ? timerLeft - 1 : PRESENCE_META[currentPresence].max;
+        paintTimer();
+      }, 1000);
+      paintTimer();
+
+      // =====================================================================
+      // 5. INTERACTIVE TOPOLOGY CANVAS (MQTT vs NEARBY vs AI)
+      // =====================================================================
+      const topoCanvas = document.getElementById("topo-canvas");
+      const tCtx = topoCanvas.getContext("2d");
+      const topoTitle = document.getElementById("topo-title");
+      const topoBadge = document.getElementById("topo-badge");
+      const topoFoot = document.getElementById("topo-foot");
+      let activeMode = "mqtt";
+      let botDiff = "easy";
+      let tStart = performance.now();
+
+      const MODE_COPY = {
+        mqtt: {
+          title: "MQTT PUB/SUB TOPOLOGY",
+          badge: "BROKER RELAY · EQUAL PEERS",
+          foot: '<span>TRANSPORT: <strong>MQTT TLS</strong></span><span>PRESENCE: <strong>LWT 5s</strong></span><span>AUTHORITY: <strong>PEER-TO-PEER</strong></span>'
+        },
+        nearby: {
+          title: "NEARBY DIRECT MESH",
+          badge: "ZERO INTERNET · LOCAL P2P",
+          foot: '<span>DISCOVERY: <strong>WI-FI / HOTSPOT</strong></span><span>BROKER: <strong>NONE</strong></span><span>MODE: <strong>OFFLINE COUCH PLAY</strong></span>'
+        },
+        ai: {
+          title: "ON-DEVICE BOT ENGINE",
+          badge: "LOCAL HEURISTIC · OFFLINE",
+          foot: '<span>NETWORK: <strong>0 PACKETS</strong></span><span>DIFFICULTY: <strong id="bot-lbl">EASY BOT</strong></span><span>EXECUTION: <strong>IN-PROCESS</strong></span>'
+        }
+      };
+
+      function resizeTopo() {
+        const r = topoCanvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        topoCanvas.width = Math.max(1, Math.floor(r.width * dpr));
+        topoCanvas.height = Math.max(1, Math.floor(r.height * dpr));
+        tCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener("resize", resizeTopo);
+
+      document.querySelectorAll(".mode-key").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          if (e.target.closest(".bot-opt")) return;
+          document.querySelectorAll(".mode-key").forEach((k) => k.classList.remove("is-active"));
+          el.classList.add("is-active");
+          activeMode = el.dataset.mode;
+          const c = MODE_COPY[activeMode];
+          topoTitle.textContent = c.title;
+          topoBadge.textContent = c.badge;
+          topoFoot.innerHTML = c.foot;
+          if (activeMode === "ai") {
+            const bl = document.getElementById("bot-lbl");
+            if (bl) bl.textContent = botDiff === "master" ? "MASTER BOT" : "EASY BOT";
+          }
+          playTone(activeMode === "nearby" ? 560 : activeMode === "ai" ? 420 : 500, 0.04, "triangle", 0.03);
+        });
+      });
+
+      document.querySelectorAll(".bot-opt").forEach((b) => {
+        b.addEventListener("click", (e) => {
+          e.stopPropagation();
+          document.querySelectorAll(".bot-opt").forEach((x) => x.classList.remove("is-on"));
+          b.classList.add("is-on");
+          botDiff = b.dataset.bot;
+          // Also select AI mode
+          document.querySelectorAll(".mode-key").forEach((k) => k.classList.toggle("is-active", k.dataset.mode === "ai"));
+          activeMode = "ai";
+          topoTitle.textContent = MODE_COPY.ai.title;
+          topoBadge.textContent = MODE_COPY.ai.badge;
+          topoFoot.innerHTML = MODE_COPY.ai.foot;
+          const bl = document.getElementById("bot-lbl");
+          if (bl) bl.textContent = botDiff === "master" ? "MASTER BOT" : "EASY BOT";
+        });
+      });
+
+      function drawNode(x, y, label, sub, stroke, fill = "#141418", nw = 112, nh = 64) {
+        tCtx.save();
+        tCtx.fillStyle = fill;
+        tCtx.strokeStyle = stroke;
+        tCtx.lineWidth = 1.6;
+        tCtx.beginPath();
+        tCtx.roundRect(x - nw / 2, y - nh / 2, nw, nh, 11);
+        tCtx.fill();
+        tCtx.stroke();
+        tCtx.fillStyle = "#ffffff";
+        tCtx.font = `700 ${nw < 100 ? 12 : 13}px "Outfit", sans-serif`;
+        tCtx.textAlign = "center";
+        tCtx.fillText(label, x, y - 3);
+        tCtx.fillStyle = "#a1a1aa";
+        tCtx.font = `500 ${nw < 100 ? 9.5 : 10.5}px "JetBrains Mono", monospace`;
+        tCtx.fillText(sub, x, y + 14);
+        tCtx.restore();
+      }
+
+      function drawPacket(x, y, color, label) {
+        tCtx.save();
+        tCtx.fillStyle = color;
+        tCtx.beginPath();
+        tCtx.roundRect(x - 16, y - 10, 32, 20, 6);
+        tCtx.fill();
+        tCtx.fillStyle = "#fff";
+        tCtx.font = '700 10px "JetBrains Mono", monospace';
+        tCtx.textAlign = "center";
+        tCtx.textBaseline = "middle";
+        tCtx.fillText(label, x, y + 0.5);
+        tCtx.restore();
+      }
+
+      function renderTopo(now) {
+        const w = topoCanvas.getBoundingClientRect().width;
+        const h = topoCanvas.getBoundingClientRect().height;
+        if (w < 10 || h < 10) { requestAnimationFrame(renderTopo); return; }
+        tCtx.clearRect(0, 0, w, h);
+
+        // Subtle schematic grid
+        tCtx.strokeStyle = "rgba(255,255,255,0.045)";
+        tCtx.lineWidth = 1;
+        for (let gx = 0; gx < w; gx += 32) {
+          tCtx.beginPath(); tCtx.moveTo(gx, 0); tCtx.lineTo(gx, h); tCtx.stroke();
+        }
+        for (let gy = 0; gy < h; gy += 32) {
+          tCtx.beginPath(); tCtx.moveTo(0, gy); tCtx.lineTo(w, gy); tCtx.stroke();
+        }
+
+        const t = (now - tStart) / 1000;
+        const narrow = w < 460;
+        const cy = h * 0.5;
+        const mx = w * 0.5;
+        const lx = Math.max(76, w * 0.19);
+        const rx = Math.min(w - 76, w * 0.81);
+
+        if (activeMode === "mqtt") {
+          if (narrow) {
+            const ty = h * 0.18, my = h * 0.5, by = h * 0.82;
+            tCtx.strokeStyle = "#33333e";
+            tCtx.lineWidth = 2;
+            tCtx.setLineDash([5, 5]);
+            tCtx.lineDashOffset = -t * 28;
+            tCtx.beginPath(); tCtx.moveTo(mx - 10, ty + 25); tCtx.lineTo(mx - 10, my - 25); tCtx.stroke();
+            tCtx.beginPath(); tCtx.moveTo(mx + 10, my + 25); tCtx.lineTo(mx + 10, by - 25); tCtx.stroke();
+            tCtx.setLineDash([]);
+            drawNode(mx, ty, "Peer A", "Android", "#9333ea", "#141418", 136, 50);
+            drawNode(mx, my, "MQTT Broker", "pub/sub", "#f59e0b", "#1a160c", 148, 50);
+            drawNode(mx, by, "Peer B", "Android", "#ea580c", "#141418", 136, 50);
+            const p1 = (t * 0.55) % 1;
+            drawPacket(mx - 10, ty + 25 + (my - ty - 50) * p1, "#7e22ce", "22");
+            const p2 = ((t * 0.55) + 0.5) % 1;
+            drawPacket(mx + 10, my + 25 + (by - my - 50) * p2, "#c2410c", "14");
+          } else {
+            tCtx.strokeStyle = "#33333e";
+            tCtx.lineWidth = 2;
+            tCtx.setLineDash([6, 6]);
+            tCtx.lineDashOffset = -t * 28;
+            tCtx.beginPath(); tCtx.moveTo(lx + 56, cy - 8); tCtx.lineTo(mx - 56, cy - 8); tCtx.stroke();
+            tCtx.beginPath(); tCtx.moveTo(mx + 56, cy + 8); tCtx.lineTo(rx - 56, cy + 8); tCtx.stroke();
+            tCtx.setLineDash([]);
+            drawNode(lx, cy, "Peer A", "Android", "#9333ea");
+            drawNode(mx, cy, "MQTT Broker", "pub/sub", "#f59e0b", "#1a160c");
+            drawNode(rx, cy, "Peer B", "Android", "#ea580c");
+            const p1 = (t * 0.55) % 1;
+            drawPacket(lx + 56 + (mx - lx - 112) * p1, cy - 8, "#7e22ce", "22");
+            const p2 = ((t * 0.55) + 0.5) % 1;
+            drawPacket(mx + 56 + (rx - mx - 112) * p2, cy + 8, "#c2410c", "14");
+          }
+        } else if (activeMode === "nearby") {
+          if (narrow) {
+            const ty = h * 0.24, by = h * 0.76;
+            for (let i = 0; i < 3; i++) {
+              const prog = (t * 0.45 + i / 3) % 1;
+              tCtx.strokeStyle = `rgba(34,197,94,${(1 - prog) * 0.5})`;
+              tCtx.lineWidth = 1.6;
+              tCtx.beginPath();
+              tCtx.arc(mx, ty, 28 + prog * (by - ty) * 0.9, 0, Math.PI * 2);
+              tCtx.stroke();
+            }
+            tCtx.strokeStyle = "#22c55e";
+            tCtx.lineWidth = 2;
+            tCtx.beginPath(); tCtx.moveTo(mx, ty + 26); tCtx.lineTo(mx, by - 26); tCtx.stroke();
+            drawPacket(mx, ty + 26 + (by - ty - 52) * ((t * 0.8) % 1), "#22c55e", "P2P");
+            drawNode(mx, ty, "Peer A", "Host Hotspot", "#22c55e", "#141418", 140, 52);
+            drawNode(mx, by, "Peer B", "Discovered", "#22c55e", "#141418", 140, 52);
+          } else {
+            for (let i = 0; i < 3; i++) {
+              const prog = (t * 0.45 + i / 3) % 1;
+              tCtx.strokeStyle = `rgba(34,197,94,${(1 - prog) * 0.5})`;
+              tCtx.lineWidth = 1.6;
+              tCtx.beginPath();
+              tCtx.arc(lx, cy, 38 + prog * (rx - lx) * 0.68, 0, Math.PI * 2);
+              tCtx.stroke();
+            }
+            tCtx.strokeStyle = "#22c55e";
+            tCtx.lineWidth = 2;
+            tCtx.beginPath(); tCtx.moveTo(lx + 56, cy); tCtx.lineTo(rx - 56, cy); tCtx.stroke();
+            drawPacket(lx + 56 + (rx - lx - 112) * ((t * 0.8) % 1), cy - 16, "#22c55e", "P2P");
+            drawNode(lx, cy, "Peer A", "Host Hotspot", "#22c55e");
+            drawNode(rx, cy, "Peer B", "Discovered", "#22c55e");
+          }
+        } else {
+          const gridSize = Math.min(narrow ? 112 : 130, h * 0.44);
+          const cell = gridSize / 5;
+          const gx = narrow ? mx - gridSize / 2 : rx - gridSize - 10;
+          const gy = narrow ? h * 0.48 : cy - gridSize / 2;
+          const pulseIdx = Math.floor(t * (botDiff === "master" ? 6 : 2.5)) % 25;
+
+          if (narrow) {
+            const ty = h * 0.22;
+            tCtx.strokeStyle = "#f59e0b";
+            tCtx.lineWidth = 2;
+            tCtx.beginPath(); tCtx.moveTo(mx, ty + 25); tCtx.lineTo(mx, gy - 8); tCtx.stroke();
+            drawPacket(mx, ty + 25 + Math.max(0, gy - 8 - (ty + 25)) * ((t * 0.9) % 1), "#f59e0b", botDiff === "master" ? "M" : "E");
+            drawNode(mx, ty, botDiff === "master" ? "Master Bot" : "Easy Bot", "local heuristic", "#f59e0b", "#141418", 142, 50);
+          } else {
+            tCtx.strokeStyle = "#f59e0b";
+            tCtx.lineWidth = 2;
+            tCtx.beginPath(); tCtx.moveTo(lx + 56, cy); tCtx.lineTo(gx - 18, cy); tCtx.stroke();
+            drawPacket(lx + 56 + (gx - 18 - (lx + 56)) * ((t * 0.9) % 1), cy, "#f59e0b", botDiff === "master" ? "M" : "E");
+            drawNode(lx, cy, botDiff === "master" ? "Master Bot" : "Easy Bot", "local heuristic", "#f59e0b");
+          }
+
+          for (let r = 0; r < 5; r++) {
+            for (let c = 0; c < 5; c++) {
+              const i = r * 5 + c;
+              const isScan = i === pulseIdx;
+              const isWinPath = botDiff === "master" && (r === c || r === 2);
+              tCtx.fillStyle = isScan ? "#f59e0b" : isWinPath ? "#7e22ce" : "#18181f";
+              tCtx.beginPath();
+              tCtx.roundRect(gx + c * cell + 1.5, gy + r * cell + 1.5, cell - 3, cell - 3, 4);
+              tCtx.fill();
+            }
+          }
+        }
+        requestAnimationFrame(renderTopo);
+      }
+      resizeTopo();
+      requestAnimationFrame(renderTopo);
+
+      // =====================================================================
+      // 6. SOCIAL PROFILE FLIP + COUNT-UP + LEADERBOARD REORDERING
+      // =====================================================================
+      const profFlip = document.getElementById("profile-flip");
+      profFlip.addEventListener("click", () => {
+        profFlip.classList.toggle("is-flipped");
+        playTone(480, 0.045, "triangle", 0.03);
+      });
+      profFlip.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); profFlip.click(); }
+      });
+
+      const PLAYERS = [
+        { id: "you", name: "You", init: "B", bg: "#f59e0b", fg: "#000", victories: 528, streak: 9, level: 348 },
+        { id: "vampire", name: "vampire", init: "V", bg: "#7e22ce", fg: "#fff", victories: 412, streak: 11, level: 291 },
+        { id: "realme", name: "realme", init: "R", bg: "#c2410c", fg: "#fff", victories: 355, streak: 6, level: 364 }
+      ];
+      const podium = document.getElementById("podium");
+
+      function renderPodium(metric) {
+        const sorted = [...PLAYERS].sort((a, b) => b[metric] - a[metric]);
+        // Visual podium order: [2nd, 1st, 3rd]
+        const arranged = [sorted[1], sorted[0], sorted[2]];
+        const ranks = [2, 1, 3];
+        const heights = [104, 146, 78];
+        const rankColors = ["#64748b", "#f59e0b", "#c2410c"];
+        const maxLabel = { victories: "wins", streak: "best", level: "lvl" }[metric];
+
+        podium.innerHTML = "";
+        arranged.forEach((p, idx) => {
+          const col = document.createElement("div");
+          col.className = "pod-col";
+          col.innerHTML = `
+            <span class="pod-rank" style="background:${rankColors[idx]}">${ranks[idx]}</span>
+            <div class="avatar-vec" style="width:46px;height:46px;font-size:18px;background:${p.bg};color:${p.fg}">${p.init}</div>
+            <div class="pod-name">${p.name}</div>
+            <div class="pod-score">${p[metric]} ${maxLabel}</div>
+            <div class="pod-bar" style="height:${heights[idx]}px;background:${ranks[idx] === 1 ? "#0f172a" : ranks[idx] === 2 ? "#475569" : "#94a3b8"}"></div>
+          `;
+          podium.appendChild(col);
+        });
+      }
+      renderPodium("victories");
+
+      document.querySelectorAll(".lb-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".lb-tab").forEach((t) => t.classList.remove("is-active"));
+          tab.classList.add("is-active");
+          renderPodium(tab.dataset.sort);
+          playTone(540, 0.04, "sine", 0.03);
+        });
+      });
+
+      const inviteBtn = document.getElementById("invite-btn");
+      const inviteStatus = document.getElementById("invite-status");
+      inviteBtn.addEventListener("click", () => {
+        inviteBtn.disabled = true;
+        inviteBtn.textContent = "Invite Sent";
+        inviteStatus.innerHTML = '<i class="dot" style="background:var(--amber-dark)"></i>Waiting for vampire...';
+        playTone(620, 0.05, "triangle", 0.03);
+        setTimeout(() => {
+          inviteStatus.innerHTML = '<i class="dot" style="background:var(--online)"></i>vampire joined lobby — Ready!';
+          playTone(780, 0.08, "sine", 0.04);
+          setTimeout(() => {
+            inviteBtn.disabled = false;
+            inviteBtn.textContent = "Send Match Invite";
+          }, 2600);
+        }, 1100);
+      });
+
+      // =====================================================================
+      // 7. INTERACTIVE 60s MQTT LATENCY TRACE (SVG, HOVER/TOUCH SCRUB, ZOOM)
+      // =====================================================================
+      const TRACE_FULL = Array.from({ length: 60 }, (_, i) => {
+        const base = 36 + Math.sin(i * 0.34) * 11 + Math.cos(i * 0.72) * 6;
+        const spike = i === 18 ? 118 : i === 41 ? 82 : i === 51 ? 46 : 0;
+        const avg = Math.round(Math.max(18, base + spike * 0.55));
+        const peak = Math.min(242, avg + Math.round(12 + Math.abs(Math.sin(i * 1.3)) * 18 + spike * 0.45));
+        return { sec: i, avg, peak };
+      });
+      const svg = document.getElementById("latency-svg");
+      const tip = document.getElementById("scope-tip");
+      const scWin = document.getElementById("sc-win");
+      const scAvg = document.getElementById("sc-avg");
+      const scPeak = document.getElementById("sc-peak");
+      let zoomLevel = 1;
+      let lastSvgW = 920;
+
+      function renderTrace(hoverIdx = -1) {
+        const slice = zoomLevel === 2 ? TRACE_FULL.slice(30) : TRACE_FULL;
+        const rect = svg.getBoundingClientRect();
+        const W = Math.max(300, Math.round(rect.width || 920));
+        const H = Math.max(185, Math.round(rect.height || 230));
+        lastSvgW = W;
+        svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+        const padL = 34, padR = 12, padT = 16, padB = 26;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const xOf = (i) => padL + (i / (slice.length - 1)) * plotW;
+        const yOf = (ms) => padT + plotH * (1 - ms / 250);
+
+        const avgSum = slice.reduce((s, d) => s + d.avg, 0);
+        const maxPk = Math.max(...slice.map((d) => d.peak));
+        scWin.textContent = zoomLevel === 2 ? "30s" : "60s";
+        scAvg.textContent = `${Math.round(avgSum / slice.length)} ms`;
+        scPeak.textContent = `${maxPk} ms`;
+
+        let out = "";
+        [0, 50, 100, 150, 200, 250].forEach((ms) => {
+          const y = yOf(ms);
+          out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${ms === 0 ? '#3f3f46' : '#1f1f26'}" stroke-width="1"/>`;
+          out += `<text x="${padL - 7}" y="${y + 3.5}" text-anchor="end" fill="#71717a" font-family="JetBrains Mono,monospace" font-size="10">${ms}</text>`;
+        });
+
+        const avgPath = slice.map((d, i) => `${i === 0 ? "M" : "L"}${xOf(i).toFixed(1)},${yOf(d.avg).toFixed(1)}`).join(" ");
+        const pkPath = slice.map((d, i) => `${i === 0 ? "M" : "L"}${xOf(i).toFixed(1)},${yOf(d.peak).toFixed(1)}`).join(" ");
+        const areaPath = `${avgPath} L${xOf(slice.length - 1).toFixed(1)},${yOf(0).toFixed(1)} L${xOf(0).toFixed(1)},${yOf(0).toFixed(1)} Z`;
+
+        out += `<path d="${areaPath}" fill="rgba(147,51,234,0.14)"/>`;
+        out += `<path d="${pkPath}" fill="none" stroke="rgba(245,158,11,0.55)" stroke-width="1.3" stroke-dasharray="4 4"/>`;
+        out += `<path d="${avgPath}" fill="none" stroke="#9333ea" stroke-width="2.4" stroke-linejoin="round"/>`;
+
+        const tickEvery = W < 440 ? (zoomLevel === 2 ? 10 : 15) : (zoomLevel === 2 ? 5 : 10);
+        slice.forEach((d, i) => {
+          if (i % tickEvery === 0 || i === slice.length - 1) {
+            out += `<text x="${xOf(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#71717a" font-family="JetBrains Mono,monospace" font-size="10">-${slice.length - 1 - i}s</text>`;
+          }
+        });
+
+        if (hoverIdx >= 0 && hoverIdx < slice.length) {
+          const d = slice[hoverIdx];
+          const hx = xOf(hoverIdx);
+          out += `<line x1="${hx}" y1="${padT}" x2="${hx}" y2="${H - padB}" stroke="#f59e0b" stroke-width="1.2"/>`;
+          out += `<circle cx="${hx}" cy="${yOf(d.avg)}" r="5" fill="#9333ea" stroke="#fff" stroke-width="1.8"/>`;
+          out += `<circle cx="${hx}" cy="${yOf(d.peak)}" r="4" fill="#f59e0b" stroke="#000" stroke-width="1.5"/>`;
+          tip.textContent = `t-${slice.length - 1 - hoverIdx}s  ·  avg ${d.avg} ms  ·  peak ${d.peak} ms`;
+        }
+        svg.innerHTML = out;
+      }
+      renderTrace();
+      window.addEventListener("resize", () => renderTrace(-1));
+
+      function scrubTrace(e) {
+        const r = svg.getBoundingClientRect();
+        const sliceLen = zoomLevel === 2 ? 30 : 60;
+        const frac = Math.max(0, Math.min(1, ((e.clientX - r.left) / r.width - 34 / lastSvgW) / ((lastSvgW - 46) / lastSvgW)));
+        renderTrace(Math.round(frac * (sliceLen - 1)));
+      }
+      svg.addEventListener("pointermove", scrubTrace);
+      svg.addEventListener("pointerdown", scrubTrace);
+      svg.addEventListener("pointerleave", () => {
+        renderTrace(-1);
+        tip.textContent = "Hover or drag across trace to inspect peaks";
+      });
+      document.querySelectorAll("[data-zoom]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          zoomLevel = Number(btn.dataset.zoom);
+          renderTrace(-1);
+        });
+      });
+
+      // =====================================================================
+      // 8. INTERSECTION REVEALS + CAREER COUNT-UP + XP BAR
+      // =====================================================================
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((ent) => {
+          if (!ent.isIntersecting) return;
+          ent.target.classList.add("is-in");
+          if (ent.target.closest("#social")) {
+            document.getElementById("xp-fill").style.width = "50%";
+            document.querySelectorAll("[data-count]").forEach((el) => {
+              if (el.dataset.done) return;
+              el.dataset.done = "1";
+              const target = Number(el.dataset.count);
+              const suffix = el.dataset.suffix || "";
+              const start = performance.now();
+              const tick = (now) => {
+                const p = Math.min(1, (now - start) / 900);
+                const eased = 1 - Math.pow(1 - p, 3);
+                el.textContent = `${Math.round(target * eased)}${suffix}`;
+                if (p < 1) requestAnimationFrame(tick);
+              };
+              requestAnimationFrame(tick);
+            });
+          }
+        });
+      }, { threshold: 0.16 });
+      document.querySelectorAll(".rv").forEach((el) => io.observe(el));
+    })();
+  </script>
+</body>
+</html>
