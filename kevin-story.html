@@ -1074,7 +1074,7 @@
     .ch3-phone-wrap .phone-hw { width: 100%; height: 100%; }
 
     /* ============================================================
-       CHAPTER 4 — KEVIN ALERT (Direct-Boot + NFC + QR + Real App)
+       CHAPTER 4 — KEVIN ALERT (5 Real-UI Action-Animated Beats)
        ============================================================ */
     .ch4-layout {
       position: absolute;
@@ -1087,53 +1087,195 @@
       align-items: center;
       gap: clamp(32px, 6vw, 96px);
     }
-    .ch4-visual { position: relative; height: 100%; display: flex; align-items: center; justify-content: center; }
-    .ch4-brain-peek {
+    .ch4-visual {
+      position: relative;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1400px;
+    }
+    .ch4-aura {
       position: absolute;
-      width: 244px; aspect-ratio: 540 / 1082;
-      border-radius: 26px; overflow: hidden;
-      background: #000; padding: 12px 4px 4px;
-      box-shadow: 0 36px 88px rgba(0, 0, 0, 0.72);
-      z-index: 4; will-change: transform, opacity; opacity: 0;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(circle, rgba(52, 211, 153, 0.24) 0%, rgba(52, 211, 153, 0.06) 44%, transparent 72%);
+      will-change: transform, opacity, background;
     }
-    .ch4-brain-peek img { width: 100%; height: 100%; object-fit: contain; object-position: top center; display: block; }
-    .ch4-phone-wrap { position: relative; z-index: 8; width: 288px; aspect-ratio: 540 / 1139; will-change: transform, opacity; }
-    .ch4-phone-wrap .phone-hw { width: 100%; height: 100%; }
-    .lock-face {
-      position: absolute; inset: 0;
-      background: radial-gradient(circle at 50% 48%, #0d1215 0%, #040506 72%);
-      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-      padding: 58px 24px 48px; z-index: 5; will-change: opacity;
+    .ch4-peek {
+      position: absolute;
+      width: 248px;
+      aspect-ratio: 540 / 1139;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #08090c;
+      box-shadow: 0 36px 88px rgba(0, 0, 0, 0.78), inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+      z-index: 4;
+      will-change: transform, opacity;
+      opacity: 0;
+      pointer-events: none;
     }
-    .lock-clock { text-align: center; }
-    .lock-clock .time { font-size: 56px; font-weight: 300; letter-spacing: -0.04em; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
-    .lock-clock .label { margin-top: 10px; font-size: 13px; color: var(--ink-2); }
-    .lock-ring-wrap { position: relative; width: 158px; height: 158px; display: grid; place-items: center; }
-    .lock-ring-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-    .lock-ripple {
-      position: absolute; width: 112px; height: 112px; border-radius: 50%;
-      border: 2px solid rgba(52, 211, 153, 0.92);
-      opacity: 0; transform: scale(0.9); will-change: transform, opacity; pointer-events: none;
+    .ch4-peek.brain {
+      aspect-ratio: 540 / 1082;
+      background: #000;
+      padding: 8px 3px 3px;
     }
-    .lock-glyph { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--ink-3); text-transform: uppercase; }
-    .lock-foot { font-family: var(--mono); font-size: 10px; letter-spacing: 0.10em; color: var(--ink-3); text-transform: uppercase; text-align: center; }
-    .alert-real-screen { position: absolute; inset: 0; z-index: 6; opacity: 0; will-change: opacity; background: #000; }
-    .nfc-disc {
-      position: absolute; width: 136px; height: auto; z-index: 18; pointer-events: none;
-      filter: drop-shadow(0 28px 34px rgba(0, 0, 0, 0.72)); will-change: transform, opacity;
+    .ch4-peek img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      border-radius: inherit;
     }
-    .ch4-copy { max-width: 580px; }
-    .ch4-copy h2 { font-size: clamp(34px, 3.8vw, 54px); margin-bottom: 20px; }
-    .ch4-copy .subcopy { margin-bottom: 24px; }
-    .alert-status-wrap { position: relative; height: 42px; overflow: hidden; margin-bottom: 20px; }
-    .alert-status {
-      position: absolute; left: 0; top: 0;
-      font-family: var(--mono); font-size: 11.8px; line-height: 1.55;
-      letter-spacing: 0.02em; color: var(--ink-2);
+    .ch4-peek.brain img {
+      object-fit: contain;
+      object-position: top center;
+      border-radius: 20px;
+    }
+    .brain-scanline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 26%;
+      height: 46px;
+      background: linear-gradient(180deg, rgba(52, 211, 153, 0) 0%, rgba(56, 189, 248, 0.16) 52%, rgba(52, 211, 153, 0.34) 55%, rgba(52, 211, 153, 0) 100%);
+      mix-blend-mode: screen;
+      pointer-events: none;
+      opacity: 0;
       will-change: transform, opacity;
     }
-    .alert-status .em { color: var(--emerald); }
-    .alert-status .am { color: var(--amber); }
+    .ch4-phone-wrap {
+      position: relative;
+      z-index: 8;
+      width: 288px;
+      aspect-ratio: 540 / 1139;
+      will-change: transform, opacity;
+      transform-style: preserve-3d;
+    }
+    .ch4-phone-wrap .phone-hw { width: 100%; height: 100%; }
+    .alert-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      will-change: opacity;
+      background: #000;
+      pointer-events: none;
+    }
+    .alert-layer img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      display: block;
+    }
+    .alert-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .alert-tap-flash {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 19;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 41.3%, rgba(52, 211, 153, 0.44) 0%, rgba(255, 255, 255, 0.18) 28%, transparent 66%);
+      will-change: opacity;
+    }
+    .alert-home-shimmer {
+      position: absolute;
+      left: -30%;
+      right: -30%;
+      top: 0;
+      height: 22%;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(34, 211, 238, 0) 0%, rgba(34, 211, 238, 0.12) 50%, rgba(34, 211, 238, 0) 100%);
+      mix-blend-mode: screen;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+    .nfc-disc {
+      position: absolute;
+      width: 132px;
+      height: auto;
+      z-index: 18;
+      pointer-events: none;
+      filter: drop-shadow(0 28px 34px rgba(0, 0, 0, 0.78));
+      will-change: transform, opacity;
+      opacity: 0;
+    }
+    .ch4-copy { max-width: 540px; }
+    .ch4-copy h2 { font-size: clamp(34px, 3.8vw, 54px); margin-bottom: 18px; }
+    .ch4-copy .subcopy { margin-bottom: 24px; }
+    .alert-story-box {
+      position: relative;
+      height: 112px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .alert-entry {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      will-change: transform, opacity;
+      opacity: 0;
+    }
+    .alert-entry-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+    .alert-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .alert-entry-detail {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ink-2);
+    }
+    .alert-entry-spec {
+      margin-top: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-3);
+      letter-spacing: 0.02em;
+    }
+    .alert-swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .alert-swatch {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      opacity: 0.25;
+      transition: transform 280ms ease, opacity 280ms ease, box-shadow 280ms ease;
+    }
+    .alert-swatch.active {
+      opacity: 1;
+      transform: scale(1.45);
+    }
 
     /* ============================================================
        CHAPTER 5 — MIRROR FINALE
@@ -1230,25 +1372,23 @@
       #cpu-wave { height: 30px; margin-bottom: 6px; }
       .wave-stats { justify-content: center; font-size: 10px; gap: 6px 12px; }
 
-      .ch4-phone-wrap { width: min(182px, 43vw); }
-      .ch4-brain-peek { width: min(144px, 34vw); border-radius: 19px; }
-      .lock-face { padding: 34px 14px 26px; }
-      .lock-clock .time { font-size: 36px; }
-      .lock-clock .label { font-size: 10.5px; margin-top: 6px; }
-      .lock-ring-wrap { width: 106px; height: 106px; }
-      .lock-ripple { width: 76px; height: 76px; }
-      .lock-glyph { font-size: 9px; }
-      .lock-foot { font-size: 8.5px; }
-      .nfc-disc { width: 92px; }
-      .alert-status-wrap { width: 100%; height: 42px; }
-      .alert-status { left: 0; right: 0; text-align: center; font-size: 10.8px; }
+      .ch4-visual { perspective: none; }
+      .ch4-phone-wrap { width: min(182px, 43vw); transform-style: flat; }
+      .ch4-peek { width: min(148px, 35vw); border-radius: 19px; }
+      .ch4-aura { width: 240px; height: 240px; }
+      .nfc-disc { width: 88px; }
+      .alert-story-box { width: 100%; height: 106px; margin-bottom: 12px; }
+      .alert-entry-head { justify-content: center; font-size: 14.5px; }
+      .alert-entry-detail { font-size: 12px; }
+      .alert-entry-spec { font-size: 10px; }
+      .alert-swatch-row { justify-content: center; margin-bottom: 12px; }
       .ch5-head h2 { font-size: clamp(34px, 10vw, 52px); }
     }
 
     @media (max-height: 700px) and (max-width: 900px) {
       .ch1-phone-wrap, .ch4-phone-wrap { width: min(156px, 39vw); }
       .ch3-phone-wrap { width: min(148px, 36vw); }
-      .ch1-companion, .ch4-brain-peek { width: min(124px, 30vw); }
+      .ch1-companion, .ch4-peek { width: min(124px, 30vw); }
       .ch1-copy .subcopy, .ch4-copy .subcopy, .ch3-left .subcopy { display: none; }
       .pty-stream { font-size: 9.6px; min-height: 82px; margin-bottom: 10px; }
       .ch1-layout, .ch3-layout, .ch4-layout { gap: 12px; padding: 16px 18px; }
@@ -1602,37 +1742,72 @@
       </div>
     </section>
 
-    <!-- CHAPTER 4: KEVIN ALERT -->
+    <!-- CHAPTER 4: KEVIN ALERT (5 Real-UI Action-Animated Beats) -->
     <section class="chapter ch4" id="ch4" aria-label="Kevin Alert">
       <div class="ch4-layout">
         <div class="ch4-visual">
-          <div class="ch4-brain-peek" id="ch4-brain">
-            <img src="assets/kevin/alert-brain.webp" width="540" height="1082" alt="Kevin Alert activity brain log" decoding="async" />
+          <div class="ch4-aura" id="ch4-aura" aria-hidden="true"></div>
+
+          <div class="ch4-peek" id="ch4-shield" aria-hidden="true">
+            <img src="assets/kevin/alert-enforcement.webp" width="600" height="1265" alt="Kevin Alert enforcement and haptics settings" decoding="async" />
+          </div>
+
+          <div class="ch4-peek brain" id="ch4-brain" aria-hidden="true">
+            <img src="assets/kevin/alert-brain.webp" width="540" height="1082" alt="Kevin Alert context activity stream" decoding="async" />
+            <div class="brain-scanline" id="brain-scanline"></div>
           </div>
 
           <div class="ch4-phone-wrap" id="ch4-phone">
             <div class="phone-hw">
               <div class="phone-bezel">
-                <div class="phone-screen">
-                  <div class="lock-face" id="lock-face">
-                    <div class="lock-clock">
-                      <div class="time">06:30</div>
-                      <div class="label" id="lock-label">Direct-Boot alarm armed</div>
-                    </div>
-                    <div class="lock-ring-wrap">
-                      <svg viewBox="0 0 160 160" aria-hidden="true">
-                        <circle cx="80" cy="80" r="68" stroke="rgba(255,255,255,0.10)" stroke-width="1" />
-                        <circle cx="80" cy="80" r="56" stroke="rgba(255,255,255,0.18)" stroke-width="1.4" id="lock-ring-arc" />
-                      </svg>
-                      <span class="lock-ripple" id="lock-ripple-1"></span>
-                      <span class="lock-ripple" id="lock-ripple-2"></span>
-                      <span class="lock-glyph" id="lock-glyph">BOOT</span>
-                    </div>
-                    <div class="lock-foot" id="lock-foot">Survives reboot before PIN unlock</div>
+                <div class="phone-screen" id="ch4-screen">
+                  <!-- Beat 0: Real Quick Timed Lock + pixel-locked SVG countdown ring & ticking numerals -->
+                  <div class="alert-layer" id="al-layer-timed">
+                    <img src="assets/kevin/alert-timed.webp" width="600" height="1265" alt="Kevin Alert Quick Timed Lock screen" decoding="async" />
+                    <svg class="alert-svg" viewBox="0 0 899 1896" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                      <defs>
+                        <filter id="alDotGlow" x="-80%" y="-80%" width="260%" height="260%">
+                          <feGaussianBlur stdDeviation="10" result="b" />
+                          <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+                        </filter>
+                      </defs>
+                      <circle id="al-timed-arc" cx="449" cy="781" r="220" fill="none" stroke="#5ecba4" stroke-width="12" stroke-linecap="round"
+                        transform="rotate(-90 449 781)" stroke-dasharray="1382.30" stroke-dashoffset="0" />
+                      <circle id="al-timed-dot" cx="449" cy="561" r="14" fill="#d9fff0" filter="url(#alDotGlow)" />
+                      <text id="al-timed-num" x="449" y="791" text-anchor="middle" fill="#f1f7f5"
+                        font-family="Manrope, sans-serif" font-size="112" font-weight="600" letter-spacing="-2">00:30</text>
+                      <text id="al-timed-sub" x="449" y="1338" text-anchor="middle" fill="#5ecba4" opacity="0.72"
+                        font-family="IBM Plex Mono, monospace" font-size="24" letter-spacing="4">PINNING ACTIVE</text>
+                    </svg>
                   </div>
-                  <div class="alert-real-screen" id="alert-real">
-                    <img src="assets/kevin/alert-home.webp" width="540" height="1139" alt="Kevin Alert routines interface" decoding="async" />
+
+                  <!-- Beat 1 & 2: Real Quick Kiosk Lock (NFC Armed -> Verified Tap & Releasing Countdown) -->
+                  <div class="alert-layer" id="al-layer-nfc">
+                    <img src="assets/kevin/alert-kiosk-nfc.webp" width="600" height="1265" alt="Kevin Alert Quick Kiosk NFC Lock screen" decoding="async" />
+                    <svg class="alert-svg" viewBox="0 0 899 1896" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                      <circle id="al-rad-0" cx="449.5" cy="782.5" r="160" fill="none" stroke="#34d399" stroke-width="3.5" opacity="0" />
+                      <circle id="al-rad-1" cx="449.5" cy="782.5" r="210" fill="none" stroke="#34d399" stroke-width="3" opacity="0" />
+                      <circle id="al-rad-2" cx="449.5" cy="782.5" r="260" fill="none" stroke="#34d399" stroke-width="2.5" opacity="0" />
+                      <circle id="al-shock-0" cx="449.5" cy="782.5" r="120" fill="none" stroke="#6ee7b7" stroke-width="7" opacity="0" />
+                      <circle id="al-shock-1" cx="449.5" cy="782.5" r="120" fill="none" stroke="#34d399" stroke-width="4" opacity="0" />
+                      <g id="al-hold-group" opacity="0">
+                        <text id="al-hold-timer" x="449.5" y="1282" text-anchor="middle" fill="#cbd5e1"
+                          font-family="Manrope, sans-serif" font-size="33" font-weight="500" letter-spacing="0.3">Releasing in 0m 59s</text>
+                        <text id="al-hold-badge" x="449.5" y="1346" text-anchor="middle" fill="#34d399"
+                          font-family="IBM Plex Mono, monospace" font-size="22" font-weight="500" letter-spacing="3.5">SHA-256 VERIFIED · HAPTIC ×3</text>
+                      </g>
+                      <text id="al-rescue-hint" x="449.5" y="1640" text-anchor="middle" fill="#6ee7b7" opacity="0"
+                        font-family="IBM Plex Mono, monospace" font-size="20" letter-spacing="2.4">OFFLINE QR RESCUE READY</text>
+                    </svg>
                   </div>
+
+                  <!-- Beat 3 (& background on Beat 4): Real Kevin Alert Routines Home -->
+                  <div class="alert-layer" id="al-layer-home">
+                    <img src="assets/kevin/alert-home.webp" width="540" height="1139" alt="Kevin Alert routines and kiosk lock home screen" decoding="async" />
+                    <div class="alert-home-shimmer" id="al-home-shimmer"></div>
+                  </div>
+
+                  <div class="alert-tap-flash" id="al-tap-flash"></div>
                   <div class="cam-hole"></div>
                   <div class="glass-sheen"></div>
                 </div>
@@ -1640,7 +1815,7 @@
             </div>
           </div>
 
-          <img class="nfc-disc" id="nfc-disc" src="assets/kevin/nfc-token.webp" width="480" height="379" alt="Ceramic NFC tag" decoding="async" />
+          <img class="nfc-disc" id="nfc-disc" src="assets/kevin/nfc-token.webp" width="480" height="379" alt="Physical ceramic NFC tag" decoding="async" />
         </div>
 
         <div class="ch4-copy">
@@ -1649,13 +1824,45 @@
             <span class="line-mask"><span class="line-inner" data-ch="4" data-line="1">you can't swipe away.</span></span>
           </h2>
           <p class="subcopy">
-            <span class="line-mask"><span class="line-inner" data-ch="4" data-line="2">Schedules persist inside device-protected storage across full reboots — released only by physical NFC tags or offline QR rescue.</span></span>
+            <span class="line-mask"><span class="line-inner" data-ch="4" data-line="2">Device-protected routines surviving reboots—released by timer, NFC tag, or offline QR.</span></span>
           </p>
-          <div class="alert-status-wrap" aria-live="polite">
-            <div class="alert-status" id="al-stat-0"><span class="am">Pre-unlock boot</span> · Device-Protected Storage<br/>Lock-task pinning armed before PIN entry</div>
-            <div class="alert-status" id="al-stat-1"><span class="em">Salted SHA-256 tag matched</span> · Lock released<br/>NDEF fallback verified offline</div>
-            <div class="alert-status" id="al-stat-2">Routines & context activity stream synced<br/>CameraX + ML Kit offline QR rescue ready</div>
+
+          <div class="alert-story-box" aria-live="polite">
+            <div class="alert-entry" data-al-idx="0">
+              <div class="alert-entry-head"><span class="alert-dot" style="background:#5ecba4"></span>Quick Timed Lock</div>
+              <div class="alert-entry-detail">Full-screen lock-task pinning for brief focus windows, unwinding cleanly with live auto-close countdown.</div>
+              <div class="alert-entry-spec">lock-task pinning · back disabled · 30s auto-close</div>
+            </div>
+            <div class="alert-entry" data-al-idx="1">
+              <div class="alert-entry-head"><span class="alert-dot" style="background:#f59e0b"></span>NFC Kiosk Lock</div>
+              <div class="alert-entry-detail">Persists inside device-protected storage before PIN entry. Armed radar waits strictly for your physical tag.</div>
+              <div class="alert-entry-spec">direct-boot safe · salted sha-256 · offline qr rescue</div>
+            </div>
+            <div class="alert-entry" data-al-idx="2">
+              <div class="alert-entry-head"><span class="alert-dot" style="background:#34d399"></span>Tag Verified · Releasing</div>
+              <div class="alert-entry-detail">Offline SHA-256 tag check passes with triple haptic pulse and starts the controlled release timer.</div>
+              <div class="alert-entry-spec">triple mechanical tap · ndef fallback · hold release</div>
+            </div>
+            <div class="alert-entry" data-al-idx="3">
+              <div class="alert-entry-head"><span class="alert-dot" style="background:#22d3ee"></span>Routines & Shield</div>
+              <div class="alert-entry-detail">Place-aware schedules pause away from Home or Office, backed by strict kiosk, emergency-hold, and haptic controls.</div>
+              <div class="alert-entry-spec">geofence pause · dead hours · pre-lock 3m warning</div>
+            </div>
+            <div class="alert-entry" data-al-idx="4">
+              <div class="alert-entry-head"><span class="alert-dot" style="background:#38bdf8"></span>Context Brain</div>
+              <div class="alert-entry-detail">Local stream tracks network, geofence, and screen lock transitions so reminders fire only when context fits.</div>
+              <div class="alert-entry-spec">wi-fi / cellular · home / office · synced activity log</div>
+            </div>
           </div>
+
+          <div class="alert-swatch-row" aria-hidden="true">
+            <span class="alert-swatch" style="background:#5ecba4"></span>
+            <span class="alert-swatch" style="background:#f59e0b"></span>
+            <span class="alert-swatch" style="background:#34d399"></span>
+            <span class="alert-swatch" style="background:#22d3ee"></span>
+            <span class="alert-swatch" style="background:#38bdf8"></span>
+          </div>
+
           <div class="meta-row">
             <span class="line-mask"><span class="line-inner" data-ch="4" data-line="3">Direct-Boot</span></span>
             <span class="sep"></span>
@@ -1701,8 +1908,8 @@
     const easeOutCubic = x => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
     const easeInCubic = x => Math.pow(clamp(x, 0, 1), 3);
 
-    // Rich paced timeline: Ch0=0.0 | Ch1 Orb 6 states+app=0.68..4.30 | Ch2 Bridge 6 beats=4.50..7.36 | Ch3=7.38..8.42 | Ch4=8.38..9.40 | Ch5=9.36..9.85
-    const T_MAX = 9.85;
+    // Rich paced timeline: Ch0=0.0 | Ch1 Orb=0.68..4.30 | Ch2 Bridge=4.50..7.36 | Ch3=7.38..8.42 | Ch4 Alert 5 real beats=8.38..10.90 | Ch5=10.86..11.40
+    const T_MAX = 11.40;
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let targetT = 0;
@@ -1717,6 +1924,9 @@
     let brDispatchMode = 'idle';
     let brLastBeatIdx = -1;
     let brBeatEnterSec = 0;
+    let alertBeatKey = 'timed';
+    let alLastBeatIdx = -1;
+    let alBeatEnterSec = 0;
 
     // DOM refs
     const ambCanvas = document.getElementById('ambient-canvas');
@@ -1799,17 +2009,27 @@
     const cpuCtx = cpuCanvas.getContext('2d');
 
     const ch4Phone = document.getElementById('ch4-phone');
+    const ch4Aura = document.getElementById('ch4-aura');
+    const ch4Shield = document.getElementById('ch4-shield');
     const ch4Brain = document.getElementById('ch4-brain');
+    const brainScanline = document.getElementById('brain-scanline');
     const nfcDisc = document.getElementById('nfc-disc');
-    const lockFace = document.getElementById('lock-face');
-    const alertReal = document.getElementById('alert-real');
-    const lockRingArc = document.getElementById('lock-ring-arc');
-    const lockRipple1 = document.getElementById('lock-ripple-1');
-    const lockRipple2 = document.getElementById('lock-ripple-2');
-    const lockGlyph = document.getElementById('lock-glyph');
-    const lockLabel = document.getElementById('lock-label');
-    const lockFoot = document.getElementById('lock-foot');
-    const alStats = [0, 1, 2].map(i => document.getElementById('al-stat-' + i));
+    const alLayerTimed = document.getElementById('al-layer-timed');
+    const alLayerNfc = document.getElementById('al-layer-nfc');
+    const alLayerHome = document.getElementById('al-layer-home');
+    const alTimedArc = document.getElementById('al-timed-arc');
+    const alTimedDot = document.getElementById('al-timed-dot');
+    const alTimedNum = document.getElementById('al-timed-num');
+    const alTimedSub = document.getElementById('al-timed-sub');
+    const alRadRings = [0, 1, 2].map(i => document.getElementById('al-rad-' + i));
+    const alShocks = [0, 1].map(i => document.getElementById('al-shock-' + i));
+    const alHoldGroup = document.getElementById('al-hold-group');
+    const alHoldTimer = document.getElementById('al-hold-timer');
+    const alRescueHint = document.getElementById('al-rescue-hint');
+    const alHomeShimmer = document.getElementById('al-home-shimmer');
+    const alTapFlash = document.getElementById('al-tap-flash');
+    const alEntries = [...document.querySelectorAll('.alert-entry')];
+    const alSwatches = [...document.querySelectorAll('.alert-swatch')];
 
     const LISTEN_PHRASE = '"How\'s my laptop battery?"';
     const SPEAK_PHRASE = 'Laptop is at 79%, CPU cool at 39°C. All five services are online.';
@@ -1921,7 +2141,7 @@
 
       // Determine subtle target ambient tint matching active story/orb/bridge state
       let targetRGB = [34, 211, 238], fx = 0.5, fy = 0.52, strength = 0.14;
-      if (t < 0.70 || t > 9.25) {
+      if (t < 0.70 || t > 10.75) {
         // Multi-color aurora sweep for Hero & Finale
         targetRGB = [96, 120, 255]; fx = 0.5 + Math.sin(nowSec * 0.28) * 0.06; fy = 0.54; strength = 0.17;
       } else if (t < 4.25) {
@@ -1946,8 +2166,17 @@
       } else if (t < 8.35) {
         targetRGB = [230, 162, 69]; fx = w <= 900 ? 0.5 : 0.68; fy = 0.5; strength = 0.10;
       } else {
-        targetRGB = t > 8.90 ? [52, 211, 153] : [148, 163, 184];
-        fx = w <= 900 ? 0.5 : 0.33; fy = 0.5; strength = 0.12;
+        const alColors = {
+          timed: [94, 203, 164],
+          nfc_armed: [245, 158, 11],
+          nfc_hold: [52, 211, 153],
+          routines: [34, 211, 238],
+          brain: [56, 189, 248]
+        };
+        targetRGB = alColors[alertBeatKey] || [52, 211, 153];
+        fx = w <= 900 ? 0.5 : 0.32;
+        fy = w <= 900 ? 0.33 : 0.50;
+        strength = alertBeatKey === 'nfc_hold' ? 0.16 : 0.12;
       }
       const k = 1 - Math.exp(-dt * 4.5);
       for (let i = 0; i < 3; i++) ambRGB[i] = lerp(ambRGB[i], targetRGB[i], k);
@@ -1957,7 +2186,7 @@
       const rad = Math.max(w, h) * 0.58;
       const g = ambCtx.createRadialGradient(w * fx, h * fy, 0, w * fx, h * fy, rad);
       g.addColorStop(0, `rgba(${rc}, ${strength.toFixed(3)})`);
-      if (t < 0.70 || t > 9.25) {
+      if (t < 0.70 || t > 10.75) {
         // Extra subtle magenta ribbon on Hero/Finale for colored orb atmosphere
         const g2 = ambCtx.createRadialGradient(w * (0.42 + Math.cos(nowSec * 0.31) * 0.08), h * 0.48, 0, w * 0.45, h * 0.48, rad * 0.75);
         g2.addColorStop(0, 'rgba(236, 72, 153, 0.09)');
@@ -2838,9 +3067,18 @@ void main() {
       { inS: 0.56, inE: 0.76, outS: 4.18, outE: 4.34 },
       { inS: 4.46, inE: 4.66, outS: 7.22, outE: 7.36 },
       { inS: 7.48, inE: 7.66, outS: 8.24, outE: 8.38 },
-      { inS: 8.48, inE: 8.66, outS: 9.22, outE: 9.36 },
-      { inS: 9.46, inE: 9.66, outS: 99, outE: 99 }
+      { inS: 8.48, inE: 8.66, outS: 10.74, outE: 10.88 },
+      { inS: 10.98, inE: 11.18, outS: 99, outE: 99 }
     ];
+
+    const CH4_BEATS = [
+      { key: 'timed',     a: 8.50, b: 8.98 },
+      { key: 'nfc_armed', a: 8.98, b: 9.46 },
+      { key: 'nfc_hold',  a: 9.46, b: 9.94 },
+      { key: 'routines',  a: 9.94, b: 10.42 },
+      { key: 'brain',     a: 10.42, b: 10.90 }
+    ];
+    const AL_TIMED_CIRC = 2 * Math.PI * 220; // 1382.30
 
     function applyTextLines(chIdx, t, introP) {
       const w = CH_WIN[chIdx];
@@ -2896,8 +3134,8 @@ void main() {
       const r1 = ch1Phone.getBoundingClientRect(); ch1Phone.style.transform = prev1;
       const prev4 = ch4Phone.style.transform; ch4Phone.style.transform = 'none';
       const r4 = ch4Phone.getBoundingClientRect();
-      const rr = document.querySelector('.lock-ring-wrap').getBoundingClientRect();
-      const ringOffY = (rr.top + rr.height * 0.5) - (r4.top + r4.height * 0.5);
+      // Exact pixel-locked radar center on alert-kiosk-nfc.webp (y = 41.271% of inner phone screen height)
+      const ringOffY = (r4.height || (isMob ? 384 : 607)) * (0.41271 - 0.5);
       ch4Phone.style.transform = prev4;
       buildBridgeGeometry();
       const rb = bridgeStage.getBoundingClientRect();
@@ -2907,9 +3145,10 @@ void main() {
         heroScale: isMob ? 0.58 : clamp(Math.min(vw, vh) / 1000, 0.74, 0.92),
         p1W: r1.width || (isMob ? 186 : 294),
         p1H: r1.height || (isMob ? 413 : 653),
+        p4W: r4.width || (isMob ? 182 : 288),
         p1CX: r1.left + (r1.width || 294) * 0.5,
         p1CY: r1.top + (r1.height || 653) * 0.5,
-        ringOffY: Number.isFinite(ringOffY) ? ringOffY : 16,
+        ringOffY: Number.isFinite(ringOffY) ? ringOffY : -50,
         bridgeX: rb.left + brGeo.phone[0],
         bridgeY: rb.top + brGeo.phone[1],
         bridgeScale: isMob ? 0.105 : 0.155
@@ -2932,7 +3171,7 @@ void main() {
 
       // Desk background (Ch 0 & Ch 5)
       const desk0 = 1 - smoothstep(0.32, 0.70, t);
-      const desk5 = smoothstep(9.22, 9.64, t);
+      const desk5 = smoothstep(10.74, 11.16, t);
       deskBg.style.opacity = Math.max(desk0, desk5).toFixed(3);
       const breathe = prefersReduced ? 0 : Math.sin(nowSec * 0.45) * 0.012;
       deskBg.style.transform = `scale(${(1.02 + breathe + smoothstep(0, 0.7, t) * 0.04).toFixed(4)})`;
@@ -2945,8 +3184,8 @@ void main() {
         smoothstep(0.48, 0.64, t) * (1 - smoothstep(4.24, 4.42, t)),
         smoothstep(4.36, 4.54, t) * (1 - smoothstep(7.26, 7.42, t)),
         smoothstep(7.38, 7.56, t) * (1 - smoothstep(8.26, 8.42, t)),
-        smoothstep(8.38, 8.56, t) * (1 - smoothstep(9.24, 9.40, t)),
-        smoothstep(9.36, 9.60, t)
+        smoothstep(8.38, 8.56, t) * (1 - smoothstep(10.76, 10.92, t)),
+        smoothstep(10.88, 11.12, t)
       ];
       chapters.forEach((el, i) => {
         el.style.opacity = chVis[i].toFixed(3);
@@ -3103,14 +3342,14 @@ void main() {
         orbScale = lerp(phoneOrbScale, geo.bridgeScale, e);
         orbOp = 1 - smoothstep(7.16, 7.38, t);
         ringOp = 0;
-      } else if (t < 9.22) {
+      } else if (t < 10.74) {
         orbX = geo.heroX; orbY = geo.heroY; orbScale = 0.22; orbOp = 0; ringOp = 0;
       } else {
-        const e = easeOutCubic(smoothstep(9.24, 9.72, t));
+        const e = easeOutCubic(smoothstep(10.76, 11.24, t));
         orbX = geo.heroX;
         orbY = lerp(geo.heroY + 34, geo.heroY, e);
         orbScale = lerp(geo.heroScale * 0.54, geo.heroScale * 0.96, e);
-        orbOp = smoothstep(9.26, 9.58, t);
+        orbOp = smoothstep(10.78, 11.10, t);
         ringOp = orbOp * 0.86;
         ringScale = lerp(0.66, 0.98, e);
       }
@@ -3144,53 +3383,178 @@ void main() {
         drawCpuWave(nowSec, chVis[3]);
       }
 
-      // --- CHAPTER 4: KEVIN ALERT (Direct-Boot -> Dead-Center NFC -> Real App + Brain) ---
+      // --- CHAPTER 4: KEVIN ALERT (5 Real-UI Action-Animated Beats) ---
       if (chVis[4] > 0.005) {
-        const p4In = smoothstep(8.42, 8.72, t);
-        const nfcApproach = smoothstep(8.62, 8.86, t);
-        const unlocked = smoothstep(8.84, 8.90, t);
-        const realReveal = smoothstep(9.00, 9.14, t);
-        const brainReveal = smoothstep(9.06, 9.20, t);
+        let aIdx = 0;
+        for (let i = 0; i < CH4_BEATS.length; i++) if (t >= CH4_BEATS[i].a) aIdx = i;
+        if (aIdx !== alLastBeatIdx) { alLastBeatIdx = aIdx; alBeatEnterSec = nowSec; }
+        alertBeatKey = CH4_BEATS[aIdx].key;
+        const beatAge = Math.max(0, nowSec - alBeatEnterSec);
 
-        const p4ShiftX = isMob ? lerp(0, -geo.p1W * 0.34, brainReveal) : lerp(0, -104, brainReveal);
-        ch4Phone.style.transform = `translate3d(${p4ShiftX.toFixed(1)}px, ${lerp(48, 0, easeOutCubic(p4In)).toFixed(1)}px, 0) scale(${lerp(0.95, 1.0, easeOutCubic(p4In)) * lerp(1.0, 0.91, brainReveal)})`;
+        const p4In = smoothstep(8.42, 8.70, t);
+        const toNfc = smoothstep(8.92, 9.04, t);
+        const holdP = smoothstep(9.46, 9.60, t);
+        const toHome = smoothstep(9.88, 10.02, t);
+        const toBrain = smoothstep(10.36, 10.52, t);
 
-        const brX = isMob ? lerp(0, geo.p1W * 0.44, easeOutCubic(brainReveal)) : lerp(0, 174, easeOutCubic(brainReveal));
-        ch4Brain.style.opacity = (brainReveal * chVis[4]).toFixed(3);
-        ch4Brain.style.transform = `translate3d(${brX.toFixed(1)}px, ${lerp(24, 0, easeOutCubic(brainReveal)).toFixed(1)}px, 0) scale(${lerp(0.88, 0.96, easeOutCubic(brainReveal)).toFixed(4)}) rotate(${lerp(0, 2.0, brainReveal).toFixed(2)}deg)`;
+        // Layer crossfades (zero vertical jump between NFC Armed and Hold Release!)
+        const timedOp = 1 - toNfc;
+        const nfcOp = toNfc * (1 - toHome);
+        const homeOp = toHome;
+        alLayerTimed.style.opacity = timedOp.toFixed(3);
+        alLayerNfc.style.opacity = nfcOp.toFixed(3);
+        alLayerHome.style.opacity = homeOp.toFixed(3);
 
-        const nfcLeave = smoothstep(8.95, 9.08, t);
-        const arcX = isMob ? lerp(110, 0, easeOutCubic(nfcApproach)) : lerp(180, 0, easeOutCubic(nfcApproach));
-        const arcY = isMob
-          ? lerp(165, geo.ringOffY, easeOutCubic(nfcApproach)) - Math.sin(nfcApproach * Math.PI) * 28 + nfcLeave * 60
-          : lerp(195, geo.ringOffY, easeOutCubic(nfcApproach)) - Math.sin(nfcApproach * Math.PI) * 38 + nfcLeave * 72;
-        nfcDisc.style.opacity = (smoothstep(8.60, 8.70, t) * (1 - nfcLeave)).toFixed(3);
-        nfcDisc.style.transform = `translate3d(${(arcX + p4ShiftX).toFixed(1)}px, ${arcY.toFixed(1)}px, 0) scale(${(lerp(1.06, 0.80, easeOutCubic(nfcApproach)) * (1 - nfcLeave * 0.14)).toFixed(4)}) rotate(${lerp(18, 0, easeOutCubic(nfcApproach)).toFixed(2)}deg)`;
+        // Beat 0: Live Quick Timed Lock SVG progress arc + glowing leading dot + ticking countdown
+        if (timedOp > 0.01) {
+          const scrollFrac = smoothstep(8.52, 8.94, t);
+          const loopFrac = prefersReduced ? 0.18 : ((nowSec * 0.075) % 1);
+          const remainFrac = clamp(1 - (scrollFrac * 0.62 + loopFrac * 0.28), 0.06, 0.99);
+          const offset = AL_TIMED_CIRC * (1 - remainFrac);
+          alTimedArc.setAttribute('stroke-dashoffset', offset.toFixed(2));
+          const ang = -Math.PI / 2 + remainFrac * Math.PI * 2;
+          alTimedDot.setAttribute('cx', (449 + Math.cos(ang) * 220).toFixed(1));
+          alTimedDot.setAttribute('cy', (781 + Math.sin(ang) * 220).toFixed(1));
+          const secs = Math.max(1, Math.min(30, Math.round(remainFrac * 30)));
+          alTimedNum.textContent = `00:${String(secs).padStart(2, '0')}`;
+          alTimedSub.textContent = secs <= 5 ? 'RELEASING SOON' : 'PINNING ACTIVE';
+          alTimedSub.setAttribute('fill', secs <= 5 ? '#f59e0b' : '#5ecba4');
+        }
 
-        const isOk = unlocked > 0.45;
-        lockRingArc.setAttribute('stroke', isOk ? '#34d399' : (t > 8.58 ? 'rgba(245,158,11,0.55)' : 'rgba(255,255,255,0.18)'));
-        lockGlyph.style.color = isOk ? '#34d399' : (t > 8.58 ? '#f59e0b' : '#636b78');
-        lockGlyph.textContent = isOk ? 'OK' : (t > 8.66 ? 'NFC' : 'BOOT');
-        lockLabel.textContent = isOk ? 'Unlocked · Routine cleared' : 'Direct-Boot alarm armed';
-        lockFoot.textContent = isOk ? 'SHA-256 tag verified' : 'Survives reboot before PIN unlock';
-        lockFoot.style.color = isOk ? '#34d399' : '#636b78';
+        // Beat 1 & 2: Pixel-aligned concentric NFC radar waves + shockwave burst + live Releasing countdown
+        if (nfcOp > 0.01) {
+          const isHold = holdP > 0.5;
+          const radarCol = isHold ? '#34d399' : '#5ecba4';
+          alRadRings.forEach((c, i) => {
+            const p = prefersReduced ? (0.3 + i * 0.25) : ((nowSec * (isHold ? 0.68 : 0.44) + i / 3) % 1);
+            const r = lerp(142, 368, p);
+            const op = Math.sin(p * Math.PI) * (isHold ? 0.52 : 0.34);
+            c.setAttribute('r', r.toFixed(1));
+            c.setAttribute('stroke', radarCol);
+            c.setAttribute('opacity', op.toFixed(3));
+          });
 
-        const r1P = clamp((t - 8.84) / 0.22, 0, 1);
-        const r2P = clamp((t - 8.89) / 0.22, 0, 1);
-        lockRipple1.style.opacity = (Math.sin(r1P * Math.PI) * 0.88).toFixed(3);
-        lockRipple1.style.transform = `scale(${lerp(0.85, 2.15, easeOutCubic(r1P)).toFixed(3)})`;
-        lockRipple2.style.opacity = (Math.sin(r2P * Math.PI) * 0.56).toFixed(3);
-        lockRipple2.style.transform = `scale(${lerp(0.85, 2.55, easeOutCubic(r2P)).toFixed(3)})`;
+          // Dual emerald shockwave triggered at NFC tap impact (scroll OR live entry into beat 2)
+          const shBase = aIdx === 2 ? clamp(beatAge / 0.72, 0, 1) : 0;
+          const shScroll = clamp((t - 9.52) / 0.28, 0, 1);
+          const shP = Math.max(shBase, shScroll > 0 && shScroll < 1 ? shScroll : 0);
+          alShocks.forEach((s, i) => {
+            const sp = clamp((shP - i * 0.16) / 0.84, 0, 1);
+            s.setAttribute('r', lerp(128, 415, easeOutCubic(sp)).toFixed(1));
+            s.setAttribute('opacity', (sp > 0 && sp < 1 ? (1 - sp) * 0.90 : 0).toFixed(3));
+          });
 
-        lockFace.style.opacity = (1 - realReveal).toFixed(3);
-        alertReal.style.opacity = realReveal.toFixed(3);
+          // Live ticking "Releasing in 0m 59s" beneath "Any Tag"
+          const holdVis = smoothstep(9.52, 9.64, t);
+          alHoldGroup.setAttribute('opacity', holdVis.toFixed(3));
+          if (holdVis > 0.01) {
+            const elapsed = prefersReduced ? 0 : Math.floor((aIdx === 2 ? beatAge : 0) % 24);
+            const remS = Math.max(35, 59 - elapsed);
+            alHoldTimer.textContent = `Releasing in 0m ${String(remS).padStart(2, '0')}s`;
+          }
 
-        applyRow(alStats[0], smoothstep(8.54, 8.64, t), smoothstep(8.81, 8.86, t));
-        applyRow(alStats[1], smoothstep(8.87, 8.92, t), smoothstep(9.02, 9.07, t));
-        applyRow(alStats[2], smoothstep(9.07, 9.13, t), smoothstep(9.28, 9.36, t));
+          // Subtle breathing hint above footer rescue line while armed
+          const hintPulse = prefersReduced ? 0.72 : 0.56 + 0.30 * Math.sin(nowSec * 2.2);
+          alRescueHint.setAttribute('opacity', ((1 - holdVis) * hintPulse * nfcOp).toFixed(3));
+        }
+
+        // Physical haptic triple micro-tap on primary phone wrap on verified NFC tag hit
+        let hapticX = 0;
+        if (aIdx === 2 && beatAge < 0.42 && !prefersReduced) {
+          hapticX = Math.sin(beatAge * 52) * Math.exp(-beatAge * 7.5) * 6.5;
+        }
+
+        // Primary phone flash on tap impact
+        const flashP = aIdx === 2 ? clamp(1 - beatAge / 0.45, 0, 1) : 0;
+        const flashScroll = Math.sin(clamp((t - 9.52) / 0.16, 0, 1) * Math.PI);
+        alTapFlash.style.opacity = (Math.max(flashP * 0.55, flashScroll * 0.70) * nfcOp).toFixed(3);
+
+        // Beat 3 subtle shimmer across real Routines card
+        const homeShimOn = toHome * (1 - toBrain);
+        if (homeShimOn > 0.01) {
+          const sp = prefersReduced ? 0.35 : ((nowSec * 0.28) % 1);
+          alHomeShimmer.style.transform = `translate3d(0, ${lerp(-18, 410, sp).toFixed(1)}%, 0)`;
+          alHomeShimmer.style.opacity = (Math.sin(sp * Math.PI) * homeShimOn * 0.85).toFixed(3);
+        } else {
+          alHomeShimmer.style.opacity = '0';
+        }
+
+        // Depth choreography: phone shifts right for Shield peek (Beat 3), then left & dims as Brain steals focus (Beat 4)
+        const shieldReveal = smoothstep(9.96, 10.16, t) * (1 - smoothstep(10.34, 10.48, t));
+        const p4X = (isMob
+          ? lerp(0, geo.p4W * 0.24, shieldReveal) + lerp(0, -geo.p4W * 0.44, toBrain)
+          : lerp(0, 68, shieldReveal) + lerp(0, -158, toBrain)) + hapticX;
+        const p4Scale = lerp(0.95, 1.0, easeOutCubic(p4In)) * lerp(1.0, 0.94, shieldReveal) * lerp(1.0, 0.88, toBrain);
+        const p4Tilt = isMob ? 0 : lerp(4, -5, shieldReveal) + lerp(0, 9, toBrain);
+        ch4Phone.style.transform = isMob
+          ? `translate3d(${p4X.toFixed(1)}px, ${lerp(36, 0, easeOutCubic(p4In)).toFixed(1)}px, 0) scale(${p4Scale.toFixed(4)})`
+          : `translate3d(${p4X.toFixed(1)}px, ${lerp(46, 0, easeOutCubic(p4In)).toFixed(1)}px, 0) rotateY(${p4Tilt.toFixed(2)}deg) scale(${p4Scale.toFixed(4)})`;
+        ch4Phone.style.filter = toBrain > 0.02 ? `brightness(${lerp(1.0, 0.58, toBrain).toFixed(3)})` : 'none';
+        ch4Phone.style.zIndex = toBrain > 0.52 ? '5' : '8';
+
+        // Secondary Enforcement & Haptics card fans left behind phone on Beat 3
+        const shX = isMob ? lerp(0, -geo.p4W * 0.44, easeOutCubic(shieldReveal)) : lerp(-40, -172, easeOutCubic(shieldReveal));
+        ch4Shield.style.opacity = (shieldReveal * chVis[4]).toFixed(3);
+        ch4Shield.style.transform = isMob
+          ? `translate3d(${shX.toFixed(1)}px, ${lerp(18, 8, easeOutCubic(shieldReveal)).toFixed(1)}px, 0) scale(${lerp(0.86, 0.92, easeOutCubic(shieldReveal)).toFixed(4)})`
+          : `translate3d(${shX.toFixed(1)}px, ${lerp(22, 6, easeOutCubic(shieldReveal)).toFixed(1)}px, -24px) rotate(${lerp(0, -3.5, shieldReveal).toFixed(2)}deg) scale(${lerp(0.86, 0.94, easeOutCubic(shieldReveal)).toFixed(4)})`;
+
+        // Context Brain fans forward to spotlight on Beat 4 + activity stream scanline sweep
+        const brX = isMob ? lerp(0, geo.p4W * 0.34, easeOutCubic(toBrain)) : lerp(68, 128, easeOutCubic(toBrain));
+        ch4Brain.style.opacity = (toBrain * chVis[4]).toFixed(3);
+        ch4Brain.style.zIndex = toBrain > 0.52 ? '11' : '4';
+        ch4Brain.style.transform = isMob
+          ? `translate3d(${brX.toFixed(1)}px, ${lerp(20, 0, easeOutCubic(toBrain)).toFixed(1)}px, 0) scale(${lerp(0.88, 1.0, easeOutCubic(toBrain)).toFixed(4)})`
+          : `translate3d(${brX.toFixed(1)}px, ${lerp(28, 0, easeOutCubic(toBrain)).toFixed(1)}px, 0) rotateY(${lerp(-6, -2, toBrain).toFixed(2)}deg) rotate(${lerp(2.5, 0, toBrain).toFixed(2)}deg) scale(${lerp(0.88, 1.0, easeOutCubic(toBrain)).toFixed(4)})`;
+        if (toBrain > 0.05) {
+          const scP = prefersReduced ? 0.38 : ((nowSec * 0.30) % 1);
+          brainScanline.style.top = `${lerp(22, 86, scP).toFixed(1)}%`;
+          brainScanline.style.opacity = (Math.sin(scP * Math.PI) * toBrain * 0.95).toFixed(3);
+        } else {
+          brainScanline.style.opacity = '0';
+        }
+
+        // Physical ceramic NFC tag: parabolic approach -> hovers right (armed) -> dead-center tap (impact) -> lifts away
+        const nfcIn = smoothstep(8.98, 9.20, t);
+        const nfcTap = smoothstep(9.42, 9.56, t);
+        const nfcOut = smoothstep(9.64, 9.80, t);
+        const bobY = prefersReduced ? 0 : Math.sin(nowSec * 2.8) * 5.5 * (1 - nfcTap);
+        const restX = isMob ? geo.p4W * 0.50 : 170;
+        const restY = isMob ? geo.ringOffY + 14 : geo.ringOffY + 26;
+        const approachX = lerp(restX + 90, restX, easeOutCubic(nfcIn));
+        const approachY = lerp(restY + 110, restY, easeOutCubic(nfcIn)) - Math.sin(nfcIn * Math.PI) * 26;
+        const curNfcX = lerp(approachX, 0, easeOutCubic(nfcTap)) + p4X;
+        const curNfcY = lerp(approachY, geo.ringOffY, easeOutCubic(nfcTap)) + bobY - Math.sin(nfcTap * Math.PI) * 22 + nfcOut * 95;
+        const curNfcS = lerp(1.06, 0.94, easeOutCubic(nfcIn)) * lerp(1.0, 0.78, easeOutCubic(nfcTap)) * (1 - nfcOut * 0.16);
+        nfcDisc.style.opacity = (smoothstep(8.98, 9.08, t) * (1 - nfcOut)).toFixed(3);
+        nfcDisc.style.transform = `translate3d(${curNfcX.toFixed(1)}px, ${curNfcY.toFixed(1)}px, 0) scale(${curNfcS.toFixed(4)}) rotate(${(lerp(20, -6, easeOutCubic(nfcIn)) * (1 - nfcTap)).toFixed(2)}deg)`;
+
+        // Reactive soft aura behind phone
+        const auraMap = {
+          timed: '94, 203, 164',
+          nfc_armed: '245, 158, 11',
+          nfc_hold: '52, 211, 153',
+          routines: '34, 211, 238',
+          brain: '56, 189, 248'
+        };
+        const aRGB = auraMap[alertBeatKey] || '52, 211, 153';
+        const auraPulse = prefersReduced ? 1 : (1 + 0.06 * Math.sin(nowSec * 2.4));
+        ch4Aura.style.background = `radial-gradient(circle, rgba(${aRGB}, ${(alertBeatKey === 'nfc_hold' ? 0.30 : 0.21).toFixed(2)}) 0%, rgba(${aRGB}, 0.06) 44%, transparent 72%)`;
+        ch4Aura.style.transform = `translate3d(${(p4X * 0.35).toFixed(1)}px, 0, 0) scale(${auraPulse.toFixed(3)})`;
+        ch4Aura.style.opacity = chVis[4].toFixed(3);
+
+        // Right-side editorial entries + silent color swatches
+        CH4_BEATS.forEach((b, i) => {
+          const pIn = i === 0 ? smoothstep(b.a - 0.06, b.a + 0.08, t) : smoothstep(b.a, b.a + 0.08, t);
+          const pOut = smoothstep(b.b - 0.07, b.b, t);
+          applyRow(alEntries[i], pIn, pOut);
+          const isOn = t >= b.a && t < b.b && chVis[4] > 0.2;
+          alSwatches[i].classList.toggle('active', isOn);
+          alSwatches[i].style.boxShadow = isOn ? `0 0 10px ${alSwatches[i].style.background}` : 'none';
+        });
       }
 
-      lastRenderedCh = t < 0.5 ? 0 : (t < 4.35 ? 1 : (t < 7.35 ? 2 : (t < 8.35 ? 3 : (t < 9.35 ? 4 : 5))));
+      lastRenderedCh = t < 0.5 ? 0 : (t < 4.35 ? 1 : (t < 7.35 ? 2 : (t < 8.35 ? 3 : (t < 10.85 ? 4 : 5))));
     }
 
     // Input (silky 2-stage critically damped spring + gentler scroll-wheel sensitivity across all slides)
@@ -3262,6 +3626,7 @@ void main() {
           orbState,
           bridgeBeat: bridgeBeatKey,
           brDispatch: brDispatchMode,
+          alertBeat: alertBeatKey,
           pill: lastPillKey,
           speakPrinted: speakText.textContent,
           orbWebGL: Boolean(gl && glProg),
