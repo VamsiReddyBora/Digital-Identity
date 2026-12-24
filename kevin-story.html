@@ -3558,9 +3558,15 @@ void main() {
     }
 
     // Input (silky 2-stage critically damped spring + gentler scroll-wheel sensitivity across all slides)
+    const isEmbed = new URLSearchParams(window.location.search).get('embed') === '1';
+    let embedActive = true;
     function nudgeT(delta) { targetT = clamp(targetT + delta, 0, T_MAX); }
     window.addEventListener('wheel', e => {
       e.preventDefault();
+      if (isEmbed) {
+        window.parent.postMessage({ type: 'story:wheel', story: 'kevin', deltaY: e.deltaY, deltaMode: e.deltaMode }, '*');
+        return;
+      }
       const raw = e.deltaMode === 1 ? e.deltaY * 32
                 : e.deltaMode === 2 ? e.deltaY * window.innerHeight
                 : e.deltaY;
@@ -3572,17 +3578,52 @@ void main() {
     window.addEventListener('touchmove', e => {
       if (touchY === null || e.touches.length !== 1) return;
       const dy = touchY - e.touches[0].clientY; touchY = e.touches[0].clientY;
+      if (isEmbed) {
+        e.preventDefault();
+        window.parent.postMessage({ type: 'story:wheel', story: 'kevin', deltaY: dy * 2.2, deltaMode: 0 }, '*');
+        return;
+      }
       nudgeT(clamp(dy * 0.0030, -0.28, 0.28));
-    }, { passive: true });
+    }, { passive: !isEmbed });
     window.addEventListener('touchend', () => { touchY = null; }, { passive: true });
 
     window.addEventListener('keydown', e => {
+      if (isEmbed && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(e.key)) {
+        e.preventDefault();
+        const step = e.key === 'PageDown' ? 480 : e.key === 'PageUp' ? -480 : (e.key === 'ArrowUp' ? -240 : 240);
+        window.parent.postMessage({ type: 'story:wheel', story: 'kevin', deltaY: step, deltaMode: 0 }, '*');
+        return;
+      }
       if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); nudgeT(e.key === 'PageDown' ? 0.65 : 0.32); }
       else if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); nudgeT(e.key === 'PageUp' ? -0.65 : -0.32); }
       else if (e.key === 'Home') { e.preventDefault(); targetT = 0; }
       else if (e.key === 'End') { e.preventDefault(); targetT = T_MAX; }
     });
-    document.getElementById('back-top').addEventListener('click', () => { targetT = 0; });
+    document.getElementById('back-top').addEventListener('click', () => {
+      if (isEmbed) window.parent.postMessage({ type: 'story:replay', story: 'kevin' }, '*');
+      else targetT = 0;
+    });
+
+    if (isEmbed) {
+      window.addEventListener('message', ev => {
+        const d = ev.data;
+        if (!d || typeof d !== 'object') return;
+        if (d.type === 'story:set' && typeof d.t === 'number') {
+          targetT = clamp(d.t * T_MAX, 0, T_MAX);
+          if (d.instant) {
+            midT = targetT;
+            currentT = targetT;
+            const ns = performance.now() / 1000;
+            drawAmbientBg(0.016, ns, currentT);
+            drawOrb(0.016, ns);
+            renderScene(currentT, ns);
+          }
+        } else if (d.type === 'story:active') {
+          embedActive = Boolean(d.active);
+        }
+      });
+      window.parent.postMessage({ type: 'story:ready', story: 'kevin' }, '*');
+    }
 
     let resizeTimer;
     window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(measureLayout, 60); });
@@ -3590,6 +3631,10 @@ void main() {
     function tick(now) {
       const dt = clamp((now - lastNow) / 1000, 0.001, 0.05);
       lastNow = now;
+      if (isEmbed && !embedActive) {
+        requestAnimationFrame(tick);
+        return;
+      }
       if (prefersReduced) {
         midT = targetT;
         currentT = targetT;

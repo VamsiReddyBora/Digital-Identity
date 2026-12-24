@@ -981,7 +981,11 @@
         });
       };
 
-      let targetT = 0, currentT = 0;
+      const isEmbed = new URLSearchParams(window.location.search).get("embed") === "1";
+      const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let embedActive = true;
+      let targetT = 0, midT = 0, currentT = 0;
+      let lastFrameNow = performance.now();
       let mouseX = 0, mouseY = 0, tiltX = 0, tiltY = 0, skewVel = 0;
       let tl = null;
 
@@ -1126,11 +1130,30 @@
         syncLiveUI(currentT);
       };
 
-      const render = () => {
+      const render = (now = performance.now()) => {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameNow) / 1000));
+        lastFrameNow = now;
+        if (isEmbed && !embedActive) {
+          requestAnimationFrame(render);
+          return;
+        }
+        const prevT = currentT;
+        if (prefersReduced) {
+          midT = targetT;
+          currentT = targetT;
+        } else {
+          // Two cascaded exponential stages = smooth critically damped spring (zero frame-1 snap, zero overshoot)
+          const k = 1 - Math.exp(-dt / 0.095);
+          midT += (targetT - midT) * k;
+          currentT += (midT - currentT) * k;
+          if (Math.abs(targetT - currentT) < 0.00035 && Math.abs(targetT - midT) < 0.00035) {
+            midT = targetT;
+            currentT = targetT;
+          }
+        }
         const diff = targetT - currentT;
-        scrollVel = diff;
-        if (Math.abs(diff) > 0.00025 && tl) {
-          currentT += diff * 0.062;
+        scrollVel = (currentT - prevT) / dt * 0.016;
+        if (Math.abs(currentT - prevT) > 0.00001 && tl) {
           tl.time(currentT, true);
           syncLiveUI(currentT);
         }
@@ -1188,10 +1211,19 @@
         stage.style.setProperty("--glare-y", `${(ny * 100).toFixed(1)}%`);
       }, { passive: true });
 
+      const clampT = (v) => Math.max(0, Math.min(MAX_T, v));
+      const nudgeT = (d) => { targetT = clampT(targetT + d); };
+
       window.addEventListener("wheel", (e) => {
         e.preventDefault();
-        const delta = Math.max(-150, Math.min(150, e.deltaY)) * 0.00092;
-        targetT = Math.max(0, Math.min(MAX_T, targetT + delta));
+        if (isEmbed) {
+          window.parent.postMessage({ type: "story:wheel", story: "macrobite", deltaY: e.deltaY, deltaMode: e.deltaMode }, "*");
+          return;
+        }
+        const raw = e.deltaMode === 1 ? e.deltaY * 32
+                  : e.deltaMode === 2 ? e.deltaY * window.innerHeight
+                  : e.deltaY;
+        nudgeT(Math.max(-0.26, Math.min(0.26, raw * 0.00115)));
       }, { passive: false });
 
       let touchY = null;
@@ -1203,24 +1235,78 @@
         e.preventDefault();
         const dy = touchY - e.touches[0].clientY;
         touchY = e.touches[0].clientY;
-        targetT = Math.max(0, Math.min(MAX_T, targetT + dy * 0.0032));
+        if (isEmbed) {
+          window.parent.postMessage({ type: "story:wheel", story: "macrobite", deltaY: dy * 2.2, deltaMode: 0 }, "*");
+          return;
+        }
+        nudgeT(Math.max(-0.28, Math.min(0.28, dy * 0.0030)));
       }, { passive: false });
       window.addEventListener("touchend", () => { touchY = null; });
 
       const btnReplay = document.getElementById("btn-replay");
       if (btnReplay) {
-        btnReplay.addEventListener("click", () => { targetT = 0; });
+        btnReplay.addEventListener("click", () => {
+          if (isEmbed) window.parent.postMessage({ type: "story:replay", story: "macrobite" }, "*");
+          else targetT = 0;
+        });
       }
 
       window.addEventListener("keydown", (e) => {
-        if (e.key === "ArrowDown" || e.key === "ArrowRight" || e.key === " ") {
+        if (isEmbed && ["ArrowDown", "ArrowUp", "PageDown", "PageUp", " "].includes(e.key)) {
           e.preventDefault();
-          targetT = Math.min(MAX_T, Math.round(targetT) + 1);
-        } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+          const step = e.key === "PageDown" ? 480 : e.key === "PageUp" ? -480 : (e.key === "ArrowUp" ? -240 : 240);
+          window.parent.postMessage({ type: "story:wheel", story: "macrobite", deltaY: step, deltaMode: 0 }, "*");
+          return;
+        }
+        if (["ArrowDown", "PageDown", " "].includes(e.key)) {
           e.preventDefault();
-          targetT = Math.max(0, Math.round(targetT) - 1);
+          nudgeT(e.key === "PageDown" ? 0.65 : 0.32);
+        } else if (["ArrowUp", "PageUp"].includes(e.key)) {
+          e.preventDefault();
+          nudgeT(e.key === "PageUp" ? -0.65 : -0.32);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          targetT = 0;
+        } else if (e.key === "End") {
+          e.preventDefault();
+          targetT = MAX_T;
         }
       });
+
+      if (isEmbed) {
+        window.addEventListener("message", (ev) => {
+          const d = ev.data;
+          if (!d || typeof d !== "object") return;
+          if (d.type === "story:set" && typeof d.t === "number") {
+            targetT = clampT(d.t * MAX_T);
+            if (d.instant) {
+              midT = targetT;
+              currentT = targetT;
+              if (tl) tl.time(currentT, true);
+              syncLiveUI(currentT);
+            }
+          } else if (d.type === "story:active") {
+            embedActive = Boolean(d.active);
+          }
+        });
+        window.parent.postMessage({ type: "story:ready", story: "macrobite" }, "*");
+      }
+
+      window.__MACROBITE__ = {
+        setT(val, instant = true) {
+          targetT = clampT(val);
+          if (instant) { midT = targetT; currentT = targetT; if (tl) tl.time(currentT, true); syncLiveUI(currentT); }
+          return this.state();
+        },
+        state() {
+          return {
+            targetT: Number(targetT.toFixed(4)),
+            currentT: Number(currentT.toFixed(4)),
+            activeIdx: Math.max(0, Math.min(MAX_T, Math.round(currentT))),
+            embed: isEmbed
+          };
+        }
+      };
     })();
   </script>
 </body>

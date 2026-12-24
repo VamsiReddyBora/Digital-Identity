@@ -19,10 +19,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=13">
+  <link rel="stylesheet" href="css/style.css?v=16">
 </head>
 <body>
   <div class="bg-grid" aria-hidden="true"></div>
+  <div class="story-theme-layer" id="story-theme-layer" aria-hidden="true"></div>
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 
   <!-- Minimal Solid Navigation Pill -->
@@ -104,6 +105,60 @@
         -->
       </div>
       <div class="scroll-cue mono" aria-hidden="true">Scroll</div>
+    </section>
+
+    <!-- Integrated Interactive Flagship Stories: MacroBite -> Bingo -> Kevin Ecosystem -->
+    <div class="stories-flow" id="stories">
+      <section class="story-runway story-runway--macrobite" id="story-macrobite" data-story="macrobite" aria-label="MacroBite interactive story">
+        <div class="story-sticky">
+          <div class="story-stage-veil">
+            <iframe class="story-frame" src="macrobite-story.html?embed=1" data-story-frame="macrobite" title="MacroBite Scrollytelling" loading="eager" allow="autoplay"></iframe>
+          </div>
+        </div>
+      </section>
+
+      <section class="story-runway story-runway--bingo" id="story-bingo" data-story="bingo" aria-label="Bingo interactive story">
+        <div class="story-sticky">
+          <div class="story-stage-veil">
+            <iframe class="story-frame" src="bingo-story.html?embed=1" data-story-frame="bingo" title="Bingo Scrollytelling" loading="eager" allow="autoplay"></iframe>
+          </div>
+        </div>
+      </section>
+
+      <section class="story-runway story-runway--kevin" id="story-kevin" data-story="kevin" aria-label="Kevin Ecosystem interactive story">
+        <div class="story-sticky">
+          <div class="story-stage-veil">
+            <iframe class="story-frame" src="kevin-story.html?embed=1" data-story-frame="kevin" title="Kevin Ecosystem Scrollytelling" loading="eager" allow="autoplay"></iframe>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="story-exit-cushion" aria-hidden="true"></div>
+
+    <!-- Remaining Projects Showcase -->
+    <section class="section" id="projects">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow mono">Selected Work</div>
+            <h2 class="kinetic-heading">Hardware, systems &amp; <span class="serif grad-accent">mobile</span> builds.</h2>
+          </div>
+          <p class="section-sub">The remaining builds beyond MacroBite, Bingo, and the Kevin ecosystem above. Click any card for its full System Dossier.</p>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-pills" role="group" aria-label="Filter projects">
+            <button type="button" class="filter-btn is-active" data-filter="all">All (<span data-count="all">5</span>)</button>
+            <button type="button" class="filter-btn" data-filter="embedded">Embedded &amp; FPGA (<span data-count="embedded">3</span>)</button>
+            <button type="button" class="filter-btn" data-filter="systems">Linux &amp; Systems (<span data-count="systems">1</span>)</button>
+            <button type="button" class="filter-btn" data-filter="android">Android (<span data-count="android">1</span>)</button>
+          </div>
+          <span class="projects-count mono" id="projects-count">Showing 5 of 5 remaining systems</span>
+        </div>
+
+        <div class="projects-grid" id="projects-grid"></div>
+      </div>
     </section>
 
     <!-- Full-Bleed Kinetic Tech Marquee -->
@@ -242,31 +297,6 @@
       </div>
     </section>
 
-    <!-- Projects Showcase -->
-    <section class="section" id="projects">
-      <div class="container">
-        <div class="section-head reveal">
-          <div>
-            <div class="eyebrow mono">Selected Work</div>
-            <h2 class="kinetic-heading">Hardware, systems &amp; <span class="serif grad-accent">mobile</span> builds.</h2>
-          </div>
-          <p class="section-sub">Hover for telemetry scanline; click any card to open its full System Dossier.</p>
-        </div>
-
-        <div class="filter-bar">
-          <div class="filter-pills" role="group" aria-label="Filter projects">
-            <button type="button" class="filter-btn is-active" data-filter="all">All (<span data-count="all">10</span>)</button>
-            <button type="button" class="filter-btn" data-filter="embedded">Embedded &amp; FPGA (<span data-count="embedded">3</span>)</button>
-            <button type="button" class="filter-btn" data-filter="systems">Linux &amp; Systems (<span data-count="systems">2</span>)</button>
-            <button type="button" class="filter-btn" data-filter="android">Android (<span data-count="android">5</span>)</button>
-          </div>
-          <span class="projects-count mono" id="projects-count">Showing 10 of 10 systems</span>
-        </div>
-
-        <div class="projects-grid" id="projects-grid"></div>
-      </div>
-    </section>
-
     <!-- About & Experience -->
     <section class="section" id="about">
       <div class="container">
@@ -363,6 +393,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js"></script>
   <script defer src="js/projects-data.js?v=1"></script>
   <script defer src="js/hero-3d.js?v=2"></script>
-  <script defer src="js/main.js?v=13"></script>
+  <script defer src="js/main.js?v=14"></script>
+  <script defer src="js/stories-bridge.js?v=3"></script>
 </body>
 </html>

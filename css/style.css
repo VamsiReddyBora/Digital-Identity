@@ -75,7 +75,7 @@ html {
   color: var(--ink);
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
   scrollbar-width: thin;
   scrollbar-color: var(--scroll-thumb) var(--scroll-track);
 }
@@ -94,8 +94,131 @@ body {
     var(--bg);
   color: var(--ink);
   line-height: 1.6;
-  overflow-x: hidden;
+  overflow-x: clip;
   transition: background-color 360ms var(--ease-soft), color 360ms var(--ease-soft);
+}
+
+/* ==========================================================================
+   Seamless Full-Viewport Story Runways & Cross-Theme Dissolve Layer
+   ========================================================================== */
+.story-theme-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  opacity: 0;
+  background: #080503;
+  will-change: opacity;
+}
+
+.stories-flow {
+  position: relative;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.story-runway {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
+.story-runway--macrobite { height: calc(100svh + 3800px); margin-bottom: 14vh; }
+.story-runway--bingo     { height: calc(100svh + 3800px); margin-bottom: 14vh; }
+.story-runway--kevin     { height: calc(100svh + 7400px); }
+
+.story-sticky {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.story-stage-veil {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: center center;
+  will-change: opacity, transform;
+}
+
+.story-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+
+/* Clean exit breath from Kevin Obsidian -> native Light/Dark Projects */
+.story-exit-cushion {
+  height: 24vh;
+  pointer-events: none;
+}
+
+/* Hide project-card FX picker cleanly & keep nav pill razor-crisp inside dark stories */
+html.in-story .fx-picker {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-6px);
+}
+.fx-picker {
+  transition: opacity 280ms ease, transform 280ms ease;
+}
+html.in-story .nav-pill,
+html[data-theme="light"].in-story .nav-pill,
+html[data-theme="dark"].in-story .nav-pill {
+  background: rgba(10, 11, 15, 0.78);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f1f5f9;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+}
+html.in-story .nav-thumb,
+html[data-theme="light"].in-story .nav-thumb,
+html[data-theme="dark"].in-story .nav-thumb {
+  background: #f1f5f9;
+}
+html.in-story .nav-pill a,
+html[data-theme="light"].in-story .nav-pill a {
+  color: rgba(241, 245, 249, 0.74);
+}
+html.in-story .nav-pill a.is-active,
+html.in-story .nav-pill a.is-lit,
+html[data-theme="light"].in-story .nav-pill a.is-active,
+html[data-theme="light"].in-story .nav-pill a.is-lit {
+  color: #050609;
+}
+html.in-story .nav-pill a.is-dim,
+html[data-theme="light"].in-story .nav-pill a.is-dim {
+  color: rgba(241, 245, 249, 0.74);
+}
+html.in-story .nav-theme,
+html[data-theme="light"].in-story .nav-theme {
+  color: rgba(241, 245, 249, 0.84);
+}
+html.in-story .nav-theme:hover,
+html[data-theme="light"].in-story .nav-theme:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.10);
+}
+html.in-story .bg-grid {
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+.bg-grid {
+  transition: opacity 320ms ease;
+}
+@media (max-width: 900px) {
+  .story-runway--macrobite { height: calc(100svh + 3000px); margin-bottom: 12vh; }
+  .story-runway--bingo     { height: calc(100svh + 3000px); margin-bottom: 12vh; }
+  .story-runway--kevin     { height: calc(100svh + 5800px); }
+  .story-exit-cushion      { height: 22vh; }
 }
 
 body.drawer-open { overflow: hidden; }

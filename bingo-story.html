@@ -2744,7 +2744,10 @@
         statRate: document.getElementById("stat-rate")
       };
 
+      const isEmbed = new URLSearchParams(window.location.search).get("embed") === "1";
+      let embedActive = true;
       let targetT = 0;
+      let midT = 0;
       let currentT = 0;
       let lastArenaTileScrubbed = false;
       let lastHeroTilesScrubbed = false;
@@ -2754,15 +2757,8 @@
       let isScrubbing = false;
 
       function scheduleSoftSnap() {
+        // Gentle free-scrolling enabled (2-stage critically damped spring replaces forced snap jumps)
         clearTimeout(snapTimer);
-        snapTimer = setTimeout(() => {
-          if (draggingSeam) return;
-          const nearest = Math.round(targetT);
-          const dist = Math.abs(targetT - nearest);
-          if (dist > 0.03) {
-            targetT = nearest;
-          }
-        }, 620);
       }
 
       function renderAt(t) {
@@ -2991,23 +2987,38 @@
         }
       }
 
-      // Delta-time normalized 60/120/144Hz-consistent loop (zero speed shifts!)
+      // Delta-time normalized 2-stage critically damped spring (identical feel to Kevin & MacroBite)
       let rafTick = 0;
       let lastLoopNow = performance.now();
+      const clampT = (v) => Math.max(0, Math.min(MAX_T, v));
+      const nudgeT = (d) => { targetT = clampT(targetT + d); };
       function loop(now) {
         const dt = Math.min(0.05, Math.max(0.001, (now - lastLoopNow) / 1000));
         lastLoopNow = now;
+        if (isEmbed && !embedActive) {
+          rafTick = requestAnimationFrame(loop);
+          return;
+        }
+        const prevT = currentT;
+        if (prefersReduced()) {
+          midT = targetT;
+          currentT = targetT;
+        } else {
+          const k = 1 - Math.exp(-dt / 0.095);
+          midT += (targetT - midT) * k;
+          currentT += (midT - currentT) * k;
+          if (Math.abs(targetT - currentT) < 0.00035 && Math.abs(targetT - midT) < 0.00035) {
+            midT = targetT;
+            currentT = targetT;
+          }
+        }
         const diff = targetT - currentT;
-        const moving = Math.abs(diff) > 0.0005;
         const scrubbingNow = Math.abs(diff) > 0.004;
         if (scrubbingNow !== isScrubbing) {
           isScrubbing = scrubbingNow;
           document.body.classList.toggle("is-scrubbing", scrubbingNow);
         }
-        if (moving) {
-          const k = prefersReduced() ? 1 : (1 - Math.exp(-9.5 * dt));
-          currentT += diff * k;
-          if (Math.abs(targetT - currentT) <= 0.0005) currentT = targetT;
+        if (Math.abs(currentT - prevT) > 0.00001) {
           renderAt(currentT);
         }
         drawTopoFrame(now);
@@ -3018,16 +3029,18 @@
       window.addEventListener("wheel", (e) => {
         e.preventDefault();
         stopIntroNudge();
-        let rawY = e.deltaY;
-        if (e.deltaMode === 1) rawY *= 32;
-        else if (e.deltaMode === 2) rawY *= window.innerHeight * 0.85;
-        const delta = Math.max(-160, Math.min(160, rawY)) * 0.00145;
-        targetT = Math.max(0, Math.min(MAX_T, targetT + delta));
-        scheduleSoftSnap();
+        if (isEmbed) {
+          window.parent.postMessage({ type: "story:wheel", story: "bingo", deltaY: e.deltaY, deltaMode: e.deltaMode }, "*");
+          return;
+        }
+        const rawY = e.deltaMode === 1 ? e.deltaY * 32
+                   : e.deltaMode === 2 ? e.deltaY * window.innerHeight
+                   : e.deltaY;
+        nudgeT(Math.max(-0.26, Math.min(0.26, rawY * 0.00115)));
       }, { passive: false });
 
-      // Smooth native-feeling mobile touch scrolling + light momentum flick (6px tap dead-zone)
-      let touchY = null, touchStartY = 0, touchMoved = false, touchLastTime = 0, touchVel = 0, touchStartedControl = false;
+      // Smooth native-feeling mobile touch scrolling (keeps interactive seam & latency drags intact!)
+      let touchY = null, touchStartY = 0, touchMoved = false, touchStartedControl = false;
       window.addEventListener("touchstart", (e) => {
         if (e.touches.length !== 1) return;
         if (e.target.closest("#razor-knob, #latency-svg")) {
@@ -3038,8 +3051,6 @@
         touchStartedControl = false;
         touchStartY = touchY = e.touches[0].clientY;
         touchMoved = false;
-        touchLastTime = performance.now();
-        touchVel = 0;
         clearTimeout(snapTimer);
         stopIntroNudge();
       }, { passive: true });
@@ -3048,36 +3059,35 @@
         const curY = e.touches[0].clientY;
         if (!touchMoved && Math.abs(touchStartY - curY) < 6) return;
         touchMoved = true;
-        const now = performance.now();
         const dy = touchY - curY;
         if (Math.abs(dy) < 0.5) return;
         e.preventDefault();
-        const dtMs = Math.max(8, now - touchLastTime);
-        touchVel = (touchVel * 0.45) + ((dy / dtMs) * 0.55);
         touchY = curY;
-        touchLastTime = now;
-        targetT = Math.max(0, Math.min(MAX_T, targetT + dy * 0.0038));
+        if (isEmbed) {
+          window.parent.postMessage({ type: "story:wheel", story: "bingo", deltaY: dy * 2.2, deltaMode: 0 }, "*");
+          return;
+        }
+        nudgeT(Math.max(-0.28, Math.min(0.28, dy * 0.0030)));
       }, { passive: false });
       window.addEventListener("touchend", () => {
-        if (!touchStartedControl && touchMoved) {
-          // Gentle release momentum so phone flicks glide cleanly to the next slide
-          const flick = Math.max(-0.55, Math.min(0.55, touchVel * 0.42));
-          targetT = Math.max(0, Math.min(MAX_T, targetT + flick));
-          scheduleSoftSnap();
-        }
         touchY = null;
         touchMoved = false;
-        touchVel = 0;
         touchStartedControl = false;
       });
 
       window.addEventListener("keydown", (e) => {
-        if (["ArrowDown", "ArrowRight", "PageDown", " "].includes(e.key)) {
+        if (isEmbed && ["ArrowDown", "ArrowUp", "PageDown", "PageUp", " "].includes(e.key)) {
+          e.preventDefault();
+          const step = e.key === "PageDown" ? 480 : e.key === "PageUp" ? -480 : (e.key === "ArrowUp" ? -240 : 240);
+          window.parent.postMessage({ type: "story:wheel", story: "bingo", deltaY: step, deltaMode: 0 }, "*");
+          return;
+        }
+        if (["ArrowDown", "PageDown", " "].includes(e.key)) {
           e.preventDefault(); stopIntroNudge(); clearTimeout(snapTimer);
-          targetT = Math.min(MAX_T, Math.round(targetT) + 1);
-        } else if (["ArrowUp", "ArrowLeft", "PageUp"].includes(e.key)) {
+          nudgeT(e.key === "PageDown" ? 0.65 : 0.32);
+        } else if (["ArrowUp", "PageUp"].includes(e.key)) {
           e.preventDefault(); stopIntroNudge(); clearTimeout(snapTimer);
-          targetT = Math.max(0, Math.round(targetT) - 1);
+          nudgeT(e.key === "PageUp" ? -0.65 : -0.32);
         } else if (e.key === "Home") {
           e.preventDefault(); clearTimeout(snapTimer); targetT = 0;
         } else if (e.key === "End") {
@@ -3088,20 +3098,42 @@
       beatDots.forEach((dot) => {
         dot.addEventListener("click", () => {
           stopIntroNudge(); clearTimeout(snapTimer);
-          targetT = Number(dot.dataset.jump);
-          playTone(460 + targetT * 45, 0.04, "sine", 0.03);
+          const j = Number(dot.dataset.jump);
+          if (isEmbed) window.parent.postMessage({ type: "story:jump", story: "bingo", t: j / MAX_T }, "*");
+          else targetT = j;
+          playTone(460 + j * 45, 0.04, "sine", 0.03);
         });
       });
       document.getElementById("btn-replay").addEventListener("click", () => {
         clearTimeout(snapTimer);
-        targetT = 0;
+        if (isEmbed) window.parent.postMessage({ type: "story:replay", story: "bingo" }, "*");
+        else targetT = 0;
         playTone(540, 0.05, "triangle", 0.04);
       });
 
+      if (isEmbed) {
+        window.addEventListener("message", (ev) => {
+          const d = ev.data;
+          if (!d || typeof d !== "object") return;
+          if (d.type === "story:set" && typeof d.t === "number") {
+            targetT = clampT(d.t * MAX_T);
+            if (d.instant) {
+              midT = targetT;
+              currentT = targetT;
+              renderAt(currentT);
+            }
+          } else if (d.type === "story:active") {
+            embedActive = Boolean(d.active);
+          }
+        });
+        window.parent.postMessage({ type: "story:ready", story: "bingo" }, "*");
+      }
+
       // Expose tiny read-only jump helper strictly for automated verification (zero side effects)
       window.__bingoStage = {
-        jump: (t) => { clearTimeout(snapTimer); stopIntroNudge(); targetT = currentT = Math.max(0, Math.min(MAX_T, t)); renderAt(currentT); },
-        get: () => ({ targetT, currentT, activeIdx: lastActiveIdx })
+        jump: (t) => { clearTimeout(snapTimer); stopIntroNudge(); targetT = midT = currentT = clampT(t); renderAt(currentT); },
+        setT: (t, instant = true) => { targetT = clampT(t); if (instant) { midT = currentT = targetT; renderAt(currentT); } return { targetT, currentT, activeIdx: lastActiveIdx }; },
+        get: () => ({ targetT: Number(targetT.toFixed(4)), currentT: Number(currentT.toFixed(4)), activeIdx: lastActiveIdx, embed: isEmbed })
       };
 
       // Clear inline CTA transform once fully settled on finale so :hover lifts crisply

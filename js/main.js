@@ -271,10 +271,13 @@
   let activeFilter = "all";
   let activeStack = null;
 
+  const STORY_IDS = new Set(["macrobite", "bingo", "kevin-orb", "kevin-control", "kevin-alert"]);
+  const gridProjects = projects.filter((p) => !STORY_IDS.has(p.id));
+
   function updateCounts() {
     document.querySelectorAll("[data-count]").forEach((el) => {
       const key = el.getAttribute("data-count");
-      el.textContent = String(key === "all" ? projects.length : projects.filter((p) => p.category === key).length);
+      el.textContent = String(key === "all" ? gridProjects.length : gridProjects.filter((p) => p.category === key).length);
     });
   }
 
@@ -546,14 +549,14 @@
 
   function renderProjects() {
     if (!grid) return;
-    const filtered = projects.filter((p) => {
+    const filtered = gridProjects.filter((p) => {
       if (activeStack) return (p.stackKeys || []).includes(activeStack);
       return activeFilter === "all" || p.category === activeFilter;
     });
     if (countLabel) {
       countLabel.textContent = activeStack
         ? `Showing ${filtered.length} matching "${activeStack}"`
-        : `Showing ${filtered.length} of ${projects.length} systems`;
+        : `Showing ${filtered.length} of ${gridProjects.length} remaining systems`;
     }
     grid.innerHTML = filtered
       .map(
@@ -808,9 +811,10 @@
   const navPill = document.getElementById("nav-pill");
   const navThumb = document.getElementById("nav-thumb");
   const navItems = navPill ? Array.from(navPill.querySelectorAll("a[data-nav]")) : [];
-  const spySections = ["architecture", "projects", "about", "contact"]
+  const spySections = ["projects", "architecture", "about", "contact"]
     .map((id) => document.getElementById(id))
-    .filter(Boolean);
+    .filter(Boolean)
+    .sort((a, b) => a.offsetTop - b.offsetTop);
 
   let activeId = "top";
   let hoveredItem = null;
@@ -931,6 +935,7 @@
     if (finePointer && typeof window.Lenis === "function") {
       try {
         const lenis = new window.Lenis({ duration: 1.0, smoothWheel: true });
+        window.__diLenis = lenis;
         if (window.gsap && window.ScrollTrigger) {
           lenis.on("scroll", window.ScrollTrigger.update);
           window.gsap.ticker.add((time) => lenis.raf(time * 1000));
