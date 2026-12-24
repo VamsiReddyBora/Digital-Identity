@@ -836,38 +836,165 @@
     }
 
     /* ============================================================
-       CHAPTER 2 — THE BRIDGE (Open Optical Signal Bus + Details)
+       CHAPTER 2 — THE BRIDGE (Living Optical Signal Stage + 5 Beats)
        ============================================================ */
     .ch2-layout {
       position: absolute;
       inset: 0;
       max-width: 1280px;
       margin: 0 auto;
-      padding: clamp(56px, 9vh, 108px) clamp(28px, 6vw, 88px);
+      padding: clamp(44px, 7vh, 84px) clamp(28px, 6vw, 88px);
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: clamp(32px, 5vh, 56px);
+      gap: clamp(20px, 3.4vh, 36px);
     }
-    .ch2-copy { max-width: 600px; }
-    .ch2-copy h2 { font-size: clamp(38px, 4.8vw, 70px); margin-bottom: 16px; }
-    .bridge-stage { position: relative; width: 100%; max-width: 1120px; }
-    .bridge-svg { width: 100%; height: auto; display: block; overflow: visible; }
-    .bridge-caption-wrap { position: relative; height: 42px; overflow: hidden; margin-top: 22px; }
-    .bridge-caption {
+    .ch2-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+    .ch2-copy { max-width: 560px; }
+    .ch2-copy h2 { font-size: clamp(36px, 4.4vw, 64px); margin-bottom: 12px; }
+    .ch2-copy .subcopy { max-width: 500px; }
+
+    .bridge-stage {
+      position: relative;
+      width: 100%;
+      max-width: 1120px;
+      height: clamp(270px, 38vh, 340px);
+      margin: 0 auto;
+    }
+    #bridge-canvas {
       position: absolute;
-      left: 0;
-      top: 0;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+    .br-lbl {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+      white-space: nowrap;
       font-family: var(--mono);
-      font-size: 12px;
-      line-height: 1.6;
+      text-shadow: 0 2px 12px rgba(7, 8, 10, 0.92), 0 0 4px rgba(7, 8, 10, 0.85);
+      transition: opacity 0.25s ease;
+    }
+    .br-lbl-name {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.11em;
       color: var(--ink-2);
-      letter-spacing: 0.02em;
+    }
+    .br-lbl-meta {
+      display: block;
+      margin-top: 2px;
+      font-size: 9.5px;
+      letter-spacing: 0.06em;
+      color: var(--ink-3);
+      font-variant-numeric: tabular-nums;
+    }
+    .br-node-lbl {
+      position: absolute;
+      transform: translate(-50%, 0);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--ink-3);
+      pointer-events: none;
+      white-space: nowrap;
+      text-shadow: 0 2px 10px rgba(7, 8, 10, 0.9);
+    }
+
+    .ch2-footer {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .ch2-story-col { min-width: 0; flex: 1 1 420px; }
+    .br-story-box { position: relative; height: 96px; }
+    .br-entry {
+      position: absolute;
+      left: 0; right: 0; top: 0;
       will-change: transform, opacity;
     }
-    .bridge-caption strong { font-weight: 500; color: var(--ink); }
-    .bridge-caption .ok { color: var(--emerald); }
-    .bridge-caption .warn { color: var(--amber); }
+    .br-entry-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 5px;
+      letter-spacing: -0.015em;
+    }
+    .br-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .br-entry-detail {
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: var(--ink-2);
+      margin-bottom: 6px;
+      max-width: 620px;
+    }
+    .br-entry-spec {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.05em;
+      color: var(--ink-3);
+    }
+    .br-swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .br-swatch {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      opacity: 0.28;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+    .br-swatch.active {
+      opacity: 1;
+      transform: scale(1.5);
+    }
+    .br-telemetry {
+      display: flex;
+      gap: clamp(22px, 3.2vw, 44px);
+      flex-shrink: 0;
+      padding-bottom: 4px;
+    }
+    .br-stat-k {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .br-stat-v {
+      font-family: var(--mono);
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      transition: color 0.18s ease;
+    }
 
     /* ============================================================
        CHAPTER 3 — KEVIN CONTROL (Borderless Terminal + Real Phone)
@@ -1061,10 +1188,27 @@
       .hello-pill-label { font-size: 8px; }
       .cam-hole { width: 7px; height: 7px; top: 8px; }
 
-      .ch2-layout { padding: 34px 20px; gap: 26px; align-items: center; text-align: center; }
+      .ch2-layout { padding: 24px 18px; gap: 14px; align-items: center; text-align: center; }
+      .ch2-head { justify-content: center; }
       .ch2-copy { max-width: 340px; }
-      .bridge-caption-wrap { width: 100%; height: 48px; }
-      .bridge-caption { left: 0; right: 0; text-align: center; font-size: 10.5px; }
+      .ch2-copy .subcopy { font-size: 12.2px; line-height: 1.45; margin: 0 auto; }
+      .bridge-stage { width: 100%; max-width: 350px; height: 268px; }
+      .br-lbl-name { font-size: 8.8px; letter-spacing: 0.07em; }
+      .br-lbl-meta { font-size: 7.8px; letter-spacing: 0.03em; margin-top: 1px; }
+      .br-node-lbl { font-size: 8px; letter-spacing: 0.11em; }
+      .ch2-footer {
+        width: 100%; max-width: 350px;
+        flex-direction: column; align-items: center; gap: 12px; padding-top: 12px;
+      }
+      .ch2-story-col { width: 100%; flex: none; }
+      .br-story-box { height: 88px; }
+      .br-entry-head { justify-content: center; font-size: 14px; margin-bottom: 3px; }
+      .br-entry-detail { font-size: 11.5px; margin: 0 auto 3px; }
+      .br-entry-spec { font-size: 9.2px; }
+      .br-swatch-row { justify-content: center; margin-top: 8px; }
+      .br-telemetry { width: 100%; justify-content: space-around; gap: 10px; padding-bottom: 0; }
+      .br-stat-k { font-size: 8px; margin-bottom: 2px; }
+      .br-stat-v { font-size: 11px; }
 
       .ch3-layout {
         grid-template-columns: 1fr; grid-template-rows: auto auto;
@@ -1298,69 +1442,101 @@
       </div>
     </section>
 
-    <!-- CHAPTER 2: THE BRIDGE -->
+    <!-- CHAPTER 2: THE BRIDGE (5-Beat Living Optical Signal Stage) -->
     <section class="chapter ch2" id="ch2" aria-label="The Bridge">
       <div class="ch2-layout">
-        <div class="ch2-copy">
-          <h2 class="display">
-            <span class="line-mask"><span class="line-inner" data-ch="2" data-line="0">Every route raced.</span></span>
-            <span class="line-mask"><span class="line-inner" data-ch="2" data-line="1">The fastest wins.</span></span>
-          </h2>
-          <p class="subcopy">
-            <span class="line-mask"><span class="line-inner" data-ch="2" data-line="2">Local LAN, private mesh VPN, and encrypted tunnel race concurrently with 15-second heartbeats and on-demand FCM wake.</span></span>
-          </p>
+        <div class="ch2-head">
+          <div class="ch2-copy">
+            <h2 class="display">
+              <span class="line-mask"><span class="line-inner" data-ch="2" data-line="0">Every route raced.</span></span>
+              <span class="line-mask"><span class="line-inner" data-ch="2" data-line="1">The fastest wins.</span></span>
+            </h2>
+            <p class="subcopy">
+              <span class="line-mask"><span class="line-inner" data-ch="2" data-line="2">Staggered Happy-Eyeballs racing across LAN, Mesh VPN, and encrypted tunnel—woken on demand with zero idle drain.</span></span>
+            </p>
+          </div>
         </div>
 
         <div class="bridge-stage" id="bridge-stage">
-          <svg class="bridge-svg" viewBox="0 0 1120 300" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <defs>
-              <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
-                <feGaussianBlur stdDeviation="4" result="b" />
-                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-              </filter>
-            </defs>
-            <path id="fib-lan-l" d="M 86 150 C 190 150, 215 62, 345 62 L 455 62 C 535 62, 545 150, 620 150" stroke="rgba(255,255,255,0.10)" stroke-width="1.25" />
-            <path id="fib-mesh-l" d="M 86 150 L 620 150" stroke="rgba(255,255,255,0.10)" stroke-width="1.25" />
-            <path id="fib-tun-l" d="M 86 150 C 190 150, 215 238, 345 238 L 455 238 C 535 238, 545 150, 620 150" stroke="rgba(255,255,255,0.10)" stroke-width="1.25" />
-            <path id="fib-out-fast" d="M 620 150 C 705 150, 725 94, 835 94 L 915 94 C 980 94, 995 150, 1054 150" stroke="rgba(255,255,255,0.10)" stroke-width="1.25" />
-            <path id="fib-out-llm" d="M 620 150 C 705 150, 725 206, 835 206 L 915 206 C 980 206, 995 150, 1054 150" stroke="rgba(255,255,255,0.08)" stroke-width="1.15" />
+          <canvas id="bridge-canvas" aria-hidden="true"></canvas>
 
-            <path id="act-lan" d="M 86 150 C 190 150, 215 62, 345 62 L 455 62 C 535 62, 545 150, 620 150" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" opacity="0" />
-            <path id="act-mesh" d="M 86 150 L 620 150" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" opacity="0" />
-            <path id="act-fast" d="M 620 150 C 705 150, 725 94, 835 94 L 915 94 C 980 94, 995 150, 1054 150" stroke="#34d399" stroke-width="2" stroke-linecap="round" opacity="0" />
-            <path id="act-llm" d="M 620 150 C 705 150, 725 206, 835 206 L 915 206 C 980 206, 995 150, 1054 150" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round" opacity="0" />
+          <div class="br-node-lbl" id="br-n-phone">PHONE</div>
+          <div class="br-node-lbl" id="br-n-bridge">BRIDGE</div>
+          <div class="br-node-lbl" id="br-n-action">ACTION</div>
 
-            <!-- Photons glide UNDER text cutouts -->
-            <circle id="photon" cx="86" cy="150" r="5" fill="#f4f5f7" filter="url(#softGlow)" opacity="0" />
-            <circle id="photon-2" cx="620" cy="150" r="4.5" fill="#34d399" filter="url(#softGlow)" opacity="0" />
+          <div class="br-lbl" id="br-l-lan">
+            <span class="br-lbl-name" id="br-ln-lan">LOCAL LAN</span>
+            <span class="br-lbl-meta" id="br-lm-lan">+0 ms · WI-FI</span>
+          </div>
+          <div class="br-lbl" id="br-l-mesh">
+            <span class="br-lbl-name" id="br-ln-mesh">MESH VPN</span>
+            <span class="br-lbl-meta" id="br-lm-mesh">+200 ms · ENCRYPTED</span>
+          </div>
+          <div class="br-lbl" id="br-l-tun">
+            <span class="br-lbl-name" id="br-ln-tun">HTTPS TUNNEL</span>
+            <span class="br-lbl-meta" id="br-lm-tun">+600 ms · STANDBY</span>
+          </div>
+          <div class="br-lbl" id="br-l-fast">
+            <span class="br-lbl-name" id="br-ln-fast">LAYER0 SOCKET</span>
+            <span class="br-lbl-meta" id="br-lm-fast">DIRECT · NO LLM</span>
+          </div>
+          <div class="br-lbl" id="br-l-llm">
+            <span class="br-lbl-name" id="br-ln-llm">AGENT LOOP</span>
+            <span class="br-lbl-meta" id="br-lm-llm">FAIL-OPEN · CONTEXT</span>
+          </div>
+        </div>
 
-            <rect x="348" y="47" width="104" height="30" rx="15" fill="#07080a" />
-            <rect x="336" y="135" width="128" height="30" rx="15" fill="#07080a" />
-            <rect x="326" y="223" width="148" height="30" rx="15" fill="#07080a" />
-            <rect x="596" y="114" width="48" height="72" rx="8" fill="#07080a" />
-            <rect x="780" y="79" width="160" height="30" rx="15" fill="#07080a" />
-            <rect x="795" y="191" width="130" height="30" rx="15" fill="#07080a" />
+        <div class="ch2-footer">
+          <div class="ch2-story-col">
+            <div class="br-story-box" aria-live="polite">
+              <div class="br-entry" data-br-idx="0">
+                <div class="br-entry-head"><span class="br-dot" style="background:#38bdf8"></span>On-Demand Wake</div>
+                <div class="br-entry-detail">Silent FCM push awakens the headless socket only when work arrives—then sleeps clean.</div>
+                <div class="br-entry-spec">8s orb ping · 15s bridge heartbeat · zero idle drain</div>
+              </div>
+              <div class="br-entry" data-br-idx="1">
+                <div class="br-entry-head"><span class="br-dot" style="background:#22d3ee"></span>Staggered Happy-Eyeballs</div>
+                <div class="br-entry-detail">LAN fires first, Mesh follows at +200 ms, Tunnel at +600 ms. First open handshake closes the losers.</div>
+                <div class="br-entry-spec">cancelActiveRace() · one live socket · zero duplicates</div>
+              </div>
+              <div class="br-entry" data-br-idx="2">
+                <div class="br-entry-head"><span class="br-dot" style="background:#f59e0b"></span>Zero-Drop Failover</div>
+                <div class="br-entry-detail">Walk off Wi-Fi and LAN drops mid-flight—Mesh VPN promotes automatically while Tunnel refreshes on standby.</div>
+                <div class="br-entry-spec">auto-discovery fallback · session continuity preserved</div>
+              </div>
+              <div class="br-entry" data-br-idx="3">
+                <div class="br-entry-head"><span class="br-dot" style="background:#34d399"></span>Layer0 Fast Path</div>
+                <div class="br-entry-detail">Deterministic commands like "Battery?" bypass the full reasoning loop and return straight over the socket.</div>
+                <div class="br-entry-spec">sub-second dispatch · instant ACK echo to orb</div>
+              </div>
+              <div class="br-entry" data-br-idx="4">
+                <div class="br-entry-head"><span class="br-dot" style="background:#a855f7"></span>Fail-Open Agent Loop</div>
+                <div class="br-entry-detail">Ambiguous or multi-step requests escalate seamlessly into the full workstation reasoning loop.</div>
+                <div class="br-entry-spec">full context handoff · never dead-ends a command</div>
+              </div>
+            </div>
+            <div class="br-swatch-row" aria-hidden="true">
+              <span class="br-swatch" style="background:#38bdf8"></span>
+              <span class="br-swatch" style="background:#22d3ee"></span>
+              <span class="br-swatch" style="background:#f59e0b"></span>
+              <span class="br-swatch" style="background:#34d399"></span>
+              <span class="br-swatch" style="background:#a855f7"></span>
+            </div>
+          </div>
 
-            <line x1="620" y1="106" x2="620" y2="194" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
-            <circle cx="620" cy="150" r="3.5" fill="#f4f5f7" />
-            <circle cx="86" cy="150" r="24" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
-            <circle cx="86" cy="150" r="3.5" fill="rgba(255,255,255,0.4)" />
-            <circle cx="1054" cy="150" r="14" stroke="rgba(52,211,153,0.34)" stroke-width="1" />
-            <circle cx="1054" cy="150" r="3.5" fill="#34d399" />
-
-            <text x="86" y="200" text-anchor="middle" fill="#9299a5" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="0.10em">PHONE</text>
-            <text x="400" y="66" text-anchor="middle" fill="#f4f5f7" id="lbl-lan" font-family="IBM Plex Mono, monospace" font-size="12" letter-spacing="0.06em">LOCAL LAN</text>
-            <text x="400" y="154" text-anchor="middle" fill="#9299a5" id="lbl-mesh" font-family="IBM Plex Mono, monospace" font-size="12" letter-spacing="0.06em">MESH VPN</text>
-            <text x="400" y="242" text-anchor="middle" fill="#636b78" font-family="IBM Plex Mono, monospace" font-size="12" letter-spacing="0.06em">HTTPS TUNNEL</text>
-            <text x="620" y="216" text-anchor="middle" fill="#9299a5" font-family="IBM Plex Mono, monospace" font-size="10.5" letter-spacing="0.12em">BRIDGE</text>
-            <text x="860" y="98" text-anchor="middle" fill="#34d399" font-family="IBM Plex Mono, monospace" font-size="11.5" letter-spacing="0.06em">LAYER0 SOCKET</text>
-            <text x="860" y="210" text-anchor="middle" fill="#636b78" id="lbl-llm" font-family="IBM Plex Mono, monospace" font-size="11.5" letter-spacing="0.06em">AGENT LOOP</text>
-            <text x="1054" y="186" text-anchor="middle" fill="#9299a5" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="0.10em">ACTION</text>
-          </svg>
-
-          <div class="bridge-caption-wrap" aria-live="polite">
-            <div class="bridge-caption" id="br-cap-0"><strong>"Battery?"</strong> · Direct Layer0 socket bypasses full LLM loop<br/>15s WebSocket heartbeat · On-demand FCM wake</div>
-            <div class="bridge-caption" id="br-cap-1"><span class="warn">LAN dropped</span> · Auto-promoted to Mesh VPN with <span class="ok">zero interruption</span><br/>Ambiguous requests fail open to the full agent loop</div>
+          <div class="br-telemetry" aria-hidden="true">
+            <div>
+              <div class="br-stat-k">Route</div>
+              <div class="br-stat-v" id="br-st-route">FCM Wake</div>
+            </div>
+            <div>
+              <div class="br-stat-k">Latency</div>
+              <div class="br-stat-v" id="br-st-rtt">on-demand</div>
+            </div>
+            <div>
+              <div class="br-stat-k">State</div>
+              <div class="br-stat-v" id="br-st-state">0 idle drain</div>
+            </div>
           </div>
         </div>
       </div>
@@ -1519,8 +1695,8 @@
     const easeOutCubic = x => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
     const easeInCubic = x => Math.pow(clamp(x, 0, 1), 3);
 
-    // Rich paced timeline: Ch0=0.0 | Ch1 Orb 6 states+app=0.95..4.15 | Ch2 Bridge=4.85 | Ch3 Control=5.85 | Ch4 Alert=6.85 | Ch5 Finale=7.85
-    const T_MAX = 7.85;
+    // Rich paced timeline: Ch0=0.0 | Ch1 Orb 6 states+app=0.68..4.30 | Ch2 Bridge 5 beats=4.50..6.86 | Ch3=6.88..7.92 | Ch4=7.88..8.90 | Ch5=8.86..9.35
+    const T_MAX = 9.35;
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let targetT = 0;
@@ -1530,6 +1706,7 @@
     let orbState = 'listening';
     let lastPillKey = '';
     let lastRenderedCh = 0;
+    let bridgeBeatKey = 'wake';
 
     // DOM refs
     const ambCanvas = document.getElementById('ambient-canvas');
@@ -1574,18 +1751,34 @@
     const stateEntries = [...document.querySelectorAll('.state-entry')];
     const swatches = [...document.querySelectorAll('.orb-swatch')];
 
-    const actLan = document.getElementById('act-lan');
-    const actMesh = document.getElementById('act-mesh');
-    const actFast = document.getElementById('act-fast');
-    const actLlm = document.getElementById('act-llm');
-    const fibLan = document.getElementById('fib-lan-l');
-    const lblLan = document.getElementById('lbl-lan');
-    const lblMesh = document.getElementById('lbl-mesh');
-    const lblLlm = document.getElementById('lbl-llm');
-    const photon = document.getElementById('photon');
-    const photon2 = document.getElementById('photon-2');
-    const brCap0 = document.getElementById('br-cap-0');
-    const brCap1 = document.getElementById('br-cap-1');
+    const bridgeStage = document.getElementById('bridge-stage');
+    const bridgeCanvas = document.getElementById('bridge-canvas');
+    const brCtx = bridgeCanvas.getContext('2d');
+    const brEntries = [...document.querySelectorAll('.br-entry')];
+    const brSwatches = [...document.querySelectorAll('.br-swatch')];
+    const brLabels = {
+      phone: document.getElementById('br-n-phone'),
+      bridge: document.getElementById('br-n-bridge'),
+      action: document.getElementById('br-n-action'),
+      lan: document.getElementById('br-l-lan'),
+      mesh: document.getElementById('br-l-mesh'),
+      tun: document.getElementById('br-l-tun'),
+      fast: document.getElementById('br-l-fast'),
+      llm: document.getElementById('br-l-llm'),
+      lanN: document.getElementById('br-ln-lan'),
+      lanM: document.getElementById('br-lm-lan'),
+      meshN: document.getElementById('br-ln-mesh'),
+      meshM: document.getElementById('br-lm-mesh'),
+      tunN: document.getElementById('br-ln-tun'),
+      tunM: document.getElementById('br-lm-tun'),
+      fastN: document.getElementById('br-ln-fast'),
+      fastM: document.getElementById('br-lm-fast'),
+      llmN: document.getElementById('br-ln-llm'),
+      llmM: document.getElementById('br-lm-llm'),
+      route: document.getElementById('br-st-route'),
+      rtt: document.getElementById('br-st-rtt'),
+      state: document.getElementById('br-st-state')
+    };
 
     const authDot = document.getElementById('auth-dot');
     const authText = document.getElementById('auth-text');
@@ -1607,15 +1800,6 @@
     const lockLabel = document.getElementById('lock-label');
     const lockFoot = document.getElementById('lock-foot');
     const alStats = [0, 1, 2].map(i => document.getElementById('al-stat-' + i));
-
-    const fibLanLen = actLan.getTotalLength();
-    const fibMeshLen = actMesh.getTotalLength();
-    const fibFastLen = actFast.getTotalLength();
-    const fibLlmLen = actLlm.getTotalLength();
-    actLan.style.strokeDasharray = fibLanLen;
-    actMesh.style.strokeDasharray = fibMeshLen;
-    actFast.style.strokeDasharray = fibFastLen;
-    actLlm.style.strokeDasharray = fibLlmLen;
 
     const LISTEN_PHRASE = '"How\'s my laptop battery?"';
     const SPEAK_PHRASE = 'Laptop is at 79%, CPU cool at 39°C. All five services are online.';
@@ -1725,9 +1909,9 @@
       const w = window.innerWidth, h = window.innerHeight;
       ambCtx.clearRect(0, 0, w, h);
 
-      // Determine subtle target ambient tint matching active story/orb state
+      // Determine subtle target ambient tint matching active story/orb/bridge state
       let targetRGB = [34, 211, 238], fx = 0.5, fy = 0.52, strength = 0.14;
-      if (t < 0.70 || t > 7.25) {
+      if (t < 0.70 || t > 8.75) {
         // Multi-color aurora sweep for Hero & Finale
         targetRGB = [96, 120, 255]; fx = 0.5 + Math.sin(nowSec * 0.28) * 0.06; fy = 0.54; strength = 0.17;
       } else if (t < 4.25) {
@@ -1736,13 +1920,22 @@
         fx = w <= 900 ? 0.5 : 0.31;
         fy = w <= 900 ? 0.34 : 0.52;
         strength = orbState === 'camera' ? 0.19 : 0.14;
-      } else if (t < 5.35) {
-        targetRGB = t > 4.95 ? [245, 158, 11] : [34, 211, 238];
-        fx = 0.5; fy = 0.52; strength = 0.10;
-      } else if (t < 6.35) {
+      } else if (t < 6.85) {
+        const brColors = {
+          wake: [56, 189, 248],
+          race: [34, 211, 238],
+          failover: [245, 158, 11],
+          layer0: [52, 211, 153],
+          agent: [168, 85, 247]
+        };
+        targetRGB = brColors[bridgeBeatKey] || [34, 211, 238];
+        fx = bridgeBeatKey === 'layer0' || bridgeBeatKey === 'agent' ? 0.64 : (bridgeBeatKey === 'wake' ? 0.24 : 0.5);
+        fy = 0.52;
+        strength = bridgeBeatKey === 'failover' ? 0.14 : 0.12;
+      } else if (t < 7.85) {
         targetRGB = [230, 162, 69]; fx = w <= 900 ? 0.5 : 0.68; fy = 0.5; strength = 0.10;
       } else {
-        targetRGB = t > 6.90 ? [52, 211, 153] : [148, 163, 184];
+        targetRGB = t > 8.40 ? [52, 211, 153] : [148, 163, 184];
         fx = w <= 900 ? 0.5 : 0.33; fy = 0.5; strength = 0.12;
       }
       const k = 1 - Math.exp(-dt * 4.5);
@@ -1753,7 +1946,7 @@
       const rad = Math.max(w, h) * 0.58;
       const g = ambCtx.createRadialGradient(w * fx, h * fy, 0, w * fx, h * fy, rad);
       g.addColorStop(0, `rgba(${rc}, ${strength.toFixed(3)})`);
-      if (t < 0.70 || t > 7.25) {
+      if (t < 0.70 || t > 8.75) {
         // Extra subtle magenta ribbon on Hero/Finale for colored orb atmosphere
         const g2 = ambCtx.createRadialGradient(w * (0.42 + Math.cos(nowSec * 0.31) * 0.08), h * 0.48, 0, w * 0.45, h * 0.48, rad * 0.75);
         g2.addColorStop(0, 'rgba(236, 72, 153, 0.09)');
@@ -1798,7 +1991,7 @@
       }
 
       // Subtle slow horizon sweep on Ch 2/3
-      if (t > 4.3 && t < 6.4 && !prefersReduced) {
+      if (t > 4.3 && t < 7.9 && !prefersReduced) {
         const sy = ((nowSec * 42) % h);
         const lg = ambCtx.createLinearGradient(0, sy - 60, 0, sy + 60);
         lg.addColorStop(0, 'rgba(0,0,0,0)');
@@ -2020,14 +2213,474 @@ void main() {
       cpuCtx.fill();
     }
 
+    // ================================================================
+    // CHAPTER 2 — HIGH-DPI LIVING OPTICAL SIGNAL STAGE
+    // ================================================================
+    const CH2_BEATS = [
+      { key: 'wake',     a: 4.50, b: 4.98 },
+      { key: 'race',     a: 4.98, b: 5.48 },
+      { key: 'failover', a: 5.48, b: 5.98 },
+      { key: 'layer0',   a: 5.98, b: 6.42 },
+      { key: 'agent',    a: 6.42, b: 6.86 }
+    ];
+
+    let brGeo = { w: 1120, h: 340, phone: [92, 170], bridge: [580, 170], action: [1028, 170], curves: {} };
+
+    function evalCubic(p0, p1, p2, p3, u) {
+      const m = 1 - u;
+      return [
+        m*m*m*p0[0] + 3*m*m*u*p1[0] + 3*m*u*u*p2[0] + u*u*u*p3[0],
+        m*m*m*p0[1] + 3*m*m*u*p1[1] + 3*m*u*u*p2[1] + u*u*u*p3[1]
+      ];
+    }
+
+    function sampleCurve(segs, n = 64) {
+      const pts = [];
+      const per = Math.max(8, Math.floor(n / segs.length));
+      segs.forEach((s, si) => {
+        const start = si === 0 ? 0 : 1;
+        for (let i = start; i <= per; i++) pts.push(evalCubic(s[0], s[1], s[2], s[3], i / per));
+      });
+      return pts;
+    }
+
+    function buildBridgeGeometry() {
+      const r = bridgeStage.getBoundingClientRect();
+      const w = Math.max(200, r.width || (isMob ? 340 : 1120));
+      const h = Math.max(180, r.height || (isMob ? 268 : 340));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      bridgeCanvas.width = Math.round(w * dpr);
+      bridgeCanvas.height = Math.round(h * dpr);
+      brCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      let phone, bridge, action, curves, lblPos;
+      if (isMob) {
+        const cx = w * 0.5;
+        phone  = [cx, h * 0.125];
+        bridge = [cx, h * 0.525];
+        action = [cx, h * 0.895];
+        const dxIn = Math.min(w * 0.23, 80);
+        const dxOut = Math.min(w * 0.20, 70);
+        curves = {
+          lan: sampleCurve([
+            [[cx, phone[1]], [cx - dxIn, phone[1] + 18], [cx - dxIn, bridge[1] - 18], [cx, bridge[1]]]
+          ], 56),
+          mesh: sampleCurve([
+            [[cx, phone[1]], [cx, phone[1] + 24], [cx, bridge[1] - 24], [cx, bridge[1]]]
+          ], 32),
+          tun: sampleCurve([
+            [[cx, phone[1]], [cx + dxIn, phone[1] + 18], [cx + dxIn, bridge[1] - 18], [cx, bridge[1]]]
+          ], 56),
+          fast: sampleCurve([
+            [[cx, bridge[1]], [cx - dxOut, bridge[1] + 16], [cx - dxOut, action[1] - 16], [cx, action[1]]]
+          ], 48),
+          llm: sampleCurve([
+            [[cx, bridge[1]], [cx + dxOut, bridge[1] + 16], [cx + dxOut, action[1] - 16], [cx, action[1]]]
+          ], 48)
+        };
+        const midInY = (phone[1] + bridge[1]) * 0.5;
+        const midOutY = (bridge[1] + action[1]) * 0.5;
+        lblPos = {
+          phone:  [cx + 38, phone[1] - 6],
+          bridge: [cx + 42, bridge[1] - 5],
+          action: [cx + 36, action[1] - 6],
+          lan:    [Math.max(46, cx - dxIn * 0.75 - 64), midInY],
+          mesh:   [cx, midInY],
+          tun:    [Math.min(w - 48, cx + dxIn * 0.75 + 64), midInY],
+          fast:   [Math.max(50, cx - dxOut * 0.75 - 62), midOutY],
+          llm:    [Math.min(w - 50, cx + dxOut * 0.75 + 62), midOutY]
+        };
+      } else {
+        const cy = h * 0.5;
+        const px = w * 0.082;
+        const bx = w * 0.518;
+        const ax = w * 0.918;
+        const mx = (px + bx) * 0.5;
+        const ox = (bx + ax) * 0.5;
+        const spanIn = Math.min(h * 0.34, 114);
+        const spanOut = Math.min(h * 0.25, 84);
+        phone  = [px, cy];
+        bridge = [bx, cy];
+        action = [ax, cy];
+        curves = {
+          lan: sampleCurve([
+            [[px, cy], [(px + mx) * 0.52, cy], [(px + mx) * 0.48, cy - spanIn], [mx, cy - spanIn]],
+            [[mx, cy - spanIn], [(mx + bx) * 0.52, cy - spanIn], [(mx + bx) * 0.48, cy], [bx, cy]]
+          ], 72),
+          mesh: sampleCurve([[[px, cy], [mx, cy], [mx, cy], [bx, cy]]], 40),
+          tun: sampleCurve([
+            [[px, cy], [(px + mx) * 0.52, cy], [(px + mx) * 0.48, cy + spanIn], [mx, cy + spanIn]],
+            [[mx, cy + spanIn], [(mx + bx) * 0.52, cy + spanIn], [(mx + bx) * 0.48, cy], [bx, cy]]
+          ], 72),
+          fast: sampleCurve([
+            [[bx, cy], [(bx + ox) * 0.52, cy], [(bx + ox) * 0.48, cy - spanOut], [ox, cy - spanOut]],
+            [[ox, cy - spanOut], [(ox + ax) * 0.52, cy - spanOut], [(ox + ax) * 0.48, cy], [ax, cy]]
+          ], 60),
+          llm: sampleCurve([
+            [[bx, cy], [(bx + ox) * 0.52, cy], [(bx + ox) * 0.48, cy + spanOut], [ox, cy + spanOut]],
+            [[ox, cy + spanOut], [(ox + ax) * 0.52, cy + spanOut], [(ox + ax) * 0.48, cy], [ax, cy]]
+          ], 60)
+        };
+        lblPos = {
+          phone:  [px, cy + 44],
+          bridge: [bx, cy + 44],
+          action: [ax, cy + 44],
+          lan:    [mx, cy - spanIn - 24],
+          mesh:   [mx, cy - 26],
+          tun:    [mx, cy + spanIn + 24],
+          fast:   [ox, cy - spanOut - 24],
+          llm:    [ox, cy + spanOut + 24]
+        };
+      }
+
+      const place = (el, xy) => {
+        el.style.left = `${xy[0].toFixed(1)}px`;
+        el.style.top  = `${xy[1].toFixed(1)}px`;
+      };
+      place(brLabels.phone,  lblPos.phone);
+      place(brLabels.bridge, lblPos.bridge);
+      place(brLabels.action, lblPos.action);
+      place(brLabels.lan,    lblPos.lan);
+      place(brLabels.mesh,   lblPos.mesh);
+      place(brLabels.tun,    lblPos.tun);
+      place(brLabels.fast,   lblPos.fast);
+      place(brLabels.llm,    lblPos.llm);
+
+      brGeo = { w, h, phone, bridge, action, curves, rect: r };
+    }
+
+    function strokePts(pts, fromU, toU, color, width, alpha, dash) {
+      if (toU <= fromU || alpha <= 0.004) return;
+      const maxI = pts.length - 1;
+      const i0 = Math.max(0, Math.floor(fromU * maxI));
+      const i1 = Math.min(maxI, Math.ceil(toU * maxI));
+      if (i1 <= i0) return;
+      brCtx.save();
+      brCtx.globalAlpha = alpha;
+      brCtx.strokeStyle = color;
+      brCtx.lineWidth = width;
+      brCtx.lineCap = 'round';
+      brCtx.lineJoin = 'round';
+      if (dash) brCtx.setLineDash(dash);
+      brCtx.beginPath();
+      brCtx.moveTo(pts[i0][0], pts[i0][1]);
+      for (let i = i0 + 1; i <= i1; i++) brCtx.lineTo(pts[i][0], pts[i][1]);
+      brCtx.stroke();
+      brCtx.restore();
+    }
+
+    function drawComet(pts, headU, tailLen, rgb, width, alpha) {
+      if (alpha <= 0.01) return;
+      const maxI = pts.length - 1;
+      const steps = 14;
+      for (let s = 0; s < steps; s++) {
+        const uA = headU - tailLen * ((s + 1) / steps);
+        const uB = headU - tailLen * (s / steps);
+        if (uB < 0 || uA > 1) continue;
+        const cA = clamp(uA, 0, 1), cB = clamp(uB, 0, 1);
+        const fade = Math.pow(1 - s / steps, 1.7);
+        const pA = pts[Math.round(cA * maxI)];
+        const pB = pts[Math.round(cB * maxI)];
+        brCtx.save();
+        brCtx.strokeStyle = `rgba(${rgb}, ${(fade * alpha).toFixed(3)})`;
+        brCtx.lineWidth = width * (0.45 + 0.55 * fade);
+        brCtx.lineCap = 'round';
+        brCtx.beginPath();
+        brCtx.moveTo(pA[0], pA[1]);
+        brCtx.lineTo(pB[0], pB[1]);
+        brCtx.stroke();
+        brCtx.restore();
+      }
+      if (headU >= 0 && headU <= 1) {
+        const hp = pts[Math.round(headU * maxI)];
+        const g = brCtx.createRadialGradient(hp[0], hp[1], 0, hp[0], hp[1], width * 5.2);
+        g.addColorStop(0, `rgba(255,255,255,${(alpha * 0.95).toFixed(3)})`);
+        g.addColorStop(0.28, `rgba(${rgb},${(alpha * 0.85).toFixed(3)})`);
+        g.addColorStop(1, `rgba(${rgb},0)`);
+        brCtx.fillStyle = g;
+        brCtx.beginPath();
+        brCtx.arc(hp[0], hp[1], width * 5.2, 0, Math.PI * 2);
+        brCtx.fill();
+      }
+    }
+
+    function drawBridgeStage(t, nowSec, vis) {
+      const { w, h, phone, bridge, action, curves } = brGeo;
+      if (!curves.lan) return;
+      brCtx.clearRect(0, 0, w, h);
+
+      // Phase weights (pure scroll-reversible!)
+      const pWake     = smoothstep(4.48, 4.72, t);
+      const pRace     = smoothstep(4.92, 5.14, t);
+      const pLanWin   = smoothstep(5.16, 5.28, t);
+      const pFail     = smoothstep(5.48, 5.62, t);
+      const pMeshUp   = smoothstep(5.58, 5.82, t);
+      const pFast     = smoothstep(5.96, 6.20, t);
+      const pAgent    = smoothstep(6.40, 6.64, t);
+
+      // Determine active beat (0..4)
+      let bIdx = 0;
+      for (let i = 0; i < CH2_BEATS.length; i++) if (t >= CH2_BEATS[i].a) bIdx = i;
+      bridgeBeatKey = CH2_BEATS[bIdx].key;
+
+      const coreRGB = bIdx === 0 ? '56,189,248'
+                    : bIdx === 1 ? '34,211,238'
+                    : bIdx === 2 ? '245,158,11'
+                    : bIdx === 3 ? '52,211,153'
+                    : '168,85,247';
+
+      // Base translucent glass waveguides (always visible faintly for architectural clarity)
+      const baseA = 0.11 * vis;
+      strokePts(curves.lan,  0, 1, 'rgba(255,255,255,1)', 1.25, pFail > 0.25 ? 0.04 : baseA);
+      strokePts(curves.mesh, 0, 1, 'rgba(255,255,255,1)', 1.25, baseA);
+      strokePts(curves.tun,  0, 1, 'rgba(255,255,255,1)', 1.15, 0.085 * vis);
+      strokePts(curves.fast, 0, 1, 'rgba(255,255,255,1)', 1.25, baseA);
+      strokePts(curves.llm,  0, 1, 'rgba(255,255,255,1)', 1.2,  0.095 * vis);
+
+      // Subtle traveling light dashes on warm standby tunnel so all 3 routes breathe
+      if (!prefersReduced && pRace > 0.05) {
+        brCtx.save();
+        brCtx.lineDashOffset = -(nowSec * 18);
+        strokePts(curves.tun, 0, 1, 'rgba(148,163,184,1)', 1.2, (0.24 + 0.10 * Math.sin(nowSec * 2.2)) * vis * pRace, [4, 12]);
+        brCtx.restore();
+      }
+
+      // 1) FCM Wake radar rings radiating around Phone node
+      if (pWake > 0.02) {
+        const wakeFade = 1 - smoothstep(5.04, 5.24, t) * 0.65;
+        for (let i = 0; i < 3; i++) {
+          const rp = ((nowSec * 0.75) + i / 3) % 1;
+          const rad = (isMob ? 18 : 24) + rp * (isMob ? 34 : 52);
+          brCtx.beginPath();
+          brCtx.arc(phone[0], phone[1], rad, 0, Math.PI * 2);
+          brCtx.strokeStyle = `rgba(56,189,248,${((1 - rp) * 0.42 * wakeFade * vis).toFixed(3)})`;
+          brCtx.lineWidth = 1.15;
+          brCtx.stroke();
+        }
+        // Subtle inward sky spark entering from edge toward Phone to depict push wake
+        if (bIdx === 0 && !prefersReduced) {
+          const wu = (nowSec * 0.9) % 1;
+          const wx = isMob ? phone[0] - 60 * (1 - wu) : phone[0] - 72 * (1 - wu);
+          const wy = isMob ? phone[1] - 32 * (1 - wu) : phone[1] - 46 * (1 - wu);
+          const wg = brCtx.createRadialGradient(wx, wy, 0, wx, wy, 10);
+          wg.addColorStop(0, `rgba(255,255,255,${(Math.sin(wu * Math.PI) * 0.8 * vis).toFixed(3)})`);
+          wg.addColorStop(0.4, `rgba(56,189,248,${(Math.sin(wu * Math.PI) * 0.6 * vis).toFixed(3)})`);
+          wg.addColorStop(1, 'rgba(56,189,248,0)');
+          brCtx.fillStyle = wg;
+          brCtx.beginPath(); brCtx.arc(wx, wy, 10, 0, Math.PI * 2); brCtx.fill();
+        }
+      }
+
+      // 2) Staggered Happy-Eyeballs race conduits (+0 / +200 / +600 ms)
+      if (pRace > 0.01) {
+        const lanAlive = 1 - pFail * 0.92;
+        if (lanAlive > 0.05) {
+          strokePts(curves.lan, 0, pRace, 'rgba(34,211,238,1)', 7, 0.09 * lanAlive * vis);
+          strokePts(curves.lan, 0, pRace, 'rgba(34,211,238,1)', 2.1, 0.86 * lanAlive * vis);
+        }
+        const meshRaceU = clamp((t - 5.00) / 0.24, 0, 1);
+        strokePts(curves.mesh, 0, Math.max(meshRaceU * 0.72, pMeshUp), 'rgba(245,158,11,1)', pMeshUp > 0.1 ? 7.5 : 4, (pMeshUp > 0.1 ? 0.11 : 0.05) * vis);
+        strokePts(curves.mesh, 0, Math.max(meshRaceU * 0.72, pMeshUp), 'rgba(245,158,11,1)', pMeshUp > 0.1 ? 2.2 : 1.5, (pMeshUp > 0.1 ? 0.92 : 0.42) * vis);
+        const tunRaceU = clamp((t - 5.08) / 0.30, 0, 1);
+        strokePts(curves.tun, 0, tunRaceU * 0.48, 'rgba(148,163,184,1)', 1.5, 0.40 * vis);
+
+        if (bIdx === 1 && !prefersReduced) {
+          const cyc = (nowSec * 0.78) % 1;
+          drawComet(curves.lan, cyc, 0.24, '34,211,238', 2.4, 0.95 * vis);
+          if (cyc > 0.14) drawComet(curves.mesh, (cyc - 0.14) * 0.84, 0.18, '245,158,11', 2.0, 0.65 * vis);
+          if (cyc > 0.32) drawComet(curves.tun, (cyc - 0.32) * 0.58, 0.14, '148,163,184', 1.7, 0.45 * vis);
+        } else if (pLanWin > 0.2 && bIdx < 2 && !prefersReduced) {
+          drawComet(curves.lan, (nowSec * 0.65) % 1, 0.22, '34,211,238', 2.2, 0.88 * vis);
+        }
+      }
+
+      // 3) LAN Severance Fault + Red Spark Burst -> Mesh VPN Promotes!
+      if (pFail > 0.02) {
+        const lanPts = curves.lan;
+        strokePts(lanPts, 0, 0.46, 'rgba(248,113,113,1)', 1.5, 0.44 * pFail * vis, [5, 7]);
+        strokePts(lanPts, 0.54, 1, 'rgba(248,113,113,1)', 1.25, 0.24 * pFail * vis, [4, 8]);
+        const mp = lanPts[Math.floor(lanPts.length * 0.5)];
+        const pulse = 0.65 + 0.35 * Math.sin(nowSec * 7.5);
+        const fg = brCtx.createRadialGradient(mp[0], mp[1], 0, mp[0], mp[1], 22);
+        fg.addColorStop(0, `rgba(248,113,113,${(0.55 * pulse * pFail * vis).toFixed(3)})`);
+        fg.addColorStop(1, 'rgba(248,113,113,0)');
+        brCtx.fillStyle = fg;
+        brCtx.beginPath(); brCtx.arc(mp[0], mp[1], 22, 0, Math.PI * 2); brCtx.fill();
+
+        const xs = 5.5;
+        brCtx.save();
+        brCtx.strokeStyle = `rgba(255,107,94,${(0.95 * pFail * vis).toFixed(3)})`;
+        brCtx.lineWidth = 2; brCtx.lineCap = 'round';
+        brCtx.beginPath();
+        brCtx.moveTo(mp[0] - xs, mp[1] - xs); brCtx.lineTo(mp[0] + xs, mp[1] + xs);
+        brCtx.moveTo(mp[0] + xs, mp[1] - xs); brCtx.lineTo(mp[0] - xs, mp[1] + xs);
+        brCtx.stroke();
+        brCtx.restore();
+
+        if (!prefersReduced) {
+          const mu = (nowSec * 0.72) % 1;
+          drawComet(curves.mesh, mu, 0.24, '245,158,11', 2.4, 0.96 * pMeshUp * vis);
+          drawComet(curves.mesh, (mu + 0.52) % 1, 0.18, '245,158,11', 1.9, 0.62 * pMeshUp * vis);
+        }
+      }
+
+      // 4) Layer0 Fast Socket (emerald full route + ACK return echo!)
+      if (pFast > 0.01) {
+        const dimFast = pAgent > 0.1 ? 1 - pAgent * 0.55 : 1;
+        strokePts(curves.fast, 0, pFast, 'rgba(52,211,153,1)', 8, 0.10 * dimFast * vis);
+        strokePts(curves.fast, 0, pFast, 'rgba(52,211,153,1)', 2.2, 0.92 * dimFast * vis);
+        if (!prefersReduced && bIdx === 3) {
+          const fu = (nowSec * 0.85) % 1;
+          drawComet(curves.fast, fu, 0.26, '52,211,153', 2.4, 0.98 * vis);
+          const retPts = curves.mesh.slice().reverse();
+          drawComet(retPts, (fu + 0.55) % 1, 0.20, '52,211,153', 1.8, 0.55 * vis);
+        }
+      }
+
+      // 5) Fail-Open Agent Loop (violet ALL the way to ACTION — zero stub!)
+      if (pAgent > 0.01) {
+        strokePts(curves.llm, 0, pAgent, 'rgba(168,85,247,1)', 8, 0.12 * vis);
+        strokePts(curves.llm, 0, pAgent, 'rgba(168,85,247,1)', 2.2, 0.94 * vis);
+        if (!prefersReduced) {
+          const lu = (nowSec * 0.62) % 1;
+          drawComet(curves.llm, lu, 0.26, '192,132,252', 2.4, 0.98 * vis);
+          drawComet(curves.llm, (lu + 0.5) % 1, 0.18, '168,85,247', 1.8, 0.58 * vis);
+        }
+      }
+
+      // On mobile vertical layout, softly knock out the center Mesh spine right behind MESH VPN label (zero box!)
+      if (isMob) {
+        const my = (phone[1] + bridge[1]) * 0.5;
+        brCtx.save();
+        brCtx.globalCompositeOperation = 'destination-out';
+        const kg = brCtx.createRadialGradient(phone[0], my, 4, phone[0], my, 42);
+        kg.addColorStop(0, 'rgba(0,0,0,1)');
+        kg.addColorStop(0.65, 'rgba(0,0,0,0.92)');
+        kg.addColorStop(1, 'rgba(0,0,0,0)');
+        brCtx.fillStyle = kg;
+        brCtx.beginPath();
+        brCtx.ellipse(phone[0], my, 44, 19, 0, 0, Math.PI * 2);
+        brCtx.fill();
+        brCtx.restore();
+      }
+
+      // --- ARCHITECTURAL ANCHOR NODES (zero rectangular boxes!) ---
+      const pr = isMob ? 19 : 28;
+      brCtx.save();
+      brCtx.beginPath(); brCtx.arc(phone[0], phone[1], pr, 0, Math.PI * 2);
+      brCtx.strokeStyle = `rgba(${coreRGB}, ${(0.28 * vis).toFixed(3)})`;
+      brCtx.lineWidth = 1.1; brCtx.stroke();
+      brCtx.beginPath(); brCtx.arc(phone[0], phone[1], pr - 6, 0, Math.PI * 2);
+      brCtx.strokeStyle = `rgba(255,255,255,${(0.10 * vis).toFixed(3)})`;
+      brCtx.lineWidth = 1; brCtx.stroke();
+      brCtx.restore();
+
+      const brR = isMob ? 18 : 26;
+      const bg = brCtx.createRadialGradient(bridge[0], bridge[1], 0, bridge[0], bridge[1], brR * 2.1);
+      bg.addColorStop(0, `rgba(${coreRGB}, ${(0.28 * vis).toFixed(3)})`);
+      bg.addColorStop(0.55, `rgba(${coreRGB}, ${(0.06 * vis).toFixed(3)})`);
+      bg.addColorStop(1, 'rgba(0,0,0,0)');
+      brCtx.fillStyle = bg;
+      brCtx.beginPath(); brCtx.arc(bridge[0], bridge[1], brR * 2.1, 0, Math.PI * 2); brCtx.fill();
+
+      const hbAngle = prefersReduced ? 0 : nowSec * 1.45;
+      brCtx.save();
+      brCtx.beginPath(); brCtx.arc(bridge[0], bridge[1], brR, 0, Math.PI * 2);
+      brCtx.strokeStyle = `rgba(255,255,255,${(0.16 * vis).toFixed(3)})`;
+      brCtx.lineWidth = 1; brCtx.stroke();
+      brCtx.beginPath(); brCtx.arc(bridge[0], bridge[1], brR, hbAngle, hbAngle + 1.5);
+      brCtx.strokeStyle = `rgba(${coreRGB}, ${(0.88 * vis).toFixed(3)})`;
+      brCtx.lineWidth = 1.8; brCtx.lineCap = 'round'; brCtx.stroke();
+      brCtx.beginPath(); brCtx.arc(bridge[0], bridge[1], brR * 0.62, -hbAngle * 1.3, -hbAngle * 1.3 + 2.1);
+      brCtx.strokeStyle = `rgba(255,255,255,${(0.45 * vis).toFixed(3)})`;
+      brCtx.lineWidth = 1.1; brCtx.stroke();
+      brCtx.beginPath(); brCtx.arc(bridge[0], bridge[1], 4.2, 0, Math.PI * 2);
+      brCtx.fillStyle = `rgba(255,255,255,${(0.95 * vis).toFixed(3)})`; brCtx.fill();
+      brCtx.restore();
+
+      const acRGB = bIdx === 4 ? '168,85,247' : '52,211,153';
+      const acR = isMob ? 15 : 20;
+      const acActive = Math.max(pFast, pAgent);
+      if (acActive > 0.1 && !prefersReduced) {
+        const rp = (nowSec * 0.85) % 1;
+        brCtx.beginPath(); brCtx.arc(action[0], action[1], acR * (0.8 + rp * 1.35), 0, Math.PI * 2);
+        brCtx.strokeStyle = `rgba(${acRGB}, ${((1 - rp) * 0.45 * acActive * vis).toFixed(3)})`;
+        brCtx.lineWidth = 1.2; brCtx.stroke();
+      }
+      brCtx.save();
+      brCtx.beginPath(); brCtx.arc(action[0], action[1], acR, 0, Math.PI * 2);
+      brCtx.strokeStyle = acActive > 0.15 ? `rgba(${acRGB}, ${(0.72 * vis).toFixed(3)})` : `rgba(255,255,255,${(0.18 * vis).toFixed(3)})`;
+      brCtx.lineWidth = 1.2; brCtx.stroke();
+      brCtx.beginPath(); brCtx.arc(action[0], action[1], 3.8, 0, Math.PI * 2);
+      brCtx.fillStyle = acActive > 0.15 ? `rgb(${acRGB})` : 'rgba(255,255,255,0.45)';
+      brCtx.fill();
+      brCtx.restore();
+
+      if (bIdx === 0) {
+        brLabels.lanN.style.color = '#636b78'; brLabels.lanM.textContent = '+0 ms · WI-FI'; brLabels.lanM.style.color = '#4b5563';
+        brLabels.meshN.style.color = '#636b78'; brLabels.meshM.textContent = '+200 ms · MESH'; brLabels.meshM.style.color = '#4b5563';
+        brLabels.tunN.style.color = '#636b78'; brLabels.tunM.textContent = '+600 ms · BACKUP'; brLabels.tunM.style.color = '#4b5563';
+        brLabels.fastN.style.color = '#636b78'; brLabels.fastM.style.color = '#4b5563';
+        brLabels.llmN.style.color = '#636b78'; brLabels.llmM.style.color = '#4b5563';
+        brLabels.route.textContent = 'FCM Wake'; brLabels.route.style.color = '#38bdf8';
+        brLabels.rtt.textContent = 'on-demand'; brLabels.rtt.style.color = '#f4f5f7';
+        brLabels.state.textContent = '0 idle drain'; brLabels.state.style.color = '#9299a5';
+      } else if (bIdx === 1) {
+        brLabels.lanN.style.color = '#22d3ee'; brLabels.lanM.textContent = '14 ms · WINNER'; brLabels.lanM.style.color = '#22d3ee';
+        brLabels.meshN.style.color = '#9299a5'; brLabels.meshM.textContent = '+200 ms · CLOSED'; brLabels.meshM.style.color = '#636b78';
+        brLabels.tunN.style.color = '#636b78'; brLabels.tunM.textContent = '+600 ms · STANDBY'; brLabels.tunM.style.color = '#636b78';
+        brLabels.fastN.style.color = '#636b78'; brLabels.fastM.style.color = '#4b5563';
+        brLabels.llmN.style.color = '#636b78'; brLabels.llmM.style.color = '#4b5563';
+        brLabels.route.textContent = 'Local LAN'; brLabels.route.style.color = '#22d3ee';
+        brLabels.rtt.textContent = '14 ms'; brLabels.rtt.style.color = '#f4f5f7';
+        brLabels.state.textContent = '2 losers closed'; brLabels.state.style.color = '#9299a5';
+      } else if (bIdx === 2) {
+        brLabels.lanN.style.color = '#f87171'; brLabels.lanM.textContent = 'WI-FI DROPPED'; brLabels.lanM.style.color = '#f87171';
+        brLabels.meshN.style.color = '#f59e0b'; brLabels.meshM.textContent = '38 ms · PROMOTED'; brLabels.meshM.style.color = '#f59e0b';
+        brLabels.tunN.style.color = '#94a3b8'; brLabels.tunM.textContent = 'WARM · DISCOVERY'; brLabels.tunM.style.color = '#94a3b8';
+        brLabels.fastN.style.color = '#636b78'; brLabels.fastM.style.color = '#4b5563';
+        brLabels.llmN.style.color = '#636b78'; brLabels.llmM.style.color = '#4b5563';
+        brLabels.route.textContent = 'Mesh VPN'; brLabels.route.style.color = '#f59e0b';
+        brLabels.rtt.textContent = '38 ms'; brLabels.rtt.style.color = '#f4f5f7';
+        brLabels.state.textContent = '0 dropped'; brLabels.state.style.color = '#34d399';
+      } else if (bIdx === 3) {
+        brLabels.lanN.style.color = '#7c5550'; brLabels.lanM.textContent = 'OFFLINE'; brLabels.lanM.style.color = '#7c5550';
+        brLabels.meshN.style.color = '#d4a352'; brLabels.meshM.textContent = '38 ms · ACTIVE'; brLabels.meshM.style.color = '#9299a5';
+        brLabels.tunN.style.color = '#636b78'; brLabels.tunM.textContent = 'WARM BACKUP'; brLabels.tunM.style.color = '#636b78';
+        brLabels.fastN.style.color = '#34d399'; brLabels.fastM.style.color = '#34d399';
+        brLabels.llmN.style.color = '#636b78'; brLabels.llmM.style.color = '#4b5563';
+        brLabels.route.textContent = 'Layer0 Socket'; brLabels.route.style.color = '#34d399';
+        brLabels.rtt.textContent = '~14 ms'; brLabels.rtt.style.color = '#f4f5f7';
+        brLabels.state.textContent = 'ACK · 79%'; brLabels.state.style.color = '#34d399';
+      } else {
+        brLabels.lanN.style.color = '#636b78'; brLabels.lanM.textContent = 'OFFLINE'; brLabels.lanM.style.color = '#636b78';
+        brLabels.meshN.style.color = '#d4a352'; brLabels.meshM.textContent = '38 ms · ACTIVE'; brLabels.meshM.style.color = '#9299a5';
+        brLabels.tunN.style.color = '#636b78'; brLabels.tunM.textContent = 'WARM BACKUP'; brLabels.tunM.style.color = '#636b78';
+        brLabels.fastN.style.color = '#636b78'; brLabels.fastM.style.color = '#4b5563';
+        brLabels.llmN.style.color = '#d8b4fe'; brLabels.llmM.style.color = '#a855f7';
+        brLabels.route.textContent = 'Agent Loop'; brLabels.route.style.color = '#c084fc';
+        brLabels.rtt.textContent = 'full context'; brLabels.rtt.style.color = '#f4f5f7';
+        brLabels.state.textContent = 'fail-open OK'; brLabels.state.style.color = '#a855f7';
+      }
+
+      CH2_BEATS.forEach((b, i) => {
+        const pIn = i === 0 ? smoothstep(b.a - 0.08, b.a + 0.08, t) : smoothstep(b.a, b.a + 0.08, t);
+        const pOut = i === CH2_BEATS.length - 1 ? smoothstep(6.78, 6.90, t) : smoothstep(b.b - 0.07, b.b, t);
+        applyRow(brEntries[i], pIn, pOut);
+        const isOn = i === bIdx && vis > 0.2;
+        brSwatches[i].classList.toggle('active', isOn);
+        brSwatches[i].style.boxShadow = isOn ? `0 0 10px ${brSwatches[i].style.background}` : 'none';
+      });
+    }
+
     // Chapter timeline windows (strictly non-overlapping headlines!)
     const CH_WIN = [
       { inS: -1, inE: -1, outS: 0.28, outE: 0.46 },
       { inS: 0.56, inE: 0.76, outS: 4.18, outE: 4.34 },
-      { inS: 4.46, inE: 4.66, outS: 5.24, outE: 5.38 },
-      { inS: 5.48, inE: 5.66, outS: 6.24, outE: 6.38 },
-      { inS: 6.48, inE: 6.66, outS: 7.22, outE: 7.36 },
-      { inS: 7.46, inE: 7.66, outS: 99, outE: 99 }
+      { inS: 4.46, inE: 4.66, outS: 6.72, outE: 6.86 },
+      { inS: 6.98, inE: 7.16, outS: 7.74, outE: 7.88 },
+      { inS: 7.98, inE: 8.16, outS: 8.72, outE: 8.86 },
+      { inS: 8.96, inE: 9.16, outS: 99, outE: 99 }
     ];
 
     function applyTextLines(chIdx, t, introP) {
@@ -2087,7 +2740,8 @@ void main() {
       const rr = document.querySelector('.lock-ring-wrap').getBoundingClientRect();
       const ringOffY = (rr.top + rr.height * 0.5) - (r4.top + r4.height * 0.5);
       ch4Phone.style.transform = prev4;
-      const rs = document.querySelector('.bridge-svg').getBoundingClientRect();
+      buildBridgeGeometry();
+      const rb = bridgeStage.getBoundingClientRect();
       geo = {
         heroX: vw * 0.5,
         heroY: isMob ? vh * 0.52 : vh * 0.54,
@@ -2097,9 +2751,9 @@ void main() {
         p1CX: r1.left + (r1.width || 294) * 0.5,
         p1CY: r1.top + (r1.height || 653) * 0.5,
         ringOffY: Number.isFinite(ringOffY) ? ringOffY : 16,
-        bridgeX: rs.left + (86 / 1120) * rs.width,
-        bridgeY: rs.top + (150 / 300) * rs.height,
-        bridgeScale: isMob ? 0.08 : 0.14
+        bridgeX: rb.left + brGeo.phone[0],
+        bridgeY: rb.top + brGeo.phone[1],
+        bridgeScale: isMob ? 0.105 : 0.155
       };
     }
 
@@ -2119,7 +2773,7 @@ void main() {
 
       // Desk background (Ch 0 & Ch 5)
       const desk0 = 1 - smoothstep(0.32, 0.70, t);
-      const desk5 = smoothstep(7.22, 7.64, t);
+      const desk5 = smoothstep(8.72, 9.14, t);
       deskBg.style.opacity = Math.max(desk0, desk5).toFixed(3);
       const breathe = prefersReduced ? 0 : Math.sin(nowSec * 0.45) * 0.012;
       deskBg.style.transform = `scale(${(1.02 + breathe + smoothstep(0, 0.7, t) * 0.04).toFixed(4)})`;
@@ -2130,10 +2784,10 @@ void main() {
       const chVis = [
         1 - smoothstep(0.42, 0.56, t),
         smoothstep(0.48, 0.64, t) * (1 - smoothstep(4.24, 4.42, t)),
-        smoothstep(4.36, 4.54, t) * (1 - smoothstep(5.26, 5.42, t)),
-        smoothstep(5.38, 5.56, t) * (1 - smoothstep(6.26, 6.42, t)),
-        smoothstep(6.38, 6.56, t) * (1 - smoothstep(7.24, 7.40, t)),
-        smoothstep(7.36, 7.60, t)
+        smoothstep(4.36, 4.54, t) * (1 - smoothstep(6.76, 6.92, t)),
+        smoothstep(6.88, 7.06, t) * (1 - smoothstep(7.76, 7.92, t)),
+        smoothstep(7.88, 8.06, t) * (1 - smoothstep(8.74, 8.90, t)),
+        smoothstep(8.86, 9.10, t)
       ];
       chapters.forEach((el, i) => {
         el.style.opacity = chVis[i].toFixed(3);
@@ -2141,7 +2795,7 @@ void main() {
         applyTextLines(i, t, introP);
       });
 
-      // Active Ch 1 beat detection
+      // Active Ch 1 beat detection (Ch 1 stays untouched!) + live Ch 2 Orb color sync
       let activeBeatIdx = 1; // Hero defaults to vivid colored "listening"
       if (t < 0.68) {
         orbState = 'listening';
@@ -2150,8 +2804,8 @@ void main() {
         if (activeBeatIdx < 0) activeBeatIdx = 6;
         const bKey = CH1_BEATS[activeBeatIdx].key;
         orbState = bKey === 'companion' ? 'listening' : bKey;
-      } else if (t < 5.38) {
-        orbState = t > 4.96 ? 'thinking' : 'listening';
+      } else if (t < 6.86) {
+        orbState = t < 4.98 ? 'connecting' : (t < 5.48 ? 'listening' : (t < 5.98 ? 'thinking' : (t < 6.42 ? 'speaking' : 'running')));
       } else {
         orbState = 'listening'; // Colored iconic Orb returns on Ch 5 Finale!
       }
@@ -2283,21 +2937,21 @@ void main() {
         orbY = phoneOrbY;
         orbScale = phoneOrbScale;
         ringOp = 0;
-      } else if (t < 5.26) {
+      } else if (t < 6.80) {
         const e = easeOutCubic(smoothstep(4.20, 4.58, t));
         orbX = lerp(phoneOrbX, geo.bridgeX, e);
         orbY = lerp(phoneOrbY, geo.bridgeY, e);
         orbScale = lerp(phoneOrbScale, geo.bridgeScale, e);
-        orbOp = 1 - smoothstep(5.16, 5.40, t);
+        orbOp = 1 - smoothstep(6.66, 6.88, t);
         ringOp = 0;
-      } else if (t < 7.22) {
+      } else if (t < 8.72) {
         orbX = geo.heroX; orbY = geo.heroY; orbScale = 0.22; orbOp = 0; ringOp = 0;
       } else {
-        const e = easeOutCubic(smoothstep(7.24, 7.72, t));
+        const e = easeOutCubic(smoothstep(8.74, 9.22, t));
         orbX = geo.heroX;
         orbY = lerp(geo.heroY + 34, geo.heroY, e);
         orbScale = lerp(geo.heroScale * 0.54, geo.heroScale * 0.96, e);
-        orbOp = smoothstep(7.26, 7.58, t);
+        orbOp = smoothstep(8.76, 9.08, t);
         ringOp = orbOp * 0.86;
         ringScale = lerp(0.66, 0.98, e);
       }
@@ -2309,73 +2963,35 @@ void main() {
 
       // --- CHAPTER 2: THE BRIDGE ---
       if (chVis[2] > 0.005) {
-        const lanP = smoothstep(4.56, 4.90, t);
-        const dropP = smoothstep(4.90, 5.02, t);
-        const meshP = smoothstep(4.94, 5.20, t);
-        const outP = smoothstep(4.70, 5.08, t);
-        const llmP = smoothstep(5.02, 5.24, t);
-
-        actLan.style.opacity = ((1 - dropP * 0.86) * smoothstep(4.54, 4.64, t)).toFixed(3);
-        actLan.style.strokeDashoffset = (fibLanLen * (1 - lanP)).toFixed(1);
-        fibLan.style.strokeDasharray = dropP > 0.1 ? '6 6' : 'none';
-        fibLan.style.stroke = dropP > 0.2 ? 'rgba(255, 92, 72, 0.42)' : 'rgba(255,255,255,0.10)';
-        lblLan.setAttribute('fill', dropP > 0.25 ? '#7c5550' : '#f4f5f7');
-
-        actMesh.style.opacity = smoothstep(4.92, 5.02, t).toFixed(3);
-        actMesh.style.strokeDashoffset = (fibMeshLen * (1 - meshP)).toFixed(1);
-        lblMesh.setAttribute('fill', dropP > 0.25 ? '#f4f5f7' : '#9299a5');
-
-        actFast.style.opacity = smoothstep(4.68, 4.78, t).toFixed(3);
-        actFast.style.strokeDashoffset = (fibFastLen * (1 - outP)).toFixed(1);
-        actLlm.style.opacity = (smoothstep(5.00, 5.10, t) * 0.65).toFixed(3);
-        actLlm.style.strokeDashoffset = (fibLlmLen * (1 - llmP)).toFixed(1);
-        lblLlm.setAttribute('fill', dropP > 0.3 ? '#d8b4fe' : '#636b78');
-
-        const u = (nowSec * 0.56) % 1;
-        const pL = dropP > 0.35 ? actMesh : actLan;
-        const lL = dropP > 0.35 ? fibMeshLen : fibLanLen;
-        const pt1 = pL.getPointAtLength(lL * u);
-        photon.setAttribute('cx', pt1.x.toFixed(1));
-        photon.setAttribute('cy', pt1.y.toFixed(1));
-        photon.setAttribute('fill', dropP > 0.35 ? '#f59e0b' : '#22d3ee');
-        photon.setAttribute('opacity', (chVis[2] > 0.25 ? (0.4 + 0.6 * Math.sin(u * Math.PI)) : 0).toFixed(3));
-
-        const u2 = ((nowSec * 0.56) + 0.5) % 1;
-        const pt2 = actFast.getPointAtLength(fibFastLen * u2);
-        photon2.setAttribute('cx', pt2.x.toFixed(1));
-        photon2.setAttribute('cy', pt2.y.toFixed(1));
-        photon2.setAttribute('opacity', (chVis[2] > 0.25 ? (0.35 + 0.65 * Math.sin(u2 * Math.PI)) : 0).toFixed(3));
-
-        applyRow(brCap0, smoothstep(4.56, 4.68, t), smoothstep(4.88, 4.96, t));
-        applyRow(brCap1, smoothstep(4.96, 5.06, t), smoothstep(5.28, 5.38, t));
+        drawBridgeStage(t, nowSec, chVis[2]);
       }
 
       // --- CHAPTER 3: KEVIN CONTROL ---
       if (chVis[3] > 0.005) {
-        const authP = smoothstep(5.56, 5.76, t);
+        const authP = smoothstep(7.06, 7.26, t);
         authSweep.style.transform = `scaleX(${easeOutCubic(authP).toFixed(3)})`;
         const ok = authP > 0.62;
         authDot.style.backgroundColor = ok ? '#34d399' : '#636b78';
         authText.textContent = ok ? 'PASSKEY VERIFIED · LIVE PTY' : 'VERIFYING WEBAUTHN PASSKEY…';
         authText.style.color = ok ? '#34d399' : '#636b78';
         ptyLines.forEach((ln, idx) => {
-          const lp = smoothstep(5.60 + idx * 0.036, 5.70 + idx * 0.036, t);
+          const lp = smoothstep(7.10 + idx * 0.036, 7.20 + idx * 0.036, t);
           ln.style.opacity = lp.toFixed(3);
           ln.style.transform = `translate3d(0, ${(10 * (1 - easeOutCubic(lp))).toFixed(1)}px, 0)`;
         });
-        const p3In = smoothstep(5.42, 5.78, t);
-        const tiltY = lerp(-10, -2, smoothstep(5.48, 6.18, t));
+        const p3In = smoothstep(6.92, 7.28, t);
+        const tiltY = lerp(-10, -2, smoothstep(6.98, 7.68, t));
         ch3Phone.style.transform = `translate3d(0, ${lerp(42, 0, easeOutCubic(p3In)).toFixed(1)}px, 0) rotateY(${isMob ? 0 : tiltY.toFixed(2)}deg) scale(${lerp(0.94, 1.0, easeOutCubic(p3In)).toFixed(4)})`;
         drawCpuWave(nowSec, chVis[3]);
       }
 
       // --- CHAPTER 4: KEVIN ALERT (Direct-Boot -> Dead-Center NFC -> Real App + Brain) ---
       if (chVis[4] > 0.005) {
-        const p4In = smoothstep(6.42, 6.72, t);
-        const nfcApproach = smoothstep(6.62, 6.86, t);
-        const unlocked = smoothstep(6.84, 6.90, t);
-        const realReveal = smoothstep(7.00, 7.14, t);
-        const brainReveal = smoothstep(7.06, 7.20, t);
+        const p4In = smoothstep(7.92, 8.22, t);
+        const nfcApproach = smoothstep(8.12, 8.36, t);
+        const unlocked = smoothstep(8.34, 8.40, t);
+        const realReveal = smoothstep(8.50, 8.64, t);
+        const brainReveal = smoothstep(8.56, 8.70, t);
 
         const p4ShiftX = isMob ? lerp(0, -geo.p1W * 0.34, brainReveal) : lerp(0, -104, brainReveal);
         ch4Phone.style.transform = `translate3d(${p4ShiftX.toFixed(1)}px, ${lerp(48, 0, easeOutCubic(p4In)).toFixed(1)}px, 0) scale(${lerp(0.95, 1.0, easeOutCubic(p4In)) * lerp(1.0, 0.91, brainReveal)})`;
@@ -2384,24 +3000,24 @@ void main() {
         ch4Brain.style.opacity = (brainReveal * chVis[4]).toFixed(3);
         ch4Brain.style.transform = `translate3d(${brX.toFixed(1)}px, ${lerp(24, 0, easeOutCubic(brainReveal)).toFixed(1)}px, 0) scale(${lerp(0.88, 0.96, easeOutCubic(brainReveal)).toFixed(4)}) rotate(${lerp(0, 2.0, brainReveal).toFixed(2)}deg)`;
 
-        const nfcLeave = smoothstep(6.95, 7.08, t);
+        const nfcLeave = smoothstep(8.45, 8.58, t);
         const arcX = isMob ? lerp(110, 0, easeOutCubic(nfcApproach)) : lerp(180, 0, easeOutCubic(nfcApproach));
         const arcY = isMob
           ? lerp(165, geo.ringOffY, easeOutCubic(nfcApproach)) - Math.sin(nfcApproach * Math.PI) * 28 + nfcLeave * 60
           : lerp(195, geo.ringOffY, easeOutCubic(nfcApproach)) - Math.sin(nfcApproach * Math.PI) * 38 + nfcLeave * 72;
-        nfcDisc.style.opacity = (smoothstep(6.60, 6.70, t) * (1 - nfcLeave)).toFixed(3);
+        nfcDisc.style.opacity = (smoothstep(8.10, 8.20, t) * (1 - nfcLeave)).toFixed(3);
         nfcDisc.style.transform = `translate3d(${(arcX + p4ShiftX).toFixed(1)}px, ${arcY.toFixed(1)}px, 0) scale(${(lerp(1.06, 0.80, easeOutCubic(nfcApproach)) * (1 - nfcLeave * 0.14)).toFixed(4)}) rotate(${lerp(18, 0, easeOutCubic(nfcApproach)).toFixed(2)}deg)`;
 
         const isOk = unlocked > 0.45;
-        lockRingArc.setAttribute('stroke', isOk ? '#34d399' : (t > 6.58 ? 'rgba(245,158,11,0.55)' : 'rgba(255,255,255,0.18)'));
-        lockGlyph.style.color = isOk ? '#34d399' : (t > 6.58 ? '#f59e0b' : '#636b78');
-        lockGlyph.textContent = isOk ? 'OK' : (t > 6.66 ? 'NFC' : 'BOOT');
+        lockRingArc.setAttribute('stroke', isOk ? '#34d399' : (t > 8.08 ? 'rgba(245,158,11,0.55)' : 'rgba(255,255,255,0.18)'));
+        lockGlyph.style.color = isOk ? '#34d399' : (t > 8.08 ? '#f59e0b' : '#636b78');
+        lockGlyph.textContent = isOk ? 'OK' : (t > 8.16 ? 'NFC' : 'BOOT');
         lockLabel.textContent = isOk ? 'Unlocked · Routine cleared' : 'Direct-Boot alarm armed';
         lockFoot.textContent = isOk ? 'SHA-256 tag verified' : 'Survives reboot before PIN unlock';
         lockFoot.style.color = isOk ? '#34d399' : '#636b78';
 
-        const r1P = clamp((t - 6.84) / 0.22, 0, 1);
-        const r2P = clamp((t - 6.89) / 0.22, 0, 1);
+        const r1P = clamp((t - 8.34) / 0.22, 0, 1);
+        const r2P = clamp((t - 8.39) / 0.22, 0, 1);
         lockRipple1.style.opacity = (Math.sin(r1P * Math.PI) * 0.88).toFixed(3);
         lockRipple1.style.transform = `scale(${lerp(0.85, 2.15, easeOutCubic(r1P)).toFixed(3)})`;
         lockRipple2.style.opacity = (Math.sin(r2P * Math.PI) * 0.56).toFixed(3);
@@ -2410,12 +3026,12 @@ void main() {
         lockFace.style.opacity = (1 - realReveal).toFixed(3);
         alertReal.style.opacity = realReveal.toFixed(3);
 
-        applyRow(alStats[0], smoothstep(6.54, 6.64, t), smoothstep(6.81, 6.86, t));
-        applyRow(alStats[1], smoothstep(6.87, 6.92, t), smoothstep(7.02, 7.07, t));
-        applyRow(alStats[2], smoothstep(7.07, 7.13, t), smoothstep(7.28, 7.36, t));
+        applyRow(alStats[0], smoothstep(8.04, 8.14, t), smoothstep(8.31, 8.36, t));
+        applyRow(alStats[1], smoothstep(8.37, 8.42, t), smoothstep(8.52, 8.57, t));
+        applyRow(alStats[2], smoothstep(8.57, 8.63, t), smoothstep(8.78, 8.86, t));
       }
 
-      lastRenderedCh = t < 0.5 ? 0 : (t < 4.35 ? 1 : (t < 5.35 ? 2 : (t < 6.35 ? 3 : (t < 7.35 ? 4 : 5))));
+      lastRenderedCh = t < 0.5 ? 0 : (t < 4.35 ? 1 : (t < 6.85 ? 2 : (t < 7.85 ? 3 : (t < 8.85 ? 4 : 5))));
     }
 
     // Input (silky delta-time scroll, zero snap fight)
@@ -2472,6 +3088,7 @@ void main() {
           currentT: Number(currentT.toFixed(4)),
           activeIdx: lastRenderedCh,
           orbState,
+          bridgeBeat: bridgeBeatKey,
           pill: lastPillKey,
           speakPrinted: speakText.textContent,
           orbWebGL: Boolean(gl && glProg),
