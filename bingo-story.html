@@ -3124,6 +3124,8 @@
             }
           } else if (d.type === "story:active") {
             embedActive = Boolean(d.active);
+          } else if (d.type === "story:ping") {
+            window.parent.postMessage({ type: "story:ready", story: "bingo" }, "*");
           }
         });
         window.parent.postMessage({ type: "story:ready", story: "bingo" }, "*");

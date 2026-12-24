@@ -1287,6 +1287,8 @@
             }
           } else if (d.type === "story:active") {
             embedActive = Boolean(d.active);
+          } else if (d.type === "story:ping") {
+            window.parent.postMessage({ type: "story:ready", story: "macrobite" }, "*");
           }
         });
         window.parent.postMessage({ type: "story:ready", story: "macrobite" }, "*");

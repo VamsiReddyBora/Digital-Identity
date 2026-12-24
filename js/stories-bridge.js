@@ -113,7 +113,26 @@
   function setItemActive(item, shouldBeActive) {
     if (item.active === shouldBeActive) return;
     item.active = shouldBeActive;
+    if (!shouldBeActive && (item.progress <= 0.001 || item.progress >= 0.999)) {
+      // Settle cleanly at bookend (0 or 1) before pausing rAF so iframes never freeze mid-slide
+      postTo(item, { type: "story:set", t: item.progress, instant: true });
+    } else if (shouldBeActive) {
+      // Force fresh progress sync whenever an iframe wakes back up
+      item.lastSentT = -1;
+    }
     postTo(item, { type: "story:active", active: shouldBeActive });
+  }
+
+  // Re-sync reliably regardless of whether iframe finished loading before or after this script
+  for (const item of items) {
+    if (item.iframe) {
+      item.iframe.addEventListener("load", () => {
+        item.ready = true;
+        item.lastSentT = -1;
+        update(true);
+        postTo(item, { type: "story:active", active: Boolean(item.active) });
+      });
+    }
   }
 
   // Listen for wheel, touch, keyboard, jump, replay, and ready messages from embedded stories
@@ -215,8 +234,9 @@
       const nearViewport = rect.bottom > -vh * 0.9 && rect.top < vh * 1.9;
       setItemActive(item, nearViewport);
 
-      // Push normalized scrub progress to iframe only when changed (or forced instant on ready/jump)
-      if (item.ready && (forceInstant || Math.abs(mappedT - item.lastSentT) > 0.0004)) {
+      // Push normalized scrub progress unconditionally (never gate on one-shot story:ready,
+      // which can fire before deferred stories-bridge.js attaches its message listener)
+      if (forceInstant || Math.abs(mappedT - item.lastSentT) > 0.0004) {
         item.lastSentT = mappedT;
         postTo(item, { type: "story:set", t: mappedT, instant: forceInstant });
       }
@@ -282,7 +302,13 @@
 
   window.addEventListener("scroll", scheduleUpdate, { passive: true });
   window.addEventListener("resize", () => update(true), { passive: true });
-  window.addEventListener("load", () => update(true));
+  window.addEventListener("load", () => {
+    for (const item of items) {
+      item.lastSentT = -1;
+      postTo(item, { type: "story:ping" });
+    }
+    update(true);
+  });
 
   // Public helper for smooth verification & navigation
   window.__PORTFOLIO_STORIES__ = {
@@ -320,5 +346,8 @@
     }
   };
 
+  for (const item of items) {
+    postTo(item, { type: "story:ping" });
+  }
   update(true);
 })();
