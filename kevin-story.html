@@ -1496,28 +1496,28 @@
               </div>
               <div class="br-entry" data-br-idx="1">
                 <div class="br-entry-head"><span class="br-dot" style="background:#22d3ee"></span>Staggered Happy-Eyeballs</div>
-                <div class="br-entry-detail">LAN fires first, Mesh follows at +200 ms, Tunnel at +600 ms. Winner routes straight through Layer0 or Agent Loop to Action.</div>
-                <div class="br-entry-spec">cancelActiveRace() · one live socket · full round trip</div>
+                <div class="br-entry-detail">LAN wins the handshake. Bridge probes Layer0 first—on miss it marks Layer0 red, returns, and redirects to Agent Loop.</div>
+                <div class="br-entry-spec">sequential dispatch · never runs both paths at once</div>
               </div>
               <div class="br-entry" data-br-idx="2">
                 <div class="br-entry-head"><span class="br-dot" style="background:#f59e0b"></span>LAN → Mesh Failover</div>
-                <div class="br-entry-detail">Walk off Wi-Fi and LAN drops mid-flight—Mesh VPN promotes instantly, keeping Layer0 and Agent Loop reaching Action.</div>
-                <div class="br-entry-spec">encrypted WireGuard mesh · 0 dropped · full round trip</div>
+                <div class="br-entry-detail">Wi-Fi drops and Mesh VPN promotes cleanly. Bridge keeps probing Layer0 first, falling back to Agent Loop on miss.</div>
+                <div class="br-entry-spec">encrypted WireGuard mesh · 0 dropped · sequential routing</div>
               </div>
               <div class="br-entry" data-br-idx="3">
                 <div class="br-entry-head"><span class="br-dot" style="background:#60a5fa"></span>HTTPS Tunnel Fallback</div>
-                <div class="br-entry-detail">If LAN and VPN are both blocked, auto-discovery refreshes HTTPS Tunnel—both Layer0 and Agent Loop keep reaching Action.</div>
+                <div class="br-entry-detail">LAN and VPN blocked—HTTPS Tunnel refreshes via auto-discovery, still checking Layer0 before Agent Loop.</div>
                 <div class="br-entry-spec">edge proxy · auto-discovery refresh · zero port forwards</div>
               </div>
               <div class="br-entry" data-br-idx="4">
                 <div class="br-entry-head"><span class="br-dot" style="background:#34d399"></span>Layer0 Fast Path</div>
-                <div class="br-entry-detail">Deterministic commands like "Battery?" bypass the full reasoning loop and return straight over the active path.</div>
-                <div class="br-entry-spec">sub-second dispatch · instant ACK · any active route</div>
+                <div class="br-entry-detail">Layer0 matched—command completes directly over the socket while Agent Loop stays skipped.</div>
+                <div class="br-entry-spec">sub-second dispatch · instant ACK · Agent Loop skipped</div>
               </div>
               <div class="br-entry" data-br-idx="5">
                 <div class="br-entry-head"><span class="br-dot" style="background:#a855f7"></span>Fail-Open Agent Loop</div>
-                <div class="br-entry-detail">Ambiguous or multi-step requests escalate seamlessly into the full workstation reasoning loop.</div>
-                <div class="br-entry-spec">full context handoff · any active route · fail-open</div>
+                <div class="br-entry-detail">Layer0 missed—pulse stops at X, returns to Bridge, and redirects cleanly into Agent Loop.</div>
+                <div class="br-entry-spec">fail-open fallback · full context · never dead-ends</div>
               </div>
             </div>
             <div class="br-swatch-row" aria-hidden="true">
@@ -1713,6 +1713,9 @@
     let lastPillKey = '';
     let lastRenderedCh = 0;
     let bridgeBeatKey = 'wake';
+    let brDispatchMode = 'idle';
+    let brLastBeatIdx = -1;
+    let brBeatEnterSec = 0;
 
     // DOM refs
     const ambCanvas = document.getElementById('ambient-canvas');
@@ -2358,7 +2361,8 @@ void main() {
         lan:  curves.lan.slice().reverse(),
         mesh: curves.mesh.slice().reverse(),
         tun:  curves.tun.slice().reverse(),
-        fast: curves.fast.slice().reverse()
+        fast: curves.fast.slice().reverse(),
+        llm:  curves.llm.slice().reverse()
       };
       brGeo = { w, h, phone, bridge, action, curves, revCurves, rect: r };
     }
@@ -2418,12 +2422,31 @@ void main() {
       }
     }
 
+    function drawFaultX(pt, glowRGB, xColor, size, glowAlpha, xAlpha, glowRad) {
+      if (xAlpha <= 0.01) return;
+      const g = brCtx.createRadialGradient(pt[0], pt[1], 0, pt[0], pt[1], glowRad);
+      g.addColorStop(0, `rgba(${glowRGB},${glowAlpha.toFixed(3)})`);
+      g.addColorStop(1, `rgba(${glowRGB},0)`);
+      brCtx.fillStyle = g;
+      brCtx.beginPath(); brCtx.arc(pt[0], pt[1], glowRad, 0, Math.PI * 2); brCtx.fill();
+      brCtx.save();
+      brCtx.strokeStyle = xColor;
+      brCtx.globalAlpha = xAlpha;
+      brCtx.lineWidth = size > 5 ? 2 : 1.75;
+      brCtx.lineCap = 'round';
+      brCtx.beginPath();
+      brCtx.moveTo(pt[0] - size, pt[1] - size); brCtx.lineTo(pt[0] + size, pt[1] + size);
+      brCtx.moveTo(pt[0] + size, pt[1] - size); brCtx.lineTo(pt[0] - size, pt[1] + size);
+      brCtx.stroke();
+      brCtx.restore();
+    }
+
     function drawBridgeStage(t, nowSec, vis) {
       const { w, h, phone, bridge, action, curves, revCurves } = brGeo;
       if (!curves.lan) return;
       brCtx.clearRect(0, 0, w, h);
 
-      // Phase weights (pure scroll-reversible across ALL 3 transport routes + both dispatch lanes!)
+      // Phase weights (pure scroll-reversible across ALL 3 transport routes + sequential dispatch!)
       const pWake     = smoothstep(4.48, 4.72, t);
       const pRace     = smoothstep(4.92, 5.14, t);
       const pLanWin   = smoothstep(5.14, 5.28, t);
@@ -2434,13 +2457,48 @@ void main() {
       const pFast     = smoothstep(6.46, 6.70, t);
       const pAgent    = smoothstep(6.90, 7.14, t);
 
-      // Full-route continuity weight for transport beats (LAN / Mesh / Tunnel -> BOTH Layer0 & Agent Loop -> Action!)
-      const pRightAll = pLanWin * (1 - pFast);
-
-      // Determine active beat (0..5)
+      // Determine active beat (0..5) and reset sequential demo clock cleanly on beat entry
       let bIdx = 0;
       for (let i = 0; i < CH2_BEATS.length; i++) if (t >= CH2_BEATS[i].a) bIdx = i;
+      if (bIdx !== brLastBeatIdx) { brLastBeatIdx = bIdx; brBeatEnterSec = nowSec; }
       bridgeBeatKey = CH2_BEATS[bIdx].key;
+
+      // Mutually exclusive sequential dispatch state machine:
+      // - Beats 1..3 (LAN, Mesh VPN, HTTPS Tunnel) alternate cleanly:
+      //     0.0..3.2s -> layer0_hit    (Layer0 succeeds -> Action; Agent Loop dotted red + X SKIPPED)
+      //     3.2..6.8s -> agent_fallback (Layer0 stops mid-way at red X, rest dotted red, returns -> Agent Loop -> Action)
+      // - Beat 4 (layer0): locked layer0_hit (emerald)
+      // - Beat 5 (agent):  locked agent_fallback (violet)
+      const HIT_DUR = 3.2;
+      const FALL_DUR = 3.6;
+      const TOTAL_DUR = HIT_DUR + FALL_DUR;
+      const beatElapsed = Math.max(0, nowSec - brBeatEnterSec);
+      const cycClock = prefersReduced ? 0 : (beatElapsed % TOTAL_DUR);
+
+      let isFallback = false;
+      let hitP = 0;
+      let fallP = 0;
+      if (bIdx === 0) {
+        brDispatchMode = 'idle';
+      } else if (bIdx === 4) {
+        brDispatchMode = 'layer0_hit';
+        hitP = prefersReduced ? 0.5 : (beatElapsed % HIT_DUR) / HIT_DUR;
+      } else if (bIdx === 5) {
+        brDispatchMode = 'agent_fallback';
+        isFallback = true;
+        fallP = prefersReduced ? 0.72 : (beatElapsed % FALL_DUR) / FALL_DUR;
+      } else if (pLanWin > 0.05) {
+        if (cycClock < HIT_DUR) {
+          brDispatchMode = 'layer0_hit';
+          hitP = cycClock / HIT_DUR;
+        } else {
+          brDispatchMode = 'agent_fallback';
+          isFallback = true;
+          fallP = (cycClock - HIT_DUR) / FALL_DUR;
+        }
+      } else {
+        brDispatchMode = 'racing';
+      }
 
       const coreRGB = bIdx === 0 ? '56,189,248'
                     : bIdx === 1 ? '34,211,238'
@@ -2449,13 +2507,25 @@ void main() {
                     : bIdx === 4 ? '52,211,153'
                     : '168,85,247';
 
+      const headRGB = bIdx === 1 ? '165,243,252'
+                    : bIdx === 2 ? '253,230,138'
+                    : bIdx === 3 ? '191,219,254'
+                    : bIdx === 4 ? '167,243,208'
+                    : '216,180,254';
+
+      const retRGB  = bIdx === 1 ? '103,232,249'
+                    : bIdx === 2 ? '252,211,77'
+                    : bIdx === 3 ? '147,197,253'
+                    : bIdx === 4 ? '52,211,153'
+                    : '192,132,252';
+
       // Base translucent glass waveguides (always visible faintly for architectural clarity)
       const baseA = 0.11 * vis;
       strokePts(curves.lan,  0, 1, 'rgba(255,255,255,1)', 1.25, pFail > 0.25 ? 0.04 : baseA);
       strokePts(curves.mesh, 0, 1, 'rgba(255,255,255,1)', 1.25, pMeshDrop > 0.25 ? 0.04 : baseA);
       strokePts(curves.tun,  0, 1, 'rgba(255,255,255,1)', 1.2,  pTunUp > 0.1 ? 0.06 : 0.10 * vis);
-      strokePts(curves.fast, 0, 1, 'rgba(255,255,255,1)', 1.25, baseA);
-      strokePts(curves.llm,  0, 1, 'rgba(255,255,255,1)', 1.2,  0.095 * vis);
+      strokePts(curves.fast, 0, 1, 'rgba(255,255,255,1)', 1.25, bIdx === 0 ? baseA : 0.04 * vis);
+      strokePts(curves.llm,  0, 1, 'rgba(255,255,255,1)', 1.2,  bIdx === 0 ? 0.095 * vis : 0.04 * vis);
 
       // Subtle traveling light dashes on warm standby tunnel before it promotes
       if (!prefersReduced && pRace > 0.05 && pTunUp < 0.15) {
@@ -2477,7 +2547,6 @@ void main() {
           brCtx.lineWidth = 1.15;
           brCtx.stroke();
         }
-        // Subtle inward sky spark entering from edge toward Phone to depict push wake
         if (bIdx === 0 && !prefersReduced) {
           const wu = (nowSec * 0.9) % 1;
           const wx = isMob ? phone[0] - 60 * (1 - wu) : phone[0] - 72 * (1 - wu);
@@ -2490,6 +2559,13 @@ void main() {
           brCtx.beginPath(); brCtx.arc(wx, wy, 10, 0, Math.PI * 2); brCtx.fill();
         }
       }
+
+      // Active inbound pulse phase for synchronized sequential journey
+      const activeInCurve = bIdx === 1 ? curves.lan : (bIdx === 2 ? curves.mesh : curves.tun);
+      const activeRevCurve = bIdx === 1 ? revCurves.lan : (bIdx === 2 ? revCurves.mesh : revCurves.tun);
+      const actionPulseArr = isFallback
+        ? (fallP > 0.78 && fallP < 0.96 ? Math.sin(((fallP - 0.78) / 0.18) * Math.PI) : 0)
+        : (hitP > 0.58 && hitP < 0.80 ? Math.sin(((hitP - 0.58) / 0.22) * Math.PI) : 0);
 
       // 2) Staggered Happy-Eyeballs race conduits (+0 / +200 / +600 ms) — all 3 clearly racing!
       if (pRace > 0.01) {
@@ -2510,143 +2586,112 @@ void main() {
           strokePts(curves.tun, 0, tunRaceU * 0.68, 'rgba(96,165,250,1)', 1.75, 0.56 * vis);
         }
 
+        // Racing losing stubs behind LAN on Beat 1
         if (bIdx === 1 && !prefersReduced) {
-          // End-to-end wave: Phone -> LAN (racing Mesh/Tunnel) -> Bridge -> BOTH Layer0 & Agent Loop -> Action + ACK return!
-          const cyc = (nowSec * 0.56) % 1;
-          const uIn = cyc / 0.52;
-          drawComet(curves.lan, uIn, 0.26, '34,211,238', 2.4, 0.96 * vis);
-          if (cyc > 0.09 && uIn < 0.95) drawComet(curves.mesh, (cyc - 0.09) / 0.52 * 0.78, 0.18, '245,158,11', 1.9, 0.64 * vis);
-          if (cyc > 0.18 && uIn < 0.95) drawComet(curves.tun, (cyc - 0.18) / 0.52 * 0.68, 0.18, '96,165,250', 1.9, 0.60 * vis);
-          // Reverse return ACK echo along fast -> LAN -> Phone
-          const retC = (cyc + 0.5) % 1;
-          if (retC < 0.50) drawComet(revCurves.fast, retC / 0.50, 0.22, '103,232,249', 1.75, 0.54 * vis);
-          else drawComet(revCurves.lan, (retC - 0.48) / 0.52, 0.22, '103,232,249', 1.8, 0.56 * vis);
+          const rPh = isFallback ? fallP : hitP;
+          if (rPh < 0.36) {
+            const uR = rPh / 0.30;
+            if (uR > 0.14 && uR < 1.1) drawComet(curves.mesh, (uR - 0.14) * 0.72, 0.18, '245,158,11', 1.85, 0.60 * vis);
+            if (uR > 0.26 && uR < 1.1) drawComet(curves.tun,  (uR - 0.26) * 0.64, 0.18, '96,165,250', 1.85, 0.56 * vis);
+          }
         }
       }
 
       // 3) LAN Severance Fault + Red Spark Burst -> Mesh VPN Promotes!
       if (pFail > 0.02) {
-        const lanPts = curves.lan;
-        strokePts(lanPts, 0, 0.46, 'rgba(248,113,113,1)', 1.5, 0.44 * pFail * vis, [5, 7]);
-        strokePts(lanPts, 0.54, 1, 'rgba(248,113,113,1)', 1.25, 0.24 * pFail * vis, [4, 8]);
-        const mp = lanPts[Math.floor(lanPts.length * 0.5)];
+        strokePts(curves.lan, 0, 0.46, 'rgba(248,113,113,1)', 1.5, 0.44 * pFail * vis, [5, 7]);
+        strokePts(curves.lan, 0.54, 1, 'rgba(248,113,113,1)', 1.25, 0.24 * pFail * vis, [4, 8]);
+        const mp = curves.lan[Math.floor(curves.lan.length * 0.5)];
         const pulse = 0.65 + 0.35 * Math.sin(nowSec * 7.5);
-        const fg = brCtx.createRadialGradient(mp[0], mp[1], 0, mp[0], mp[1], 22);
-        fg.addColorStop(0, `rgba(248,113,113,${(0.55 * pulse * pFail * vis).toFixed(3)})`);
-        fg.addColorStop(1, 'rgba(248,113,113,0)');
-        brCtx.fillStyle = fg;
-        brCtx.beginPath(); brCtx.arc(mp[0], mp[1], 22, 0, Math.PI * 2); brCtx.fill();
-
-        const xs = 5.5;
-        brCtx.save();
-        brCtx.strokeStyle = `rgba(255,107,94,${(0.95 * pFail * vis).toFixed(3)})`;
-        brCtx.lineWidth = 2; brCtx.lineCap = 'round';
-        brCtx.beginPath();
-        brCtx.moveTo(mp[0] - xs, mp[1] - xs); brCtx.lineTo(mp[0] + xs, mp[1] + xs);
-        brCtx.moveTo(mp[0] + xs, mp[1] - xs); brCtx.lineTo(mp[0] - xs, mp[1] + xs);
-        brCtx.stroke();
-        brCtx.restore();
-
-        if (!prefersReduced && bIdx === 2) {
-          // End-to-end amber round trip over Mesh VPN -> Bridge -> BOTH Layer0 & Agent Loop -> Action!
-          const mCyc = (nowSec * 0.54) % 1;
-          drawComet(curves.mesh, mCyc / 0.52, 0.26, '245,158,11', 2.45, 0.98 * pMeshUp * vis);
-          const mRet = (mCyc + 0.5) % 1;
-          if (mRet < 0.50) drawComet(revCurves.fast, mRet / 0.50, 0.22, '252,211,77', 1.75, 0.54 * pMeshUp * vis);
-          else drawComet(revCurves.mesh, (mRet - 0.48) / 0.52, 0.22, '252,211,77', 1.8, 0.56 * pMeshUp * vis);
-        }
+        drawFaultX(mp, '248,113,113', '#ff6b5e', 5.4, 0.52 * pulse * pFail * vis, 0.95 * pFail * vis, 21);
       }
 
       // 3b) Mesh VPN Blocked -> HTTPS Tunnel Promotes Full Luminous Electric Blue!
       if (pMeshDrop > 0.02) {
-        const meshPts = curves.mesh;
-        strokePts(meshPts, 0, 0.68, 'rgba(245,158,11,1)', 1.4, 0.34 * pMeshDrop * vis, [5, 7]);
-        strokePts(meshPts, 0.78, 1, 'rgba(245,158,11,1)', 1.2, 0.20 * pMeshDrop * vis, [4, 8]);
-        // Place fault X clear of MESH VPN label (desktop right-of-center, mobile lower spine!)
-        const fIdx = Math.floor(meshPts.length * (isMob ? 0.74 : 0.73));
-        const fm = meshPts[fIdx];
+        strokePts(curves.mesh, 0, 0.68, 'rgba(245,158,11,1)', 1.4, 0.34 * pMeshDrop * vis, [5, 7]);
+        strokePts(curves.mesh, 0.78, 1, 'rgba(245,158,11,1)', 1.2, 0.20 * pMeshDrop * vis, [4, 8]);
+        const fm = curves.mesh[Math.floor(curves.mesh.length * (isMob ? 0.74 : 0.73))];
         const mpulse = 0.65 + 0.35 * Math.sin(nowSec * 7.2 + 1.1);
-        const mg = brCtx.createRadialGradient(fm[0], fm[1], 0, fm[0], fm[1], 18);
-        mg.addColorStop(0, `rgba(245,158,11,${(0.45 * mpulse * pMeshDrop * vis).toFixed(3)})`);
-        mg.addColorStop(1, 'rgba(245,158,11,0)');
-        brCtx.fillStyle = mg;
-        brCtx.beginPath(); brCtx.arc(fm[0], fm[1], 18, 0, Math.PI * 2); brCtx.fill();
-        const xs = 4.8;
-        brCtx.save();
-        brCtx.strokeStyle = `rgba(251,191,36,${(0.9 * pMeshDrop * vis).toFixed(3)})`;
-        brCtx.lineWidth = 1.8; brCtx.lineCap = 'round';
-        brCtx.beginPath();
-        brCtx.moveTo(fm[0] - xs, fm[1] - xs); brCtx.lineTo(fm[0] + xs, fm[1] + xs);
-        brCtx.moveTo(fm[0] + xs, fm[1] - xs); brCtx.lineTo(fm[0] - xs, fm[1] + xs);
-        brCtx.stroke();
-        brCtx.restore();
+        drawFaultX(fm, '245,158,11', '#fbbf24', 4.8, 0.44 * mpulse * pMeshDrop * vis, 0.90 * pMeshDrop * vis, 18);
       }
 
       if (pTunUp > 0.01) {
-        // Full luminous electric-blue HTTPS Tunnel waveguide with outer optical bloom!
         strokePts(curves.tun, 0, pTunUp, 'rgba(96,165,250,1)', 9.5, 0.13 * vis);
         strokePts(curves.tun, 0, pTunUp, 'rgba(96,165,250,1)', 2.35, 0.96 * vis);
-        if (!prefersReduced) {
-          if (bIdx === 3) {
-            // End-to-end blue round trip over HTTPS Tunnel -> Bridge -> BOTH Layer0 & Agent Loop -> Action!
-            const tCyc = (nowSec * 0.52) % 1;
-            drawComet(curves.tun, tCyc / 0.52, 0.26, '96,165,250', 2.5, 0.98 * vis);
-            const tRet = (tCyc + 0.5) % 1;
-            if (tRet < 0.50) drawComet(revCurves.fast, tRet / 0.50, 0.22, '147,197,253', 1.8, 0.56 * vis);
-            else drawComet(revCurves.tun, (tRet - 0.48) / 0.52, 0.22, '147,197,253', 1.85, 0.58 * vis);
-          } else {
-            const tu = (nowSec * 0.66) % 1;
-            drawComet(curves.tun, tu, 0.25, '96,165,250', 2.4, 0.92 * vis);
-            drawComet(curves.tun, (tu + 0.5) % 1, 0.18, '147,197,253', 1.85, 0.58 * vis);
+      }
+
+      // 4) SEQUENTIAL DISPATCH STAGE (Bridge -> ALWAYS probe Layer0 first -> HIT or red X + return -> Agent Loop!)
+      const pRightShow = bIdx >= 1 ? Math.max(pLanWin, pFast, pAgent) : 0;
+      if (pRightShow > 0.01) {
+        const fastMidPt = curves.fast[Math.floor(curves.fast.length * 0.5)];
+        const llmMidPt  = curves.llm[Math.floor(curves.llm.length * 0.5)];
+
+        if (!isFallback) {
+          // CASE 1: LAYER0 HIT -> Layer0 solid luminous 0->1; Agent Loop dotted red + X (SKIPPED)!
+          strokePts(curves.fast, 0, pRightShow, `rgba(${coreRGB},1)`, 8.5, 0.12 * pRightShow * vis);
+          strokePts(curves.fast, 0, pRightShow, `rgba(${coreRGB},1)`, 2.25, 0.95 * pRightShow * vis);
+
+          strokePts(curves.llm, 0, 0.44, 'rgba(248,113,113,1)', 1.35, 0.38 * pRightShow * vis, [4, 7]);
+          strokePts(curves.llm, 0.56, 1, 'rgba(248,113,113,1)', 1.35, 0.38 * pRightShow * vis, [4, 7]);
+          drawFaultX(llmMidPt, '248,113,113', '#f87171', 4.6, 0.30 * pRightShow * vis, 0.82 * pRightShow * vis, 16);
+
+          if (!prefersReduced) {
+            // 0.00..0.34: Inbound Orb -> active transport -> Bridge
+            if (hitP < 0.38) drawComet(activeInCurve, hitP / 0.33, 0.26, coreRGB, 2.5, 0.98 * vis);
+            // 0.31..0.68: Outbound Bridge -> Layer0 Socket -> Action
+            if (hitP >= 0.30 && hitP < 0.72) drawComet(curves.fast, (hitP - 0.30) / 0.36, 0.26, headRGB, 2.5, 0.98 * vis);
+            // 0.66..1.00: ACK echo returns Action -> revFast -> Bridge -> revTransport -> Orb
+            if (hitP >= 0.65 && hitP < 0.84) drawComet(revCurves.fast, (hitP - 0.65) / 0.19, 0.24, retRGB, 1.95, 0.74 * vis);
+            else if (hitP >= 0.82)           drawComet(activeRevCurve, (hitP - 0.82) / 0.18, 0.24, retRGB, 2.0, 0.76 * vis);
           }
-        }
-      }
+        } else {
+          // CASE 2: LAYER0 MISS -> stops mid-way at red X, rest dotted red, pulse RETURNS to Bridge -> redirects down Agent Loop -> Action!
+          const rejectFlash = fallP > 0.35 && fallP < 0.52 ? Math.sin(((fallP - 0.35) / 0.17) * Math.PI) : 0;
+          const probeGlow = fallP < 0.42 ? 0.68 : 0.42;
 
-      // 3c) Full end-to-end dispatch fanout (BOTH Layer0 Socket + Agent Loop -> ACTION!) for LAN, Mesh VPN, AND HTTPS Tunnel
-      if (pRightAll > 0.01) {
-        const rDraw = clamp(pLanWin, 0, 1);
-        const rRGB = bIdx === 1 ? '34,211,238'
-                   : bIdx === 2 ? '245,158,11'
-                   : '96,165,250';
-        const rHeadRGB = bIdx === 1 ? '165,243,252'
-                       : bIdx === 2 ? '253,230,138'
-                       : '191,219,254';
-        strokePts(curves.fast, 0, rDraw, `rgba(${rRGB},1)`, 7.5, 0.095 * pRightAll * vis);
-        strokePts(curves.fast, 0, rDraw, `rgba(${rRGB},1)`, 2.1, 0.84 * pRightAll * vis);
-        strokePts(curves.llm,  0, rDraw, `rgba(${rRGB},1)`, 7.0, 0.085 * pRightAll * vis);
-        strokePts(curves.llm,  0, rDraw, `rgba(${rRGB},1)`, 1.95, 0.78 * pRightAll * vis);
+          // Layer0 probed first half (0 -> 0.45): fades from active color into soft coral after rejection
+          const probedColor = fallP >= 0.39 && fallP < 0.64 ? 'rgba(248,113,113,1)' : `rgba(${coreRGB},1)`;
+          strokePts(curves.fast, 0, 0.44, probedColor, 4.5, 0.06 * pRightShow * vis);
+          strokePts(curves.fast, 0, 0.44, probedColor, 1.65, probeGlow * pRightShow * vis);
+          // Layer0 unused second half (0.55 -> 1.0): dotted red line + red X at midpoint!
+          strokePts(curves.fast, 0.56, 1, 'rgba(248,113,113,1)', 1.45, (0.48 + 0.18 * rejectFlash) * pRightShow * vis, [4, 7]);
+          drawFaultX(
+            fastMidPt, '248,113,113', '#ff6b5e',
+            5.0 + rejectFlash * 1.4,
+            (0.42 + 0.45 * rejectFlash) * pRightShow * vis,
+            (0.88 + 0.12 * rejectFlash) * pRightShow * vis,
+            19 + rejectFlash * 9
+          );
 
-        if (!prefersReduced && (bIdx === 1 || bIdx === 2 || bIdx === 3)) {
-          const speed = bIdx === 1 ? 0.56 : (bIdx === 2 ? 0.54 : 0.52);
-          const cyc = (nowSec * speed) % 1;
-          const uOut = (cyc - 0.45) / 0.52;
-          if (uOut >= -0.04 && uOut <= 1.18) {
-            drawComet(curves.fast, uOut, 0.25, rHeadRGB, 2.35, 0.94 * pRightAll * vis);
-            drawComet(curves.llm,  clamp(uOut - 0.06, -0.1, 1.2), 0.24, rRGB, 2.15, 0.86 * pRightAll * vis);
+          // Agent Loop path: quiet glass until redirect kicks in, then BLAZES full 0 -> 1 to Action!
+          const agentHot = prefersReduced ? 1 : (bIdx === 5 ? 0.85 : clamp((fallP - 0.50) / 0.10, 0.28, 1));
+          strokePts(curves.llm, 0, pRightShow, `rgba(${coreRGB},1)`, 9.0, 0.13 * agentHot * pRightShow * vis);
+          strokePts(curves.llm, 0, pRightShow, `rgba(${coreRGB},1)`, 2.3, (0.42 + 0.55 * agentHot) * pRightShow * vis);
+
+          if (!prefersReduced) {
+            // 0.00..0.24: Inbound Orb -> active transport -> Bridge
+            if (fallP < 0.28) drawComet(activeInCurve, fallP / 0.23, 0.26, coreRGB, 2.5, 0.98 * vis);
+            // 0.22..0.39: Probe Bridge -> Layer0 halfway (0 -> 0.46)
+            if (fallP >= 0.21 && fallP < 0.40) drawComet(curves.fast, clamp((fallP - 0.21) / 0.17, 0, 1) * 0.46, 0.20, headRGB, 2.35, 0.96 * vis);
+            // Reject ring burst at Layer0 midpoint X
+            if (rejectFlash > 0.05) {
+              brCtx.beginPath();
+              brCtx.arc(fastMidPt[0], fastMidPt[1], 8 + (1 - rejectFlash) * 18, 0, Math.PI * 2);
+              brCtx.strokeStyle = `rgba(255,107,94,${(rejectFlash * 0.72 * vis).toFixed(3)})`;
+              brCtx.lineWidth = 1.6;
+              brCtx.stroke();
+            }
+            // 0.41..0.57: Retract pulse returns BACKWARD along Layer0 (0.46 -> 0.0) into Bridge!
+            if (fallP >= 0.40 && fallP < 0.58) {
+              const retU = 0.54 + ((fallP - 0.40) / 0.17) * 0.46;
+              drawComet(revCurves.fast, clamp(retU, 0.54, 1.0), 0.20, '248,113,113', 2.25, 0.95 * vis);
+            }
+            // 0.56..0.85: Redirect Bridge -> Agent Loop (0 -> 1) -> Action!
+            if (fallP >= 0.55 && fallP < 0.87) drawComet(curves.llm, (fallP - 0.55) / 0.28, 0.26, headRGB, 2.5, 0.99 * vis);
+            // 0.84..1.00: ACK echo returns Action -> revLlm -> Bridge -> revTransport -> Orb
+            if (fallP >= 0.84 && fallP < 0.93) drawComet(revCurves.llm, (fallP - 0.84) / 0.09, 0.24, retRGB, 1.9, 0.70 * vis);
+            else if (fallP >= 0.92)           drawComet(activeRevCurve, (fallP - 0.92) / 0.08, 0.24, retRGB, 1.95, 0.70 * vis);
           }
-        }
-      }
-
-      // 4) Layer0 Fast Socket spotlight (emerald full route + ACK return echo along active tunnel!)
-      if (pFast > 0.01) {
-        const dimFast = pAgent > 0.1 ? 1 - pAgent * 0.55 : 1;
-        strokePts(curves.fast, 0, pFast, 'rgba(52,211,153,1)', 8, 0.10 * dimFast * vis);
-        strokePts(curves.fast, 0, pFast, 'rgba(52,211,153,1)', 2.2, 0.92 * dimFast * vis);
-        if (!prefersReduced && bIdx === 4) {
-          const fu = (nowSec * 0.85) % 1;
-          drawComet(curves.fast, fu, 0.26, '52,211,153', 2.4, 0.98 * vis);
-          drawComet(revCurves.tun, (fu + 0.55) % 1, 0.22, '52,211,153', 1.9, 0.65 * vis);
-        }
-      }
-
-      // 5) Fail-Open Agent Loop spotlight (violet ALL the way to ACTION — zero stub!)
-      if (pAgent > 0.01) {
-        strokePts(curves.llm, 0, pAgent, 'rgba(168,85,247,1)', 8, 0.12 * vis);
-        strokePts(curves.llm, 0, pAgent, 'rgba(168,85,247,1)', 2.2, 0.94 * vis);
-        if (!prefersReduced) {
-          const lu = (nowSec * 0.62) % 1;
-          drawComet(curves.llm, lu, 0.26, '192,132,252', 2.4, 0.98 * vis);
-          drawComet(curves.llm, (lu + 0.5) % 1, 0.18, '168,85,247', 1.8, 0.58 * vis);
         }
       }
 
@@ -2700,21 +2745,21 @@ void main() {
       brCtx.fillStyle = `rgba(255,255,255,${(0.95 * vis).toFixed(3)})`; brCtx.fill();
       brCtx.restore();
 
-      const acRGB = coreRGB;
       const acR = isMob ? 15 : 20;
-      const acActive = Math.max(pRightAll, pFast, pAgent);
+      const acActive = pRightShow;
       if (acActive > 0.1 && !prefersReduced) {
-        const rp = (nowSec * 0.85) % 1;
-        brCtx.beginPath(); brCtx.arc(action[0], action[1], acR * (0.8 + rp * 1.35), 0, Math.PI * 2);
-        brCtx.strokeStyle = `rgba(${acRGB}, ${((1 - rp) * 0.45 * acActive * vis).toFixed(3)})`;
-        brCtx.lineWidth = 1.2; brCtx.stroke();
+        const rp = actionPulseArr > 0.05 ? 1 - actionPulseArr : ((nowSec * 0.72) % 1);
+        const rAlpha = actionPulseArr > 0.05 ? 0.65 * actionPulseArr : (1 - rp) * 0.35;
+        brCtx.beginPath(); brCtx.arc(action[0], action[1], acR * (0.8 + rp * 1.3), 0, Math.PI * 2);
+        brCtx.strokeStyle = `rgba(${coreRGB}, ${(rAlpha * acActive * vis).toFixed(3)})`;
+        brCtx.lineWidth = actionPulseArr > 0.05 ? 1.8 : 1.1; brCtx.stroke();
       }
       brCtx.save();
       brCtx.beginPath(); brCtx.arc(action[0], action[1], acR, 0, Math.PI * 2);
-      brCtx.strokeStyle = acActive > 0.15 ? `rgba(${acRGB}, ${(0.76 * vis).toFixed(3)})` : `rgba(255,255,255,${(0.18 * vis).toFixed(3)})`;
+      brCtx.strokeStyle = acActive > 0.15 ? `rgba(${coreRGB}, ${(0.78 * vis).toFixed(3)})` : `rgba(255,255,255,${(0.18 * vis).toFixed(3)})`;
       brCtx.lineWidth = 1.2; brCtx.stroke();
       brCtx.beginPath(); brCtx.arc(action[0], action[1], 3.8, 0, Math.PI * 2);
-      brCtx.fillStyle = acActive > 0.15 ? `rgb(${acRGB})` : 'rgba(255,255,255,0.45)';
+      brCtx.fillStyle = acActive > 0.15 ? `rgb(${coreRGB})` : 'rgba(255,255,255,0.45)';
       brCtx.fill();
       brCtx.restore();
 
@@ -2722,56 +2767,58 @@ void main() {
         brLabels.lanN.style.color = '#636b78'; brLabels.lanM.textContent = '+0 ms · WI-FI'; brLabels.lanM.style.color = '#4b5563';
         brLabels.meshN.style.color = '#636b78'; brLabels.meshM.textContent = '+200 ms · MESH'; brLabels.meshM.style.color = '#4b5563';
         brLabels.tunN.style.color = '#636b78'; brLabels.tunM.textContent = '+600 ms · BACKUP'; brLabels.tunM.style.color = '#4b5563';
-        brLabels.fastN.style.color = '#636b78'; brLabels.fastM.style.color = '#4b5563';
-        brLabels.llmN.style.color = '#636b78'; brLabels.llmM.style.color = '#4b5563';
+        brLabels.fastN.style.color = '#636b78'; brLabels.fastM.textContent = 'DIRECT · NO LLM'; brLabels.fastM.style.color = '#4b5563';
+        brLabels.llmN.style.color = '#636b78'; brLabels.llmM.textContent = 'FAIL-OPEN · CONTEXT'; brLabels.llmM.style.color = '#4b5563';
         brLabels.route.textContent = 'FCM Wake'; brLabels.route.style.color = '#38bdf8';
         brLabels.rtt.textContent = 'on-demand'; brLabels.rtt.style.color = '#f4f5f7';
         brLabels.state.textContent = '0 idle drain'; brLabels.state.style.color = '#9299a5';
-      } else if (bIdx === 1) {
-        brLabels.lanN.style.color = '#22d3ee'; brLabels.lanM.textContent = '14 ms · WINNER'; brLabels.lanM.style.color = '#22d3ee';
-        brLabels.meshN.style.color = '#d4a352'; brLabels.meshM.textContent = '+200 ms · CLOSED'; brLabels.meshM.style.color = '#9299a5';
-        brLabels.tunN.style.color = '#60a5fa'; brLabels.tunM.textContent = '+600 ms · RACING'; brLabels.tunM.style.color = '#60a5fa';
-        brLabels.fastN.style.color = '#22d3ee'; brLabels.fastM.style.color = '#67e8f9';
-        brLabels.llmN.style.color = '#22d3ee'; brLabels.llmM.style.color = '#67e8f9';
-        brLabels.route.textContent = 'Local LAN'; brLabels.route.style.color = '#22d3ee';
-        brLabels.rtt.textContent = '14 ms'; brLabels.rtt.style.color = '#f4f5f7';
-        brLabels.state.textContent = '3 raced · 1 kept'; brLabels.state.style.color = '#9299a5';
-      } else if (bIdx === 2) {
-        brLabels.lanN.style.color = '#f87171'; brLabels.lanM.textContent = 'WI-FI DROPPED'; brLabels.lanM.style.color = '#f87171';
-        brLabels.meshN.style.color = '#f59e0b'; brLabels.meshM.textContent = '38 ms · PROMOTED'; brLabels.meshM.style.color = '#f59e0b';
-        brLabels.tunN.style.color = '#93c5fd'; brLabels.tunM.textContent = 'WARM · STANDBY'; brLabels.tunM.style.color = '#60a5fa';
-        brLabels.fastN.style.color = '#fbbf24'; brLabels.fastM.style.color = '#f59e0b';
-        brLabels.llmN.style.color = '#fbbf24'; brLabels.llmM.style.color = '#f59e0b';
-        brLabels.route.textContent = 'Mesh VPN'; brLabels.route.style.color = '#f59e0b';
-        brLabels.rtt.textContent = '38 ms'; brLabels.rtt.style.color = '#f4f5f7';
-        brLabels.state.textContent = '0 dropped'; brLabels.state.style.color = '#34d399';
-      } else if (bIdx === 3) {
-        brLabels.lanN.style.color = '#7c5550'; brLabels.lanM.textContent = 'OFFLINE'; brLabels.lanM.style.color = '#7c5550';
-        brLabels.meshN.style.color = '#b45309'; brLabels.meshM.textContent = 'VPN BLOCKED'; brLabels.meshM.style.color = '#d97706';
-        brLabels.tunN.style.color = '#60a5fa'; brLabels.tunM.textContent = '92 ms · ACTIVE'; brLabels.tunM.style.color = '#60a5fa';
-        brLabels.fastN.style.color = '#93c5fd'; brLabels.fastM.style.color = '#60a5fa';
-        brLabels.llmN.style.color = '#93c5fd'; brLabels.llmM.style.color = '#60a5fa';
-        brLabels.route.textContent = 'HTTPS Tunnel'; brLabels.route.style.color = '#60a5fa';
-        brLabels.rtt.textContent = '92 ms'; brLabels.rtt.style.color = '#f4f5f7';
-        brLabels.state.textContent = 'encrypted OK'; brLabels.state.style.color = '#60a5fa';
-      } else if (bIdx === 4) {
-        brLabels.lanN.style.color = '#636b78'; brLabels.lanM.textContent = 'OFFLINE'; brLabels.lanM.style.color = '#636b78';
-        brLabels.meshN.style.color = '#78563a'; brLabels.meshM.textContent = 'OFFLINE'; brLabels.meshM.style.color = '#78563a';
-        brLabels.tunN.style.color = '#93c5fd'; brLabels.tunM.textContent = '92 ms · ACTIVE'; brLabels.tunM.style.color = '#60a5fa';
-        brLabels.fastN.style.color = '#34d399'; brLabels.fastM.style.color = '#34d399';
-        brLabels.llmN.style.color = '#636b78'; brLabels.llmM.style.color = '#4b5563';
-        brLabels.route.textContent = 'Layer0 Socket'; brLabels.route.style.color = '#34d399';
-        brLabels.rtt.textContent = '~14 ms'; brLabels.rtt.style.color = '#f4f5f7';
-        brLabels.state.textContent = 'ACK · 79%'; brLabels.state.style.color = '#34d399';
       } else {
-        brLabels.lanN.style.color = '#636b78'; brLabels.lanM.textContent = 'OFFLINE'; brLabels.lanM.style.color = '#636b78';
-        brLabels.meshN.style.color = '#636b78'; brLabels.meshM.textContent = 'OFFLINE'; brLabels.meshM.style.color = '#636b78';
-        brLabels.tunN.style.color = '#93c5fd'; brLabels.tunM.textContent = '92 ms · ACTIVE'; brLabels.tunM.style.color = '#60a5fa';
-        brLabels.fastN.style.color = '#636b78'; brLabels.fastM.style.color = '#4b5563';
-        brLabels.llmN.style.color = '#d8b4fe'; brLabels.llmM.style.color = '#a855f7';
-        brLabels.route.textContent = 'Agent Loop'; brLabels.route.style.color = '#c084fc';
-        brLabels.rtt.textContent = 'full context'; brLabels.rtt.style.color = '#f4f5f7';
-        brLabels.state.textContent = 'fail-open OK'; brLabels.state.style.color = '#a855f7';
+        const hi = bIdx === 1 ? '#22d3ee' : (bIdx === 2 ? '#fbbf24' : (bIdx === 3 ? '#60a5fa' : (bIdx === 4 ? '#34d399' : '#d8b4fe')));
+        const sub = bIdx === 1 ? '#67e8f9' : (bIdx === 2 ? '#f59e0b' : (bIdx === 3 ? '#93c5fd' : (bIdx === 4 ? '#34d399' : '#a855f7')));
+        if (!isFallback) {
+          brLabels.fastN.style.color = hi; brLabels.fastM.textContent = 'MATCH · DIRECT'; brLabels.fastM.style.color = sub;
+          brLabels.llmN.style.color = '#a86464'; brLabels.llmM.textContent = 'SKIPPED'; brLabels.llmM.style.color = '#f87171';
+        } else {
+          brLabels.fastN.style.color = '#f87171'; brLabels.fastM.textContent = 'NO MATCH'; brLabels.fastM.style.color = '#f87171';
+          brLabels.llmN.style.color = hi; brLabels.llmM.textContent = 'FALLBACK · ACTIVE'; brLabels.llmM.style.color = sub;
+        }
+
+        if (bIdx === 1) {
+          brLabels.lanN.style.color = '#22d3ee'; brLabels.lanM.textContent = '14 ms · WINNER'; brLabels.lanM.style.color = '#22d3ee';
+          brLabels.meshN.style.color = '#d4a352'; brLabels.meshM.textContent = '+200 ms · CLOSED'; brLabels.meshM.style.color = '#9299a5';
+          brLabels.tunN.style.color = '#60a5fa'; brLabels.tunM.textContent = '+600 ms · RACING'; brLabels.tunM.style.color = '#60a5fa';
+          brLabels.route.textContent = 'Local LAN'; brLabels.route.style.color = '#22d3ee';
+          brLabels.rtt.textContent = '14 ms'; brLabels.rtt.style.color = '#f4f5f7';
+          brLabels.state.textContent = isFallback ? 'Layer0 → Agent' : 'Layer0 hit'; brLabels.state.style.color = isFallback ? '#f87171' : '#34d399';
+        } else if (bIdx === 2) {
+          brLabels.lanN.style.color = '#f87171'; brLabels.lanM.textContent = 'WI-FI DROPPED'; brLabels.lanM.style.color = '#f87171';
+          brLabels.meshN.style.color = '#f59e0b'; brLabels.meshM.textContent = '38 ms · PROMOTED'; brLabels.meshM.style.color = '#f59e0b';
+          brLabels.tunN.style.color = '#93c5fd'; brLabels.tunM.textContent = 'WARM · STANDBY'; brLabels.tunM.style.color = '#60a5fa';
+          brLabels.route.textContent = 'Mesh VPN'; brLabels.route.style.color = '#f59e0b';
+          brLabels.rtt.textContent = '38 ms'; brLabels.rtt.style.color = '#f4f5f7';
+          brLabels.state.textContent = isFallback ? 'Layer0 → Agent' : 'Layer0 hit'; brLabels.state.style.color = isFallback ? '#f87171' : '#34d399';
+        } else if (bIdx === 3) {
+          brLabels.lanN.style.color = '#7c5550'; brLabels.lanM.textContent = 'OFFLINE'; brLabels.lanM.style.color = '#7c5550';
+          brLabels.meshN.style.color = '#b45309'; brLabels.meshM.textContent = 'VPN BLOCKED'; brLabels.meshM.style.color = '#d97706';
+          brLabels.tunN.style.color = '#60a5fa'; brLabels.tunM.textContent = '92 ms · ACTIVE'; brLabels.tunM.style.color = '#60a5fa';
+          brLabels.route.textContent = 'HTTPS Tunnel'; brLabels.route.style.color = '#60a5fa';
+          brLabels.rtt.textContent = '92 ms'; brLabels.rtt.style.color = '#f4f5f7';
+          brLabels.state.textContent = isFallback ? 'Layer0 → Agent' : 'Layer0 hit'; brLabels.state.style.color = isFallback ? '#f87171' : '#34d399';
+        } else if (bIdx === 4) {
+          brLabels.lanN.style.color = '#636b78'; brLabels.lanM.textContent = 'OFFLINE'; brLabels.lanM.style.color = '#636b78';
+          brLabels.meshN.style.color = '#78563a'; brLabels.meshM.textContent = 'OFFLINE'; brLabels.meshM.style.color = '#78563a';
+          brLabels.tunN.style.color = '#93c5fd'; brLabels.tunM.textContent = '92 ms · ACTIVE'; brLabels.tunM.style.color = '#60a5fa';
+          brLabels.route.textContent = 'Layer0 Socket'; brLabels.route.style.color = '#34d399';
+          brLabels.rtt.textContent = '~14 ms'; brLabels.rtt.style.color = '#f4f5f7';
+          brLabels.state.textContent = 'ACK · 79%'; brLabels.state.style.color = '#34d399';
+        } else {
+          brLabels.lanN.style.color = '#636b78'; brLabels.lanM.textContent = 'OFFLINE'; brLabels.lanM.style.color = '#636b78';
+          brLabels.meshN.style.color = '#636b78'; brLabels.meshM.textContent = 'OFFLINE'; brLabels.meshM.style.color = '#636b78';
+          brLabels.tunN.style.color = '#93c5fd'; brLabels.tunM.textContent = '92 ms · ACTIVE'; brLabels.tunM.style.color = '#60a5fa';
+          brLabels.route.textContent = 'Agent Loop'; brLabels.route.style.color = '#c084fc';
+          brLabels.rtt.textContent = 'full context'; brLabels.rtt.style.color = '#f4f5f7';
+          brLabels.state.textContent = 'fallback OK'; brLabels.state.style.color = '#a855f7';
+        }
       }
 
       CH2_BEATS.forEach((b, i) => {
@@ -3200,6 +3247,7 @@ void main() {
           activeIdx: lastRenderedCh,
           orbState,
           bridgeBeat: bridgeBeatKey,
+          brDispatch: brDispatchMode,
           pill: lastPillKey,
           speakPrinted: speakText.textContent,
           orbWebGL: Boolean(gl && glProg),
