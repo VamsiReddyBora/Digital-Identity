@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#07080a" />
   <title>Kevin — One Mind, Two Devices</title>
-  <meta name="description" content="A quiet visual walkthrough of the Kevin ecosystem: voice orb, encrypted bridge, workstation control, and hardware-locked alarms." />
+  <meta name="description" content="A living visual walkthrough of the Kevin ecosystem: voice orb, encrypted bridge, workstation control, and hardware-locked alarms." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -13,12 +13,14 @@
     :root {
       --bg: #07080a;
       --ink: #f4f5f7;
-      --ink-2: #9299a5;
-      --ink-3: #5b626e;
-      --hair: rgba(255, 255, 255, 0.10);
-      --amber: #e6a245;
+      --ink-2: #969da9;
+      --ink-3: #636b78;
+      --amber: #f59e0b;
       --emerald: #34d399;
-      --cyan: #67d7ea;
+      --cyan: #22d3ee;
+      --rose: #f9a8d4;
+      --violet: #a855f7;
+      --red: #ff2d3a;
       --display: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     }
@@ -42,39 +44,38 @@
       overscroll-behavior: none;
     }
 
-    /* Subtle photographic film grain — zero dot grid, zero neon leaks */
+    /* Full-viewport living ambient canvas (drifting optical light currents, motes, state-reactive waves) */
+    #ambient-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Ultra-subtle film grain for organic depth */
     .grain {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 90;
-      opacity: 0.026;
+      opacity: 0.025;
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
       background-size: 220px 220px;
-    }
-
-    /* Soft ambient stage illumination following the active chapter */
-    .ambient-glow {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1;
-      background:
-        radial-gradient(62vmax 46vmax at 50% 54%, rgba(92, 68, 168, 0.14), transparent 70%);
-      will-change: opacity, background;
     }
 
     .stage {
       position: fixed;
       inset: 0;
       overflow: hidden;
-      z-index: 2;
+      z-index: 3;
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
     }
 
-    /* Persistent photographic desk backdrop (Ch 0 & Ch 5 mirror bookend) */
+    /* Persistent dark studio hardware scene (Ch 0 & Ch 5) */
     .desk-bg {
       position: absolute;
       inset: 0;
@@ -89,47 +90,47 @@
       object-fit: cover;
       object-position: center 54%;
       display: block;
-      filter: brightness(0.62) contrast(1.06) saturate(0.92);
+      filter: brightness(0.62) contrast(1.06) saturate(0.94);
     }
     .desk-bg::after {
       content: '';
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(ellipse 74% 62% at 50% 48%, rgba(7, 8, 10, 0.08) 0%, rgba(7, 8, 10, 0.88) 78%, rgba(7, 8, 10, 0.98) 100%),
-        linear-gradient(180deg, rgba(7, 8, 10, 0.72) 0%, rgba(7, 8, 10, 0.12) 40%, rgba(7, 8, 10, 0.84) 100%);
+        radial-gradient(ellipse 72% 60% at 50% 48%, rgba(7, 8, 10, 0.06) 0%, rgba(7, 8, 10, 0.86) 78%, rgba(7, 8, 10, 0.96) 100%),
+        linear-gradient(180deg, rgba(7, 8, 10, 0.72) 0%, rgba(7, 8, 10, 0.12) 42%, rgba(7, 8, 10, 0.86) 100%);
     }
 
-    /* Persistent live WebGL2 Orb (single GPU instance morphing across chapters) */
+    /* Single persistent WebGL2 Kevin Orb (real OrbGlRenderer.kt port, all 6 states incl. RED camera) */
     #orb-gl {
       position: fixed;
       top: 0;
       left: 0;
       width: 360px;
       height: 360px;
-      z-index: 35;
+      z-index: 36;
       pointer-events: none;
       transform-origin: center center;
       will-change: transform, opacity;
-      filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.55));
+      filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.52));
     }
 
-    /* Subtle grounded contact reflection right beneath orb on Ch 0/5 */
+    /* Soft ambient reflection behind the hero orb */
     .orb-ambient-ring {
       position: fixed;
       top: 0;
       left: 0;
-      width: 320px;
-      height: 320px;
+      width: 360px;
+      height: 360px;
       border-radius: 50%;
       z-index: 25;
       pointer-events: none;
       transform-origin: center center;
-      will-change: transform, opacity;
-      background: radial-gradient(circle, rgba(132, 92, 238, 0.22) 0%, rgba(56, 189, 248, 0.08) 38%, transparent 70%);
+      will-change: transform, opacity, background;
+      background: radial-gradient(circle, rgba(16, 210, 255, 0.24) 0%, rgba(255, 56, 184, 0.14) 38%, rgba(92, 97, 255, 0.08) 56%, transparent 74%);
     }
 
-    /* Chapter layers */
+    /* Chapters */
     .chapter {
       position: absolute;
       inset: 0;
@@ -139,11 +140,11 @@
       opacity: 0;
     }
 
-    /* Masked line typography engine (clean vertical rise + upward departure, zero sharp box clipping) */
+    /* Masked line typography engine (descender-safe, bidirectional) */
     .line-mask {
       display: block;
       overflow: hidden;
-      padding-bottom: 0.13em;
+      padding-bottom: 0.14em;
       margin-bottom: -0.07em;
     }
     .line-inner {
@@ -160,7 +161,7 @@
       color: var(--ink);
     }
     .subcopy {
-      font-size: clamp(15px, 1.18vw, 18px);
+      font-size: clamp(14.5px, 1.15vw, 17.5px);
       line-height: 1.58;
       font-weight: 400;
       color: var(--ink-2);
@@ -170,8 +171,8 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px 18px;
-      font-size: 12.5px;
+      gap: 8px 16px;
+      font-size: 12px;
       font-weight: 500;
       letter-spacing: 0.01em;
       color: var(--ink-3);
@@ -182,12 +183,8 @@
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.22);
     }
-    .mono-num {
-      font-family: var(--mono);
-      font-variant-numeric: tabular-nums;
-    }
 
-    /* Photorealistic brushed titanium smartphone chassis (zero cheesy neon glow) */
+    /* Brushed titanium smartphone chassis */
     .phone-hw {
       position: relative;
       border-radius: 36px;
@@ -205,7 +202,6 @@
         inset 0 -1px 0.5px rgba(255, 255, 255, 0.06);
       will-change: transform, opacity;
     }
-    /* Subtle physical side buttons (power & volume) */
     .phone-hw::before {
       content: '';
       position: absolute;
@@ -243,6 +239,12 @@
       overflow: hidden;
       background: #050709;
     }
+    .phone-screen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
     .ctrl-screen {
       background: #11110f;
       padding: 12px 6px 8px;
@@ -258,18 +260,11 @@
       object-fit: contain;
       object-position: top center;
     }
-    .phone-screen img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    /* Realistic diagonal OLED cover-glass sheen (ultra subtle) */
     .glass-sheen {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      z-index: 12;
+      z-index: 22;
       background: linear-gradient(128deg,
         rgba(255, 255, 255, 0.055) 0%,
         rgba(255, 255, 255, 0.014) 24%,
@@ -278,7 +273,6 @@
         rgba(255, 255, 255, 0.022) 100%);
       border-radius: inherit;
     }
-    /* Subtle real front punch-hole camera lens */
     .cam-hole {
       position: absolute;
       top: 10px;
@@ -289,22 +283,22 @@
       border-radius: 50%;
       background: radial-gradient(circle at 38% 36%, #1f2b38 0%, #050608 58%, #000 100%);
       box-shadow: inset 0 0 0 0.8px rgba(255, 255, 255, 0.08);
-      z-index: 15;
+      z-index: 24;
     }
 
     /* ============================================================
-       CHAPTER 0 — HERO OPENER (Centered Film Frame)
+       CHAPTER 0 — HERO (Vivid Colored Orb + Atmospheric Currents)
        ============================================================ */
     .ch0 {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: clamp(56px, 9.5vh, 112px) 6vw clamp(42px, 6.5vh, 72px);
+      padding: clamp(56px, 9.5vh, 112px) 6vw clamp(40px, 6.5vh, 72px);
       text-align: center;
     }
     .ch0-head {
-      max-width: 760px;
+      max-width: 780px;
       margin-top: clamp(0px, 2vh, 22px);
     }
     .ch0-head h1 {
@@ -320,14 +314,14 @@
       gap: 20px;
     }
     .ch0-foot .subcopy {
-      max-width: 440px;
-      font-size: clamp(14.5px, 1.1vw, 17px);
-      color: rgba(244, 245, 247, 0.66);
+      max-width: 470px;
+      font-size: clamp(14.5px, 1.12vw, 17px);
+      color: rgba(244, 245, 247, 0.72);
     }
     .scroll-cue {
       width: 1px;
       height: 36px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), transparent);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.44), transparent);
       position: relative;
       overflow: hidden;
     }
@@ -335,20 +329,20 @@
       content: '';
       position: absolute;
       left: 0;
-      top: -12px;
+      top: -14px;
       width: 1px;
-      height: 14px;
-      background: rgba(255, 255, 255, 0.95);
+      height: 16px;
+      background: rgba(255, 255, 255, 0.96);
       animation: cueDrop 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     }
     @keyframes cueDrop {
       0% { transform: translateY(0); opacity: 0; }
       28% { opacity: 1; }
-      100% { transform: translateY(48px); opacity: 0; }
+      100% { transform: translateY(50px); opacity: 0; }
     }
 
     /* ============================================================
-       CHAPTER 1 — KEVIN ORB (Real Phone Left, Calm Editorial Right)
+       CHAPTER 1 — KEVIN ORB (ALL 6 REAL STATES + HELLO UI PILL)
        ============================================================ */
     .ch1-layout {
       position: absolute;
@@ -368,7 +362,6 @@
       align-items: center;
       justify-content: center;
     }
-    /* Companion real app screenshot gliding softly from behind hero phone */
     .ch1-companion {
       position: absolute;
       width: 248px;
@@ -389,7 +382,6 @@
       object-position: top center;
       display: block;
     }
-    /* Hero flagship phone containing real ocean texture + real Live Update pill + live Orb overlay */
     .ch1-phone-wrap {
       position: relative;
       z-index: 8;
@@ -401,33 +393,44 @@
       width: 100%;
       height: 100%;
     }
-    /* Authentic black Live Update capsule matching Sir's real screenshot */
-    .live-pill {
+
+    /* Motorola Hello UI / Android 16 Live Updates morphing status chip */
+    .hello-pill {
       position: absolute;
       top: 9px;
       left: 50%;
       transform: translateX(-50%);
-      height: 25px;
+      height: 27px;
+      width: 96px;
       padding: 0 11px 0 4px;
       border-radius: 999px;
-      background: #020304;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65), inset 0 0 0 0.6px rgba(255, 255, 255, 0.08);
+      background: #030406;
+      box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.72),
+        inset 0 0 0 0.7px rgba(255, 255, 255, 0.12);
       display: flex;
       align-items: center;
-      gap: 9px;
-      z-index: 16;
-      white-space: nowrap;
+      justify-content: space-between;
+      gap: 7px;
+      z-index: 25;
+      overflow: hidden;
+      transition:
+        width 460ms cubic-bezier(0.22, 1.28, 0.36, 1),
+        box-shadow 360ms ease,
+        background 360ms ease;
     }
-    .live-pill-icon {
+    .hello-pill-badge {
+      position: relative;
+      flex: 0 0 19px;
       width: 19px;
       height: 19px;
       border-radius: 50%;
-      background: #23272e;
+      background: #23272f;
       display: grid;
       place-items: center;
-      transition: background 320ms ease;
+      transition: background 320ms ease, box-shadow 320ms ease;
     }
-    .live-pill-icon svg {
+    .hello-pill-badge svg {
       width: 11px;
       height: 11px;
       stroke: #f4f5f7;
@@ -436,38 +439,313 @@
       stroke-linecap: round;
       stroke-linejoin: round;
     }
-    .live-pill-time {
-      font-family: var(--mono);
-      font-size: 10.5px;
-      font-weight: 500;
-      color: #f4f5f7;
-      letter-spacing: 0.01em;
+    /* Animated progress sweep along bottom inside Hello UI capsule */
+    .hello-pill-prog {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 2px;
+      height: 1.5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
     }
-    /* Ultra-subtle optical hairline edge inside phone (NOT loud rainbow blur) */
+    .hello-pill-prog > i {
+      display: block;
+      height: 100%;
+      width: 45%;
+      border-radius: 999px;
+      background: #94a3b8;
+      transform-origin: left center;
+      animation: pillSlide 2.2s ease-in-out infinite;
+    }
+    @keyframes pillSlide {
+      0% { transform: translateX(-80%); opacity: 0.5; }
+      50% { opacity: 1; }
+      100% { transform: translateX(260%); opacity: 0.5; }
+    }
+    /* Tiny live equalizer bars inside badge for listening/speaking */
+    .pill-bars {
+      display: flex;
+      align-items: center;
+      gap: 1.5px;
+      height: 9px;
+    }
+    .pill-bars i {
+      display: block;
+      width: 1.8px;
+      height: 4px;
+      border-radius: 2px;
+      background: #fff;
+      animation: barPulse 0.72s ease-in-out infinite alternate;
+    }
+    .pill-bars i:nth-child(2) { height: 8px; animation-delay: -0.24s; }
+    .pill-bars i:nth-child(3) { height: 5px; animation-delay: -0.45s; }
+    @keyframes barPulse {
+      0% { transform: scaleY(0.4); }
+      100% { transform: scaleY(1.15); }
+    }
+    .pill-spin {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1.6px solid rgba(255, 255, 255, 0.24);
+      border-top-color: #fbbf24;
+      animation: spin360 0.85s linear infinite;
+    }
+    @keyframes spin360 { to { transform: rotate(360deg); } }
+    .pill-rec-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff2d3a;
+      box-shadow: 0 0 8px #ff2d3a;
+      animation: recBlink 0.9s ease-in-out infinite alternate;
+    }
+    @keyframes recBlink { 0% { opacity: 0.45; transform: scale(0.85); } 100% { opacity: 1; transform: scale(1.15); } }
+
+    .hello-pill-label {
+      flex: 1;
+      text-align: right;
+      font-family: var(--mono);
+      font-size: 9.8px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: #f4f5f7;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: opacity 220ms ease, transform 240ms ease;
+    }
+
+    /* Ultra-subtle optical hairline edge inside phone */
     .phone-edge-tint {
       position: absolute;
       inset: 0;
       border-radius: 27px;
       pointer-events: none;
-      z-index: 11;
-      box-shadow: inset 0 0 22px rgba(140, 108, 255, 0.14), inset 0 0 1.5px rgba(205, 195, 255, 0.24);
-      will-change: opacity, box-shadow;
+      z-index: 16;
+      will-change: box-shadow;
     }
-    /* Subtle reflection glow directly beneath the real sphere on OLED screen */
     .orb-screen-halo {
       position: absolute;
       left: 50%;
       bottom: 8.5%;
-      width: 150px;
-      height: 150px;
+      width: 168px;
+      height: 168px;
       transform: translateX(-50%);
       border-radius: 50%;
       pointer-events: none;
       z-index: 6;
-      background: radial-gradient(circle, rgba(164, 96, 255, 0.24) 0%, rgba(72, 168, 255, 0.06) 44%, transparent 72%);
       will-change: background, opacity;
     }
-    /* Tiny realistic Android gesture home bar */
+
+    /* ============================================================
+       STATE-SPECIFIC IN-SCREEN LIVE FX (All 6 states animated!)
+       ============================================================ */
+    .fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 12;
+      opacity: 0;
+      will-change: opacity;
+    }
+    /* 1. Connecting — expanding sonar handshake rings from bottom-center orb */
+    .connect-ring {
+      position: absolute;
+      left: 50%;
+      bottom: 14.5%;
+      width: 82px;
+      height: 82px;
+      margin-left: -41px;
+      margin-bottom: -41px;
+      border-radius: 50%;
+      border: 1px solid rgba(203, 213, 225, 0.42);
+      will-change: transform, opacity;
+    }
+    /* 2. Listening — live acoustic waveform + soft prompt caption */
+    .listen-wave {
+      position: absolute;
+      left: 50%;
+      bottom: 29%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 30px;
+    }
+    .listen-wave i {
+      display: block;
+      width: 2.5px;
+      height: 10px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, #22d3ee, #f472b6);
+      will-change: transform, opacity;
+    }
+    .listen-transcript {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 35%;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: rgba(244, 245, 247, 0.90);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+    }
+    /* 3. Thinking — orbiting amber/cyan sparks + silent routing steps */
+    .think-orbit {
+      position: absolute;
+      left: 50%;
+      bottom: 14.5%;
+      width: 118px;
+      height: 118px;
+      margin-left: -59px;
+      margin-bottom: -59px;
+    }
+    .think-spark {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #fbbf24;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.85);
+      will-change: transform;
+    }
+    .think-steps {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 32%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: rgba(253, 224, 155, 0.86);
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+    }
+    /* 4. Running — violet execution stream upward from Orb */
+    .run-stream {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 31%;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      line-height: 1.7;
+      color: #d8b4fe;
+      text-align: center;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+    }
+    .run-stream .ok { color: #34d399; }
+    .run-beam {
+      position: absolute;
+      left: 50%;
+      bottom: 21%;
+      width: 1.5px;
+      height: 90px;
+      transform: translateX(-50%);
+      background: linear-gradient(0deg, rgba(168, 85, 247, 0.72), transparent);
+      transform-origin: bottom center;
+      will-change: transform, opacity;
+    }
+    /* 5. Speaking — FROSTED TRANSLUCENT TEXT STREAM PRINTING RIGHT OUT OF THE ORB */
+    .speak-bubble {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 29%;
+      padding: 13px 15px 14px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(255, 245, 250, 0.14) 0%, rgba(255, 198, 224, 0.06) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      color: #fff6fa;
+      font-size: 12.6px;
+      line-height: 1.5;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      text-align: left;
+      will-change: transform, opacity;
+    }
+    .speak-bubble::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -8px;
+      width: 2px;
+      height: 14px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, rgba(249, 168, 212, 0.7), transparent);
+    }
+    .speak-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 12px;
+      background: #f9a8d4;
+      vertical-align: -2px;
+      margin-left: 2px;
+      animation: blink 0.75s steps(2, end) infinite;
+    }
+    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    .speak-eq {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      margin-bottom: 7px;
+      height: 10px;
+    }
+    .speak-eq i {
+      width: 2px;
+      height: 100%;
+      border-radius: 2px;
+      background: #f9a8d4;
+      transform-origin: center;
+    }
+    /* 6. Camera (RED!) — shutter reticle, corner brackets, silent flash */
+    .cam-reticle {
+      position: absolute;
+      inset: 58px 24px 180px 24px;
+      will-change: transform, opacity;
+    }
+    .cam-corner {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: rgba(255, 68, 78, 0.85);
+      border-style: solid;
+      border-width: 0;
+    }
+    .cam-corner.tl { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 6px; }
+    .cam-corner.tr { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 6px; }
+    .cam-corner.bl { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 6px; }
+    .cam-corner.br { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 6px; }
+    .cam-meta {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      transform: translateY(-50%);
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      color: rgba(255, 160, 168, 0.96);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95), 0 0 24px rgba(0, 0, 0, 0.85);
+    }
+    .cam-flash {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 45, 58, 0.24);
+      opacity: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
     .home-bar {
       position: absolute;
       bottom: 8px;
@@ -477,58 +755,88 @@
       height: 3.5px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.30);
-      z-index: 14;
+      z-index: 21;
     }
 
+    /* Right-side editorial copy on Ch 1 — rich progressive story per state */
     .ch1-copy {
-      max-width: 500px;
+      max-width: 510px;
     }
     .ch1-copy h2 {
       font-size: clamp(36px, 4.1vw, 58px);
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
     .ch1-copy h2 .line-inner,
     .ch4-copy h2 .line-inner {
       white-space: nowrap;
     }
     .ch1-copy .subcopy {
-      margin-bottom: 30px;
-    }
-    /* Live auto-cycling state readout — pure typography, zero boxes */
-    .orb-state-readout {
-      position: relative;
-      height: 24px;
-      overflow: hidden;
       margin-bottom: 28px;
-      display: flex;
-      align-items: center;
     }
-    .state-item {
+    /* Dynamic state title + technical note swapping cleanly per orb state */
+    .state-stage-box {
+      position: relative;
+      height: 112px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .state-entry {
       position: absolute;
       left: 0;
+      right: 0;
+      top: 0;
+      will-change: transform, opacity;
+      opacity: 0;
+    }
+    .state-head {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 13.5px;
+      font-size: 16px;
       font-weight: 500;
       color: var(--ink);
-      letter-spacing: -0.01em;
-      white-space: nowrap;
-      will-change: transform, opacity;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
     }
     .state-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .state-detail {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ink-2);
+    }
+    .state-spec {
+      margin-top: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-3);
+      letter-spacing: 0.02em;
+    }
+
+    /* Subtle hairline horizontal indicator showing which of the 6 orb tones is live (NOT a numbered counter, just silent color dots!) */
+    .orb-swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .orb-swatch {
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: #a855f7;
+      opacity: 0.25;
+      transition: transform 280ms ease, opacity 280ms ease, box-shadow 280ms ease;
     }
-    .state-item span.muted {
-      color: var(--ink-3);
-      font-weight: 400;
+    .orb-swatch.active {
+      opacity: 1;
+      transform: scale(1.45);
     }
 
     /* ============================================================
-       CHAPTER 2 — THE BRIDGE (Open Borderless Optical Signal Bus)
+       CHAPTER 2 — THE BRIDGE (Open Optical Signal Bus + Details)
        ============================================================ */
     .ch2-layout {
       position: absolute;
@@ -539,46 +847,25 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: clamp(32px, 5.5vh, 62px);
+      gap: clamp(32px, 5vh, 56px);
     }
-    .ch2-copy {
-      max-width: 580px;
-    }
-    .ch2-copy h2 {
-      font-size: clamp(38px, 4.9vw, 72px);
-      margin-bottom: 16px;
-    }
-    .bridge-stage {
-      position: relative;
-      width: 100%;
-      max-width: 1120px;
-    }
-    .bridge-svg {
-      width: 100%;
-      height: auto;
-      display: block;
-      overflow: visible;
-    }
-    .bridge-caption-wrap {
-      position: relative;
-      height: 22px;
-      overflow: hidden;
-      margin-top: 24px;
-    }
+    .ch2-copy { max-width: 600px; }
+    .ch2-copy h2 { font-size: clamp(38px, 4.8vw, 70px); margin-bottom: 16px; }
+    .bridge-stage { position: relative; width: 100%; max-width: 1120px; }
+    .bridge-svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .bridge-caption-wrap { position: relative; height: 42px; overflow: hidden; margin-top: 22px; }
     .bridge-caption {
       position: absolute;
       left: 0;
+      top: 0;
       font-family: var(--mono);
       font-size: 12px;
+      line-height: 1.6;
       color: var(--ink-2);
       letter-spacing: 0.02em;
-      white-space: nowrap;
       will-change: transform, opacity;
     }
-    .bridge-caption strong {
-      font-weight: 500;
-      color: var(--ink);
-    }
+    .bridge-caption strong { font-weight: 500; color: var(--ink); }
     .bridge-caption .ok { color: var(--emerald); }
     .bridge-caption .warn { color: var(--amber); }
 
@@ -596,18 +883,9 @@
       align-items: center;
       gap: clamp(36px, 6vw, 96px);
     }
-    .ch3-left {
-      max-width: 560px;
-    }
-    .ch3-left h2 {
-      font-size: clamp(38px, 4.5vw, 66px);
-      margin-bottom: 20px;
-    }
-    .ch3-left .subcopy {
-      margin-bottom: 34px;
-      max-width: 470px;
-    }
-    /* Automatic passkey hairline indicator (NO button, NO box!) */
+    .ch3-left { max-width: 560px; }
+    .ch3-left h2 { font-size: clamp(38px, 4.4vw, 64px); margin-bottom: 18px; }
+    .ch3-left .subcopy { margin-bottom: 28px; max-width: 470px; }
     .auth-line {
       display: flex;
       align-items: center;
@@ -616,111 +894,60 @@
       font-size: 11.5px;
       letter-spacing: 0.04em;
       color: var(--ink-3);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       position: relative;
-      padding-bottom: 12px;
+      padding-bottom: 11px;
     }
     .auth-line::after {
       content: '';
       position: absolute;
-      left: 0;
-      bottom: 0;
-      width: 100%;
-      height: 1px;
+      left: 0; bottom: 0; width: 100%; height: 1px;
       background: rgba(255, 255, 255, 0.08);
     }
     .auth-sweep {
       position: absolute;
-      left: 0;
-      bottom: 0;
-      height: 1px;
-      width: 100%;
+      left: 0; bottom: 0; height: 1px; width: 100%;
       transform-origin: left center;
       transform: scaleX(0);
       background: linear-gradient(90deg, var(--emerald), rgba(52, 211, 153, 0.2));
       will-change: transform;
     }
-    .auth-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--ink-3);
-      will-change: background-color;
-    }
-    /* Borderless floating terminal stream — single subtle left hairline only */
+    .auth-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); }
     .pty-stream {
       padding: 4px 0 6px 18px;
       border-left: 1px solid rgba(255, 255, 255, 0.14);
       font-family: var(--mono);
-      font-size: clamp(11.5px, 0.95vw, 13px);
-      line-height: 1.78;
+      font-size: clamp(11.2px, 0.92vw, 12.6px);
+      line-height: 1.72;
       color: #c8ced8;
-      margin-bottom: 30px;
-      min-height: 122px;
+      margin-bottom: 24px;
+      min-height: 142px;
     }
-    .pty-line {
-      white-space: pre;
-      overflow: hidden;
-      will-change: opacity, transform;
-    }
+    .pty-line { white-space: pre; overflow: hidden; will-change: opacity, transform; }
     .pty-prompt { color: var(--amber); }
     .pty-ok { color: var(--emerald); }
     .pty-dim { color: var(--ink-3); }
     .pty-cursor {
       display: inline-block;
-      width: 7px;
-      height: 13px;
-      background: rgba(244, 245, 247, 0.8);
-      vertical-align: -2px;
-      margin-left: 3px;
+      width: 6.5px; height: 12px;
+      background: rgba(244, 245, 247, 0.85);
+      vertical-align: -2px; margin-left: 3px;
       animation: blink 1.05s steps(2, end) infinite;
     }
-    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
-
-    /* Single-stroke open canvas oscilloscope (ZERO box border) */
-    .wave-block {
-      width: 100%;
-      max-width: 480px;
-    }
-    #cpu-wave {
-      width: 100%;
-      height: 46px;
-      display: block;
-      margin-bottom: 10px;
-    }
+    .wave-block { width: 100%; max-width: 480px; }
+    #cpu-wave { width: 100%; height: 44px; display: block; margin-bottom: 8px; }
     .wave-stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px 22px;
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--ink-3);
+      display: flex; flex-wrap: wrap; gap: 8px 20px;
+      font-family: var(--mono); font-size: 11px; color: var(--ink-3);
       font-variant-numeric: tabular-nums;
     }
-    .wave-stats strong {
-      color: var(--ink);
-      font-weight: 500;
-    }
-
-    .ch3-right {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      perspective: 1400px;
-    }
-    .ch3-phone-wrap {
-      width: 288px;
-      aspect-ratio: 540 / 1139;
-      will-change: transform, opacity;
-      transform-style: preserve-3d;
-    }
-    .ch3-phone-wrap .phone-hw {
-      width: 100%;
-      height: 100%;
-    }
+    .wave-stats strong { color: var(--ink); font-weight: 500; }
+    .ch3-right { display: flex; align-items: center; justify-content: center; perspective: 1400px; }
+    .ch3-phone-wrap { width: 288px; aspect-ratio: 540 / 1139; will-change: transform, opacity; transform-style: preserve-3d; }
+    .ch3-phone-wrap .phone-hw { width: 100%; height: 100%; }
 
     /* ============================================================
-       CHAPTER 4 — KEVIN ALERT (Direct-Boot NFC Glide + Real Screens)
+       CHAPTER 4 — KEVIN ALERT (Direct-Boot + NFC + QR + Real App)
        ============================================================ */
     .ch4-layout {
       position: absolute;
@@ -733,213 +960,69 @@
       align-items: center;
       gap: clamp(32px, 6vw, 96px);
     }
-    .ch4-visual {
-      position: relative;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+    .ch4-visual { position: relative; height: 100%; display: flex; align-items: center; justify-content: center; }
     .ch4-brain-peek {
       position: absolute;
-      width: 244px;
-      aspect-ratio: 540 / 1082;
-      border-radius: 26px;
-      overflow: hidden;
-      background: #000;
-      padding: 12px 4px 4px;
+      width: 244px; aspect-ratio: 540 / 1082;
+      border-radius: 26px; overflow: hidden;
+      background: #000; padding: 12px 4px 4px;
       box-shadow: 0 36px 88px rgba(0, 0, 0, 0.72);
-      z-index: 4;
-      will-change: transform, opacity;
-      opacity: 0;
+      z-index: 4; will-change: transform, opacity; opacity: 0;
     }
-    .ch4-brain-peek img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      object-position: top center;
-      display: block;
-    }
-    .ch4-phone-wrap {
-      position: relative;
-      z-index: 8;
-      width: 288px;
-      aspect-ratio: 540 / 1139;
-      will-change: transform, opacity;
-    }
-    .ch4-phone-wrap .phone-hw {
-      width: 100%;
-      height: 100%;
-    }
-    /* Minimalist Direct-Boot lock face inside phone screen */
+    .ch4-brain-peek img { width: 100%; height: 100%; object-fit: contain; object-position: top center; display: block; }
+    .ch4-phone-wrap { position: relative; z-index: 8; width: 288px; aspect-ratio: 540 / 1139; will-change: transform, opacity; }
+    .ch4-phone-wrap .phone-hw { width: 100%; height: 100%; }
     .lock-face {
-      position: absolute;
-      inset: 0;
+      position: absolute; inset: 0;
       background: radial-gradient(circle at 50% 48%, #0d1215 0%, #040506 72%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 58px 24px 48px;
-      z-index: 5;
-      will-change: opacity;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 58px 24px 48px; z-index: 5; will-change: opacity;
     }
-    .lock-clock {
-      text-align: center;
-    }
-    .lock-clock .time {
-      font-size: 56px;
-      font-weight: 300;
-      letter-spacing: -0.04em;
-      line-height: 1;
-      color: var(--ink);
-      font-variant-numeric: tabular-nums;
-    }
-    .lock-clock .label {
-      margin-top: 10px;
-      font-size: 13px;
-      font-weight: 400;
-      color: var(--ink-2);
-    }
-    .lock-ring-wrap {
-      position: relative;
-      width: 158px;
-      height: 158px;
-      display: grid;
-      place-items: center;
-    }
-    .lock-ring-wrap svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-    }
+    .lock-clock { text-align: center; }
+    .lock-clock .time { font-size: 56px; font-weight: 300; letter-spacing: -0.04em; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .lock-clock .label { margin-top: 10px; font-size: 13px; color: var(--ink-2); }
+    .lock-ring-wrap { position: relative; width: 158px; height: 158px; display: grid; place-items: center; }
+    .lock-ring-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
     .lock-ripple {
-      position: absolute;
-      width: 112px;
-      height: 112px;
-      border-radius: 50%;
+      position: absolute; width: 112px; height: 112px; border-radius: 50%;
       border: 2px solid rgba(52, 211, 153, 0.92);
-      opacity: 0;
-      transform: scale(0.9);
-      will-change: transform, opacity;
-      pointer-events: none;
+      opacity: 0; transform: scale(0.9); will-change: transform, opacity; pointer-events: none;
     }
-    .lock-glyph {
-      font-family: var(--mono);
-      font-size: 11.5px;
-      letter-spacing: 0.14em;
-      color: var(--ink-3);
-      text-transform: uppercase;
-      will-change: color;
-    }
-    .lock-foot {
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.10em;
-      color: var(--ink-3);
-      text-transform: uppercase;
-      text-align: center;
-      will-change: color;
-    }
-    .alert-real-screen {
-      position: absolute;
-      inset: 0;
-      z-index: 6;
-      opacity: 0;
-      will-change: opacity;
-      background: #000;
-    }
-    /* Gliding ceramic NFC token (4x supersampled real cutout) */
+    .lock-glyph { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--ink-3); text-transform: uppercase; }
+    .lock-foot { font-family: var(--mono); font-size: 10px; letter-spacing: 0.10em; color: var(--ink-3); text-transform: uppercase; text-align: center; }
+    .alert-real-screen { position: absolute; inset: 0; z-index: 6; opacity: 0; will-change: opacity; background: #000; }
     .nfc-disc {
-      position: absolute;
-      width: 136px;
-      height: auto;
-      z-index: 18;
-      pointer-events: none;
-      filter: drop-shadow(0 28px 34px rgba(0, 0, 0, 0.72));
-      will-change: transform, opacity;
+      position: absolute; width: 136px; height: auto; z-index: 18; pointer-events: none;
+      filter: drop-shadow(0 28px 34px rgba(0, 0, 0, 0.72)); will-change: transform, opacity;
     }
-    .ch4-copy {
-      max-width: 580px;
-    }
-    .ch4-copy h2 {
-      font-size: clamp(34px, 3.8vw, 54px);
-      margin-bottom: 22px;
-    }
-    .ch4-copy .subcopy {
-      margin-bottom: 28px;
-    }
-    .alert-status-wrap {
-      position: relative;
-      height: 22px;
-      overflow: hidden;
-      margin-bottom: 26px;
-    }
+    .ch4-copy { max-width: 580px; }
+    .ch4-copy h2 { font-size: clamp(34px, 3.8vw, 54px); margin-bottom: 20px; }
+    .ch4-copy .subcopy { margin-bottom: 24px; }
+    .alert-status-wrap { position: relative; height: 42px; overflow: hidden; margin-bottom: 20px; }
     .alert-status {
-      position: absolute;
-      left: 0;
-      font-family: var(--mono);
-      font-size: 12px;
-      letter-spacing: 0.02em;
-      color: var(--ink-2);
-      white-space: nowrap;
+      position: absolute; left: 0; top: 0;
+      font-family: var(--mono); font-size: 11.8px; line-height: 1.55;
+      letter-spacing: 0.02em; color: var(--ink-2);
       will-change: transform, opacity;
     }
     .alert-status .em { color: var(--emerald); }
+    .alert-status .am { color: var(--amber); }
 
     /* ============================================================
-       CHAPTER 5 — MIRROR FINALE (Quiet Bookend)
+       CHAPTER 5 — MIRROR FINALE
        ============================================================ */
     .ch5 {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: clamp(60px, 10vh, 118px) 6vw clamp(44px, 7vh, 76px);
-      text-align: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: clamp(60px, 10vh, 118px) 6vw clamp(44px, 7vh, 76px); text-align: center;
     }
-    .ch5-head h2 {
-      font-size: clamp(42px, 6.2vw, 90px);
-      font-weight: 400;
-      letter-spacing: -0.046em;
-      line-height: 1.02;
-    }
-    .ch5-foot {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 20px;
-    }
-    .ch5-apps {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      gap: 10px 22px;
-      font-size: 14px;
-      color: var(--ink-2);
-      letter-spacing: -0.01em;
-    }
-    .ch5-apps .sep {
-      width: 3px;
-      height: 3px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.24);
-    }
+    .ch5-head h2 { font-size: clamp(42px, 6.2vw, 90px); font-weight: 400; letter-spacing: -0.046em; line-height: 1.02; }
+    .ch5-foot { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+    .ch5-apps { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 22px; font-size: 14px; color: var(--ink-2); }
+    .ch5-apps .sep { width: 3px; height: 3px; border-radius: 50%; background: rgba(255, 255, 255, 0.24); }
     .back-top {
-      pointer-events: auto;
-      background: none;
-      border: none;
-      color: var(--ink-3);
-      font-family: var(--display);
-      font-size: 13px;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-      padding: 6px 2px;
-      transition: color 200ms ease;
+      pointer-events: auto; background: none; border: none; color: var(--ink-3);
+      font-family: var(--display); font-size: 13px; font-weight: 500;
+      letter-spacing: 0.02em; cursor: pointer; padding: 6px 2px; transition: color 200ms ease;
     }
     .back-top:hover { color: var(--ink); }
 
@@ -947,100 +1030,48 @@
        MOBILE & SHORT VIEWPORTS (<= 900px)
        ============================================================ */
     @media (max-width: 900px) {
-      .ch0 {
-        padding: clamp(54px, 8vh, 88px) 24px clamp(38px, 6vh, 58px);
+      .ch0 { padding: clamp(54px, 8vh, 88px) 24px clamp(38px, 6vh, 58px); }
+      .ch0-head h1 { font-size: clamp(38px, 11vw, 56px); }
+      .ch1-layout, .ch4-layout {
+        grid-template-columns: 1fr; grid-template-rows: auto auto;
+        align-content: center; justify-items: center;
+        padding: 22px 22px; gap: 18px; text-align: center;
       }
-      .ch0-head h1 {
-        font-size: clamp(38px, 11vw, 56px);
-      }
-      .ch1-layout,
-      .ch4-layout {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto auto;
-        align-content: center;
-        justify-items: center;
-        padding: 28px 24px;
-        gap: 24px;
-        text-align: center;
-      }
-      .ch1-visual,
-      .ch4-visual {
-        height: auto;
-      }
-      .ch1-phone-wrap {
-        width: min(186px, 44vw);
-        max-height: 410px;
-      }
-      .ch1-copy h2 .line-inner,
-      .ch4-copy h2 .line-inner {
-        white-space: normal;
-      }
-      .ch1-companion {
-        width: min(150px, 36vw);
-      }
-      .ch1-copy,
-      .ch4-copy {
-        max-width: 340px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-      }
-      .ch1-copy h2,
-      .ch4-copy h2,
-      .ch2-copy h2,
-      .ch3-left h2 {
-        font-size: clamp(28px, 7.8vw, 38px);
-        margin-bottom: 12px;
-      }
-      .ch1-copy .subcopy,
-      .ch4-copy .subcopy,
-      .ch3-left .subcopy {
-        font-size: 13.5px;
-        line-height: 1.5;
-        margin-bottom: 14px;
-      }
-      .orb-state-readout,
-      .alert-status-wrap {
-        justify-content: center;
-        margin-bottom: 12px;
-        width: 100%;
-      }
-      .state-item,
-      .alert-status {
-        left: 50%;
-        transform: translateX(-50%);
-      }
-      .meta-row {
-        justify-content: center;
-        font-size: 11px;
-        gap: 6px 12px;
-      }
-      .ch2-layout {
-        padding: 36px 20px;
-        gap: 28px;
-        align-items: center;
-        text-align: center;
-      }
+      .ch1-visual, .ch4-visual { height: auto; }
+      .ch1-phone-wrap { width: min(186px, 44vw); }
+      .ch1-companion { width: min(148px, 35vw); border-radius: 19px; }
+      .ch1-copy, .ch4-copy { max-width: 340px; display: flex; flex-direction: column; align-items: center; }
+      .ch1-copy h2, .ch4-copy h2, .ch2-copy h2, .ch3-left h2 { font-size: clamp(27px, 7.4vw, 36px); margin-bottom: 10px; }
+      .ch1-copy h2 .line-inner, .ch4-copy h2 .line-inner { white-space: normal; }
+      .ch1-copy .subcopy, .ch4-copy .subcopy, .ch3-left .subcopy { font-size: 12.8px; line-height: 1.48; margin-bottom: 10px; }
+      .state-stage-box { height: 102px; width: 100%; margin-bottom: 12px; }
+      .state-head { justify-content: center; font-size: 14.5px; }
+      .state-detail { font-size: 12px; }
+      .state-spec { font-size: 10px; }
+      .meta-row { justify-content: center; font-size: 10.5px; gap: 6px 10px; }
+
+      .speak-bubble { left: 10px; right: 10px; padding: 9px 10px 10px; font-size: 10px; bottom: 29%; border-radius: 13px; }
+      .listen-transcript { font-size: 10px; bottom: 35%; left: 10px; right: 10px; }
+      .think-steps, .run-stream { font-size: 7.8px; left: 10px; right: 10px; bottom: 30%; }
+      .cam-reticle { inset: 42px 16px 128px 16px; }
+      .cam-meta { font-size: 7.5px; }
+      .hello-pill { height: 21px; padding: 0 7px 0 3px; top: 7px; gap: 5px; }
+      .hello-pill-badge { flex: 0 0 15px; width: 15px; height: 15px; }
+      .hello-pill-badge svg { width: 9px; height: 9px; }
+      .hello-pill-label { font-size: 8px; }
+      .cam-hole { width: 7px; height: 7px; top: 8px; }
+
+      .ch2-layout { padding: 34px 20px; gap: 26px; align-items: center; text-align: center; }
       .ch2-copy { max-width: 340px; }
-      .bridge-caption-wrap { display: flex; justify-content: center; width: 100%; }
-      .bridge-caption { left: 50%; transform: translateX(-50%); font-size: 11px; }
+      .bridge-caption-wrap { width: 100%; height: 48px; }
+      .bridge-caption { left: 0; right: 0; text-align: center; font-size: 10.5px; }
 
       .ch3-layout {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto auto;
-        align-content: center;
-        justify-items: center;
-        padding: 26px 22px;
-        gap: 20px;
-        text-align: center;
+        grid-template-columns: 1fr; grid-template-rows: auto auto;
+        align-content: center; justify-items: center;
+        padding: 24px 20px; gap: 18px; text-align: center;
       }
-      .ch3-left {
-        order: 2;
-        max-width: 350px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-      }
+      .ch3-left { order: 2; max-width: 350px; display: flex; flex-direction: column; align-items: center; }
       .ch3-right { order: 1; }
       .ch3-phone-wrap { width: min(176px, 42vw); }
       .ch3-phone-wrap .phone-hw { border-radius: 20px; padding: 3px; }
@@ -1050,23 +1081,13 @@
       .phone-hw { border-radius: 28px; padding: 3px; }
       .phone-bezel { border-radius: 25px; padding: 4px; }
       .phone-screen { border-radius: 21px; }
-      .ch1-companion, .ch4-brain-peek { border-radius: 19px; }
       .auth-line { justify-content: center; width: 100%; margin-bottom: 10px; padding-bottom: 8px; }
-      .pty-stream {
-        text-align: left;
-        width: 100%;
-        max-width: 320px;
-        font-size: 10.5px;
-        line-height: 1.56;
-        min-height: 82px;
-        margin-bottom: 14px;
-        padding: 2px 0 4px 12px;
-      }
-      #cpu-wave { height: 32px; margin-bottom: 6px; }
-      .wave-stats { justify-content: center; font-size: 10.5px; gap: 6px 14px; }
+      .pty-stream { text-align: left; width: 100%; max-width: 320px; font-size: 10px; line-height: 1.54; min-height: 92px; margin-bottom: 12px; padding: 2px 0 4px 12px; }
+      #cpu-wave { height: 30px; margin-bottom: 6px; }
+      .wave-stats { justify-content: center; font-size: 10px; gap: 6px 12px; }
 
       .ch4-phone-wrap { width: min(182px, 43vw); }
-      .ch4-brain-peek { width: min(146px, 34vw); }
+      .ch4-brain-peek { width: min(144px, 34vw); border-radius: 19px; }
       .lock-face { padding: 34px 14px 26px; }
       .lock-clock .time { font-size: 36px; }
       .lock-clock .label { font-size: 10.5px; margin-top: 6px; }
@@ -1075,48 +1096,40 @@
       .lock-glyph { font-size: 9px; }
       .lock-foot { font-size: 8.5px; }
       .nfc-disc { width: 92px; }
-      .live-pill { height: 20px; padding: 0 8px 0 3px; gap: 6px; top: 8px; }
-      .live-pill-icon { width: 15px; height: 15px; }
-      .live-pill-icon svg { width: 9px; height: 9px; }
-      .live-pill-time { font-size: 9px; }
-      .cam-hole { width: 7px; height: 7px; top: 8px; }
+      .alert-status-wrap { width: 100%; height: 42px; }
+      .alert-status { left: 0; right: 0; text-align: center; font-size: 10.8px; }
       .ch5-head h2 { font-size: clamp(34px, 10vw, 52px); }
     }
 
     @media (max-height: 700px) and (max-width: 900px) {
-      .ch1-phone-wrap,
-      .ch4-phone-wrap { width: min(156px, 39vw); }
+      .ch1-phone-wrap, .ch4-phone-wrap { width: min(156px, 39vw); }
       .ch3-phone-wrap { width: min(148px, 36vw); }
-      .ch1-companion,
-      .ch4-brain-peek { width: min(126px, 30vw); }
-      .ch1-copy .subcopy,
-      .ch4-copy .subcopy,
-      .ch3-left .subcopy { display: none; }
-      .pty-stream { font-size: 9.8px; min-height: 72px; margin-bottom: 10px; }
-      .ch1-layout, .ch3-layout, .ch4-layout { gap: 14px; padding: 18px 20px; }
+      .ch1-companion, .ch4-brain-peek { width: min(124px, 30vw); }
+      .ch1-copy .subcopy, .ch4-copy .subcopy, .ch3-left .subcopy { display: none; }
+      .pty-stream { font-size: 9.6px; min-height: 82px; margin-bottom: 10px; }
+      .ch1-layout, .ch3-layout, .ch4-layout { gap: 12px; padding: 16px 18px; }
       .nfc-disc { width: 76px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .scroll-cue::after, .pty-cursor { animation: none; }
+      .scroll-cue::after, .pty-cursor, .speak-cursor, .hello-pill-prog > i, .pill-bars i, .pill-spin, .pill-rec-dot { animation: none; }
     }
   </style>
 </head>
 <body>
-  <div class="ambient-glow" id="ambient-glow"></div>
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
   <div class="grain" aria-hidden="true"></div>
 
-  <!-- Single persistent WebGL2 Kevin Orb shader (real OrbGlRenderer.kt port, no anime rings) -->
+  <!-- Single persistent WebGL2 Kevin Orb shader (ALL 6 real OrbGlRenderer.kt profiles incl. RED camera) -->
   <div class="orb-ambient-ring" id="orb-ambient-ring" aria-hidden="true"></div>
   <canvas id="orb-gl" width="512" height="512" aria-label="Live Kevin Orb WebGL2 voice sphere"></canvas>
 
   <main class="stage" id="stage">
-    <!-- Persistent dark studio hardware scene (Ch 0 & Ch 5) -->
     <div class="desk-bg" id="desk-bg" aria-hidden="true">
       <img src="assets/kevin/desk-monolith.webp" width="1344" height="756" alt="" decoding="async" />
     </div>
 
-    <!-- CHAPTER 0: HERO BOOKEND -->
+    <!-- CHAPTER 0: HERO (Vivid Colored Orb + Atmospheric Drift + Entrance Settle) -->
     <section class="chapter ch0" id="ch0" aria-label="Kevin Ecosystem">
       <div class="ch0-head">
         <h1 class="display">
@@ -1132,7 +1145,7 @@
       </div>
     </section>
 
-    <!-- CHAPTER 1: KEVIN ORB (Real ocean wallpaper + Live Update pill + Real Orb bottom-center) -->
+    <!-- CHAPTER 1: KEVIN ORB (ALL 6 LIVE STATES + HELLO UI PILL + SPEAKING PRINT + RED CAMERA + COMPANION) -->
     <section class="chapter ch1" id="ch1" aria-label="Kevin Orb">
       <div class="ch1-layout">
         <div class="ch1-visual">
@@ -1145,16 +1158,77 @@
                 <div class="phone-screen" id="ch1-screen">
                   <img src="assets/kevin/orb-wallpaper.webp" width="540" height="1200" alt="Minimal dark ocean smartphone display" decoding="async" />
                   <div class="orb-screen-halo" id="orb-screen-halo"></div>
-                  <div class="phone-edge-tint" id="phone-edge-tint"></div>
-                  <div class="live-pill" id="live-pill">
-                    <span class="live-pill-icon" id="live-pill-icon">
-                      <svg viewBox="0 0 16 16" aria-hidden="true">
-                        <polyline points="4.5 6 7 8 4.5 10"></polyline>
-                        <line x1="8.5" y1="10" x2="11.5" y2="10"></line>
-                      </svg>
-                    </span>
-                    <span class="live-pill-time" id="live-pill-time">00:03</span>
+
+                  <!-- State 1 FX: Connecting sonar rings -->
+                  <div class="fx-layer" id="fx-connecting">
+                    <span class="connect-ring" id="c-ring-1"></span>
+                    <span class="connect-ring" id="c-ring-2"></span>
                   </div>
+
+                  <!-- State 2 FX: Listening live acoustic bars + live prompt transcript -->
+                  <div class="fx-layer" id="fx-listening">
+                    <div class="listen-transcript" id="listen-tx"></div>
+                    <div class="listen-wave" id="listen-wave">
+                      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    </div>
+                  </div>
+
+                  <!-- State 3 FX: Thinking orbiting sparks + routing steps -->
+                  <div class="fx-layer" id="fx-thinking">
+                    <div class="think-steps" id="think-steps">
+                      <span>reading context…</span>
+                      <span>checking laptop telemetry…</span>
+                      <span>routing layer0 socket</span>
+                    </div>
+                    <div class="think-orbit" id="think-orbit">
+                      <span class="think-spark" id="sp-0"></span>
+                      <span class="think-spark" id="sp-1" style="background:#22d3ee;box-shadow:0 0 10px rgba(34,211,238,0.85)"></span>
+                      <span class="think-spark" id="sp-2" style="background:#fb7185;box-shadow:0 0 10px rgba(251,113,133,0.8)"></span>
+                    </div>
+                  </div>
+
+                  <!-- State 4 FX: Running violet dispatch beam + live reply trace -->
+                  <div class="fx-layer" id="fx-running">
+                    <div class="run-beam" id="run-beam"></div>
+                    <div class="run-stream">
+                      <div>dispatch · bridge socket</div>
+                      <div class="ok">200 OK · 14 ms</div>
+                    </div>
+                  </div>
+
+                  <!-- State 5 FX: Speaking — word-by-word text printing straight from the Orb -->
+                  <div class="fx-layer" id="fx-speaking">
+                    <div class="speak-bubble" id="speak-bubble">
+                      <div class="speak-eq" id="speak-eq">
+                        <i></i><i></i><i></i><i></i><i></i>
+                      </div>
+                      <span id="speak-text"></span><span class="speak-cursor"></span>
+                    </div>
+                  </div>
+
+                  <!-- State 6 FX: Camera (RED!) — viewfinder reticle + silent shutter flash -->
+                  <div class="fx-layer" id="fx-camera">
+                    <div class="cam-reticle" id="cam-reticle">
+                      <span class="cam-corner tl"></span>
+                      <span class="cam-corner tr"></span>
+                      <span class="cam-corner bl"></span>
+                      <span class="cam-corner br"></span>
+                      <div class="cam-meta">PRIVACY ACTIVE · SILENT SNAP</div>
+                    </div>
+                    <div class="cam-flash" id="cam-flash"></div>
+                  </div>
+
+                  <div class="phone-edge-tint" id="phone-edge-tint"></div>
+
+                  <!-- Motorola Hello UI / Android 16 Live Updates morphing status chip -->
+                  <div class="hello-pill" id="hello-pill">
+                    <span class="hello-pill-badge" id="hello-badge">
+                      <svg viewBox="0 0 16 16"><polyline points="4.5 6 7 8 4.5 10"></polyline><line x1="8.5" y1="10" x2="11.5" y2="10"></line></svg>
+                    </span>
+                    <span class="hello-pill-label" id="hello-label">00:03</span>
+                    <span class="hello-pill-prog"><i id="hello-prog-bar"></i></span>
+                  </div>
+
                   <div class="home-bar"></div>
                   <div class="glass-sheen"></div>
                 </div>
@@ -1162,32 +1236,69 @@
             </div>
           </div>
         </div>
+
         <div class="ch1-copy">
           <h2 class="display">
             <span class="line-mask"><span class="line-inner" data-ch="1" data-line="0">Always there.</span></span>
             <span class="line-mask"><span class="line-inner" data-ch="1" data-line="1">Never in the way.</span></span>
           </h2>
           <p class="subcopy">
-            <span class="line-mask"><span class="line-inner" data-ch="1" data-line="2">A native OpenGL ES 3.0 voice sphere floats calmly above Android, paired with a compact status pill and zero visual clutter.</span></span>
+            <span class="line-mask"><span class="line-inner" data-ch="1" data-line="2">Six real OpenGL ES 3.0 states paired with a morphing Live Updates pill.</span></span>
           </p>
-          <div class="orb-state-readout" aria-live="polite">
-            <div class="state-item" data-orb-cap="0"><span class="state-dot" style="background:#a855f7"></span>Active <span class="muted">· Ambient voice glass</span></div>
-            <div class="state-item" data-orb-cap="1"><span class="state-dot" style="background:#f59e0b"></span>Thinking <span class="muted">· Routing context silently</span></div>
-            <div class="state-item" data-orb-cap="2"><span class="state-dot" style="background:#f9a8d4"></span>Speaking <span class="muted">· Direct voice response</span></div>
-            <div class="state-item" data-orb-cap="3"><span class="state-dot" style="background:#34d399"></span>Companion app <span class="muted">· Live status & controls</span></div>
+
+          <!-- Progressive state details (one clean state revealed per scroll beat) -->
+          <div class="state-stage-box" aria-live="polite">
+            <div class="state-entry" data-st-idx="0">
+              <div class="state-head"><span class="state-dot" style="background:#94a3b8"></span>Connecting</div>
+              <div class="state-detail">Calm silver glass while racing LAN, Mesh VPN, and HTTPS sockets.</div>
+              <div class="state-spec">speed 0.75× · spin 0.22 · ws handshake</div>
+            </div>
+            <div class="state-entry" data-st-idx="1">
+              <div class="state-head"><span class="state-dot" style="background:#22d3ee"></span>Listening</div>
+              <div class="state-detail">Electric cyan, magenta, and emerald ribbons react smoothly to voice energy.</div>
+              <div class="state-spec">mic-reactive · music coexist · auto earpiece</div>
+            </div>
+            <div class="state-entry" data-st-idx="2">
+              <div class="state-head"><span class="state-dot" style="background:#f59e0b"></span>Thinking</div>
+              <div class="state-detail">Warm amber and cyan currents swirl while tools and context are resolved.</div>
+              <div class="state-spec">layer0 check · context fetch · silent routing</div>
+            </div>
+            <div class="state-entry" data-st-idx="3">
+              <div class="state-head"><span class="state-dot" style="background:#a855f7"></span>Running</div>
+              <div class="state-detail">Deep violet sheets pulse as workstation or phone actions dispatch live.</div>
+              <div class="state-spec">direct socket · active-orb security gate</div>
+            </div>
+            <div class="state-entry" data-st-idx="4">
+              <div class="state-head"><span class="state-dot" style="background:#f9a8d4"></span>Speaking</div>
+              <div class="state-detail">Pearl white and rose light cadence mirrors real-time spoken responses.</div>
+              <div class="state-spec">speed 2.45× · voice amplitude sync</div>
+            </div>
+            <div class="state-entry" data-st-idx="5">
+              <div class="state-head"><span class="state-dot" style="background:#ff2d3a"></span>Camera Active</div>
+              <div class="state-detail">Shifts immediately to crimson red for unmistakable hardware privacy notice.</div>
+              <div class="state-spec">red alert indicator · silent front/back snap</div>
+            </div>
+            <div class="state-entry" data-st-idx="6">
+              <div class="state-head"><span class="state-dot" style="background:#34d399"></span>Companion App</div>
+              <div class="state-detail">Freeform drag, long-press mute heartbeat, proximity earpiece, and live latency.</div>
+              <div class="state-spec">active-orb gate · fcm wake · zero idle drain</div>
+            </div>
           </div>
-          <div class="meta-row">
-            <span class="line-mask"><span class="line-inner" data-ch="1" data-line="3">GLES 3.0 Shader</span></span>
-            <span class="sep"></span>
-            <span class="line-mask"><span class="line-inner" data-ch="1" data-line="3">Live Update Pill</span></span>
-            <span class="sep"></span>
-            <span class="line-mask"><span class="line-inner" data-ch="1" data-line="3">Active-Orb Gate</span></span>
+
+          <div class="orb-swatch-row" aria-hidden="true">
+            <span class="orb-swatch" style="background:#94a3b8" data-sw="0"></span>
+            <span class="orb-swatch" style="background:#22d3ee" data-sw="1"></span>
+            <span class="orb-swatch" style="background:#f59e0b" data-sw="2"></span>
+            <span class="orb-swatch" style="background:#a855f7" data-sw="3"></span>
+            <span class="orb-swatch" style="background:#f9a8d4" data-sw="4"></span>
+            <span class="orb-swatch" style="background:#ff2d3a" data-sw="5"></span>
+            <span class="orb-swatch" style="background:#34d399" data-sw="6"></span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- CHAPTER 2: THE BRIDGE (Pure Open Optical Signal Bus — ZERO boxes) -->
+    <!-- CHAPTER 2: THE BRIDGE -->
     <section class="chapter ch2" id="ch2" aria-label="The Bridge">
       <div class="ch2-layout">
         <div class="ch2-copy">
@@ -1196,7 +1307,7 @@
             <span class="line-mask"><span class="line-inner" data-ch="2" data-line="1">The fastest wins.</span></span>
           </h2>
           <p class="subcopy">
-            <span class="line-mask"><span class="line-inner" data-ch="2" data-line="2">Local LAN, private mesh VPN, and encrypted tunnel race concurrently. Drop one link and traffic shifts without pausing your sentence.</span></span>
+            <span class="line-mask"><span class="line-inner" data-ch="2" data-line="2">Local LAN, private mesh VPN, and encrypted tunnel race concurrently with 15-second heartbeats and on-demand FCM wake.</span></span>
           </p>
         </div>
 
@@ -1208,26 +1319,21 @@
                 <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
               </filter>
             </defs>
-
-            <!-- Quiet baseline optical fibers -->
             <path id="fib-lan-l" d="M 86 150 C 190 150, 215 62, 345 62 L 455 62 C 535 62, 545 150, 620 150" stroke="rgba(255,255,255,0.10)" stroke-width="1.25" />
             <path id="fib-mesh-l" d="M 86 150 L 620 150" stroke="rgba(255,255,255,0.10)" stroke-width="1.25" />
             <path id="fib-tun-l" d="M 86 150 C 190 150, 215 238, 345 238 L 455 238 C 535 238, 545 150, 620 150" stroke="rgba(255,255,255,0.10)" stroke-width="1.25" />
-
-            <!-- Output fibers: Layer0 fast-path vs Agent loop -->
             <path id="fib-out-fast" d="M 620 150 C 705 150, 725 94, 835 94 L 915 94 C 980 94, 995 150, 1054 150" stroke="rgba(255,255,255,0.10)" stroke-width="1.25" />
             <path id="fib-out-llm" d="M 620 150 C 705 150, 725 206, 835 206 L 915 206 C 980 206, 995 150, 1054 150" stroke="rgba(255,255,255,0.08)" stroke-width="1.15" />
 
-            <!-- Active luminous traces -->
-            <path id="act-lan" d="M 86 150 C 190 150, 215 62, 345 62 L 455 62 C 535 62, 545 150, 620 150" stroke="#67d7ea" stroke-width="2" stroke-linecap="round" opacity="0" />
-            <path id="act-mesh" d="M 86 150 L 620 150" stroke="#e6a245" stroke-width="2" stroke-linecap="round" opacity="0" />
+            <path id="act-lan" d="M 86 150 C 190 150, 215 62, 345 62 L 455 62 C 535 62, 545 150, 620 150" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" opacity="0" />
+            <path id="act-mesh" d="M 86 150 L 620 150" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" opacity="0" />
             <path id="act-fast" d="M 620 150 C 705 150, 725 94, 835 94 L 915 94 C 980 94, 995 150, 1054 150" stroke="#34d399" stroke-width="2" stroke-linecap="round" opacity="0" />
+            <path id="act-llm" d="M 620 150 C 705 150, 725 206, 835 206 L 915 206 C 980 206, 995 150, 1054 150" stroke="#a855f7" stroke-width="1.8" stroke-linecap="round" opacity="0" />
 
-            <!-- Traveling photon packets (layered cleanly UNDER label cutouts) -->
+            <!-- Photons glide UNDER text cutouts -->
             <circle id="photon" cx="86" cy="150" r="5" fill="#f4f5f7" filter="url(#softGlow)" opacity="0" />
             <circle id="photon-2" cx="620" cy="150" r="4.5" fill="#34d399" filter="url(#softGlow)" opacity="0" />
 
-            <!-- Bare background cutouts behind floating typography so fibers never cut through text -->
             <rect x="348" y="47" width="104" height="30" rx="15" fill="#07080a" />
             <rect x="336" y="135" width="128" height="30" rx="15" fill="#07080a" />
             <rect x="326" y="223" width="148" height="30" rx="15" fill="#07080a" />
@@ -1235,38 +1341,32 @@
             <rect x="780" y="79" width="160" height="30" rx="15" fill="#07080a" />
             <rect x="795" y="191" width="130" height="30" rx="15" fill="#07080a" />
 
-            <!-- Vertical hairline aperture for Bridge daemon -->
             <line x1="620" y1="106" x2="620" y2="194" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
-            <circle cx="620" cy="150" r="3.5" fill="#f4f5f7" id="bridge-hub-dot" />
-
-            <!-- Left origin (Phone anchor where live Orb docks softly) -->
+            <circle cx="620" cy="150" r="3.5" fill="#f4f5f7" />
             <circle cx="86" cy="150" r="24" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
             <circle cx="86" cy="150" r="3.5" fill="rgba(255,255,255,0.4)" />
+            <circle cx="1054" cy="150" r="14" stroke="rgba(52,211,153,0.34)" stroke-width="1" />
+            <circle cx="1054" cy="150" r="3.5" fill="#34d399" />
 
-            <!-- Right endpoint -->
-            <circle cx="1054" cy="150" r="14" stroke="rgba(52,211,153,0.34)" stroke-width="1" id="done-ring" />
-            <circle cx="1054" cy="150" r="3.5" fill="#34d399" id="done-dot" />
-
-            <!-- Pure floating typography labels (ZERO borders, ZERO cards) -->
             <text x="86" y="200" text-anchor="middle" fill="#9299a5" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="0.10em">PHONE</text>
             <text x="400" y="66" text-anchor="middle" fill="#f4f5f7" id="lbl-lan" font-family="IBM Plex Mono, monospace" font-size="12" letter-spacing="0.06em">LOCAL LAN</text>
             <text x="400" y="154" text-anchor="middle" fill="#9299a5" id="lbl-mesh" font-family="IBM Plex Mono, monospace" font-size="12" letter-spacing="0.06em">MESH VPN</text>
-            <text x="400" y="242" text-anchor="middle" fill="#5b626e" font-family="IBM Plex Mono, monospace" font-size="12" letter-spacing="0.06em">HTTPS TUNNEL</text>
+            <text x="400" y="242" text-anchor="middle" fill="#636b78" font-family="IBM Plex Mono, monospace" font-size="12" letter-spacing="0.06em">HTTPS TUNNEL</text>
             <text x="620" y="216" text-anchor="middle" fill="#9299a5" font-family="IBM Plex Mono, monospace" font-size="10.5" letter-spacing="0.12em">BRIDGE</text>
             <text x="860" y="98" text-anchor="middle" fill="#34d399" font-family="IBM Plex Mono, monospace" font-size="11.5" letter-spacing="0.06em">LAYER0 SOCKET</text>
-            <text x="860" y="210" text-anchor="middle" fill="#5b626e" font-family="IBM Plex Mono, monospace" font-size="11.5" letter-spacing="0.06em">AGENT LOOP</text>
+            <text x="860" y="210" text-anchor="middle" fill="#636b78" id="lbl-llm" font-family="IBM Plex Mono, monospace" font-size="11.5" letter-spacing="0.06em">AGENT LOOP</text>
             <text x="1054" y="186" text-anchor="middle" fill="#9299a5" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="0.10em">ACTION</text>
           </svg>
 
           <div class="bridge-caption-wrap" aria-live="polite">
-            <div class="bridge-caption" id="br-cap-0"><strong>"Battery?"</strong> · Dispatched over local LAN straight to Layer0 socket</div>
-            <div class="bridge-caption" id="br-cap-1"><span class="warn">LAN dropped</span> · Automatically promoted to Mesh VPN with <span class="ok">zero interruption</span></div>
+            <div class="bridge-caption" id="br-cap-0"><strong>"Battery?"</strong> · Direct Layer0 socket bypasses full LLM loop<br/>15s WebSocket heartbeat · On-demand FCM wake</div>
+            <div class="bridge-caption" id="br-cap-1"><span class="warn">LAN dropped</span> · Auto-promoted to Mesh VPN with <span class="ok">zero interruption</span><br/>Ambiguous requests fail open to the full agent loop</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- CHAPTER 3: KEVIN CONTROL (Borderless Terminal Stream + Real Overview App) -->
+    <!-- CHAPTER 3: KEVIN CONTROL -->
     <section class="chapter ch3" id="ch3" aria-label="Kevin Control">
       <div class="ch3-layout">
         <div class="ch3-left">
@@ -1275,25 +1375,26 @@
             <span class="line-mask"><span class="line-inner" data-ch="3" data-line="1">unlocked by presence.</span></span>
           </h2>
           <p class="subcopy">
-            <span class="line-mask"><span class="line-inner" data-ch="3" data-line="2">A private Linux console gated behind WebAuthn passkeys, streaming an interactive shell and live hardware health from your phone.</span></span>
+            <span class="line-mask"><span class="line-inner" data-ch="3" data-line="2">FastAPI console protected by minimal CBOR WebAuthn passkeys, async PTY shell, and PipeWire Wayland streaming.</span></span>
           </p>
 
           <div class="auth-line">
             <span class="auth-dot" id="auth-dot"></span>
-            <span id="auth-text">VERIFYING PASSKEY…</span>
+            <span id="auth-text">VERIFYING WEBAUTHN PASSKEY…</span>
             <span class="auth-sweep" id="auth-sweep"></span>
           </div>
 
           <div class="pty-stream" id="pty-stream" aria-label="Illustrative sanitized terminal session">
             <div class="pty-line" id="pty-0"><span class="pty-prompt">user@workstation</span>:~$ kevin status</div>
-            <div class="pty-line" id="pty-1">  bridge     <span class="pty-ok">active</span>   <span class="pty-dim">ws race · 15s ping</span></div>
-            <div class="pty-line" id="pty-2">  control    <span class="pty-ok">active</span>   <span class="pty-dim">fastapi · webauthn</span></div>
-            <div class="pty-line" id="pty-3">  voice      <span class="pty-ok">active</span>   <span class="pty-dim">layer0 ready</span></div>
-            <div class="pty-line" id="pty-4">  alert      <span class="pty-ok">active</span>   <span class="pty-dim">direct-boot armed</span><span class="pty-cursor"></span></div>
+            <div class="pty-line" id="pty-1">  mobile-bridge  <span class="pty-ok">active</span>  <span class="pty-dim">ws race · 15s ping</span></div>
+            <div class="pty-line" id="pty-2">  kevin-control  <span class="pty-ok">active</span>  <span class="pty-dim">fastapi · cbor passkey</span></div>
+            <div class="pty-line" id="pty-3">  agentic-voice  <span class="pty-ok">active</span>  <span class="pty-dim">layer0 direct socket</span></div>
+            <div class="pty-line" id="pty-4">  wayland-stream <span class="pty-ok">ready</span>   <span class="pty-dim">pipewire · jpeg /shm</span></div>
+            <div class="pty-line" id="pty-5">  pty-shell      <span class="pty-ok">open</span>    <span class="pty-dim">bash -il · tiocswinsz</span><span class="pty-cursor"></span></div>
           </div>
 
           <div class="wave-block">
-            <canvas id="cpu-wave" width="960" height="92" aria-hidden="true"></canvas>
+            <canvas id="cpu-wave" width="960" height="90" aria-hidden="true"></canvas>
             <div class="wave-stats">
               <span><strong>2%</strong> CPU</span>
               <span><strong>39°C</strong> thermal</span>
@@ -1319,7 +1420,7 @@
       </div>
     </section>
 
-    <!-- CHAPTER 4: KEVIN ALERT (Automatic Physical NFC Glide + Real App Screens) -->
+    <!-- CHAPTER 4: KEVIN ALERT -->
     <section class="chapter ch4" id="ch4" aria-label="Kevin Alert">
       <div class="ch4-layout">
         <div class="ch4-visual">
@@ -1331,11 +1432,10 @@
             <div class="phone-hw">
               <div class="phone-bezel">
                 <div class="phone-screen">
-                  <!-- Direct-boot lock screen face -->
                   <div class="lock-face" id="lock-face">
                     <div class="lock-clock">
                       <div class="time">06:30</div>
-                      <div class="label" id="lock-label">Morning routine lock</div>
+                      <div class="label" id="lock-label">Direct-Boot alarm armed</div>
                     </div>
                     <div class="lock-ring-wrap">
                       <svg viewBox="0 0 160 160" aria-hidden="true">
@@ -1344,11 +1444,10 @@
                       </svg>
                       <span class="lock-ripple" id="lock-ripple-1"></span>
                       <span class="lock-ripple" id="lock-ripple-2"></span>
-                      <span class="lock-glyph" id="lock-glyph">NFC</span>
+                      <span class="lock-glyph" id="lock-glyph">BOOT</span>
                     </div>
-                    <div class="lock-foot" id="lock-foot">Tap physical tag to dismiss</div>
+                    <div class="lock-foot" id="lock-foot">Survives reboot before PIN unlock</div>
                   </div>
-                  <!-- Real Kevin Alert home screen revealed smoothly after NFC unlock -->
                   <div class="alert-real-screen" id="alert-real">
                     <img src="assets/kevin/alert-home.webp" width="540" height="1139" alt="Kevin Alert routines interface" decoding="async" />
                   </div>
@@ -1368,19 +1467,19 @@
             <span class="line-mask"><span class="line-inner" data-ch="4" data-line="1">you can't swipe away.</span></span>
           </h2>
           <p class="subcopy">
-            <span class="line-mask"><span class="line-inner" data-ch="4" data-line="2">Routines survive a full reboot inside device-protected storage before your PIN is entered — cleared only by a physical NFC tag or offline QR rescue.</span></span>
+            <span class="line-mask"><span class="line-inner" data-ch="4" data-line="2">Schedules persist inside device-protected storage across full reboots — released only by physical NFC tags or offline QR rescue.</span></span>
           </p>
           <div class="alert-status-wrap" aria-live="polite">
-            <div class="alert-status" id="al-stat-0">Direct-Boot armed · Waiting for physical tag</div>
-            <div class="alert-status" id="al-stat-1"><span class="em">SHA-256 tag matched</span> · Lock released</div>
-            <div class="alert-status" id="al-stat-2">Routines & context stream synced locally</div>
+            <div class="alert-status" id="al-stat-0"><span class="am">Pre-unlock boot</span> · Device-Protected Storage<br/>Lock-task pinning armed before PIN entry</div>
+            <div class="alert-status" id="al-stat-1"><span class="em">Salted SHA-256 tag matched</span> · Lock released<br/>NDEF fallback verified offline</div>
+            <div class="alert-status" id="al-stat-2">Routines & context activity stream synced<br/>CameraX + ML Kit offline QR rescue ready</div>
           </div>
           <div class="meta-row">
             <span class="line-mask"><span class="line-inner" data-ch="4" data-line="3">Direct-Boot</span></span>
             <span class="sep"></span>
-            <span class="line-mask"><span class="line-inner" data-ch="4" data-line="3">Salted SHA-256 NFC</span></span>
+            <span class="line-mask"><span class="line-inner" data-ch="4" data-line="3">SHA-256 NFC</span></span>
             <span class="sep"></span>
-            <span class="line-mask"><span class="line-inner" data-ch="4" data-line="3">Offline QR Rescue</span></span>
+            <span class="line-mask"><span class="line-inner" data-ch="4" data-line="3">QR Rescue</span></span>
           </div>
         </div>
       </div>
@@ -1420,19 +1519,22 @@
     const easeOutCubic = x => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
     const easeInCubic = x => Math.pow(clamp(x, 0, 1), 3);
 
-    const T_MAX = 5.0;
+    // Rich paced timeline: Ch0=0.0 | Ch1 Orb 6 states+app=0.95..4.15 | Ch2 Bridge=4.85 | Ch3 Control=5.85 | Ch4 Alert=6.85 | Ch5 Finale=7.85
+    const T_MAX = 7.85;
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let targetT = 0;
     let currentT = 0;
     let lastNow = performance.now();
-    let appStart = lastNow;
-    let orbState = 'running';
+    const appStart = lastNow;
+    let orbState = 'listening';
+    let lastPillKey = '';
     let lastRenderedCh = 0;
 
-    // Elements
+    // DOM refs
+    const ambCanvas = document.getElementById('ambient-canvas');
+    const ambCtx = ambCanvas.getContext('2d');
     const deskBg = document.getElementById('desk-bg');
-    const ambientGlow = document.getElementById('ambient-glow');
     const orbCanvas = document.getElementById('orb-gl');
     const orbRing = document.getElementById('orb-ambient-ring');
     const scrollCue = document.getElementById('scroll-cue');
@@ -1442,18 +1544,44 @@
 
     const ch1Phone = document.getElementById('ch1-phone');
     const ch1Comp = document.getElementById('ch1-companion');
-    const livePillIcon = document.getElementById('live-pill-icon');
-    const livePillTime = document.getElementById('live-pill-time');
     const phoneEdgeTint = document.getElementById('phone-edge-tint');
     const orbScreenHalo = document.getElementById('orb-screen-halo');
-    const orbCaps = [...document.querySelectorAll('[data-orb-cap]')];
+
+    const helloPill = document.getElementById('hello-pill');
+    const helloBadge = document.getElementById('hello-badge');
+    const helloLabel = document.getElementById('hello-label');
+    const helloProgBar = document.getElementById('hello-prog-bar');
+
+    const fxConnecting = document.getElementById('fx-connecting');
+    const cRing1 = document.getElementById('c-ring-1');
+    const cRing2 = document.getElementById('c-ring-2');
+    const fxListening = document.getElementById('fx-listening');
+    const listenBars = [...document.querySelectorAll('#listen-wave i')];
+    const listenTx = document.getElementById('listen-tx');
+    const fxThinking = document.getElementById('fx-thinking');
+    const sparks = [0, 1, 2].map(i => document.getElementById('sp-' + i));
+    const thinkStepEls = [...document.querySelectorAll('#think-steps span')];
+    const fxRunning = document.getElementById('fx-running');
+    const runBeam = document.getElementById('run-beam');
+    const fxSpeaking = document.getElementById('fx-speaking');
+    const speakBubble = document.getElementById('speak-bubble');
+    const speakText = document.getElementById('speak-text');
+    const speakEqBars = [...document.querySelectorAll('#speak-eq i')];
+    const fxCamera = document.getElementById('fx-camera');
+    const camReticle = document.getElementById('cam-reticle');
+    const camFlash = document.getElementById('cam-flash');
+
+    const stateEntries = [...document.querySelectorAll('.state-entry')];
+    const swatches = [...document.querySelectorAll('.orb-swatch')];
 
     const actLan = document.getElementById('act-lan');
     const actMesh = document.getElementById('act-mesh');
     const actFast = document.getElementById('act-fast');
+    const actLlm = document.getElementById('act-llm');
     const fibLan = document.getElementById('fib-lan-l');
     const lblLan = document.getElementById('lbl-lan');
     const lblMesh = document.getElementById('lbl-mesh');
+    const lblLlm = document.getElementById('lbl-llm');
     const photon = document.getElementById('photon');
     const photon2 = document.getElementById('photon-2');
     const brCap0 = document.getElementById('br-cap-0');
@@ -1462,7 +1590,7 @@
     const authDot = document.getElementById('auth-dot');
     const authText = document.getElementById('auth-text');
     const authSweep = document.getElementById('auth-sweep');
-    const ptyLines = [0, 1, 2, 3, 4].map(i => document.getElementById('pty-' + i));
+    const ptyLines = [0, 1, 2, 3, 4, 5].map(i => document.getElementById('pty-' + i));
     const ch3Phone = document.getElementById('ch3-phone');
     const cpuCanvas = document.getElementById('cpu-wave');
     const cpuCtx = cpuCanvas.getContext('2d');
@@ -1480,37 +1608,210 @@
     const lockFoot = document.getElementById('lock-foot');
     const alStats = [0, 1, 2].map(i => document.getElementById('al-stat-' + i));
 
-    // Pre-cache SVG path lengths once (zero reflow during scroll)
     const fibLanLen = actLan.getTotalLength();
     const fibMeshLen = actMesh.getTotalLength();
     const fibFastLen = actFast.getTotalLength();
+    const fibLlmLen = actLlm.getTotalLength();
     actLan.style.strokeDasharray = fibLanLen;
     actMesh.style.strokeDasharray = fibMeshLen;
     actFast.style.strokeDasharray = fibFastLen;
+    actLlm.style.strokeDasharray = fibLlmLen;
+
+    const LISTEN_PHRASE = '"How\'s my laptop battery?"';
+    const SPEAK_PHRASE = 'Laptop is at 79%, CPU cool at 39°C. All five services are online.';
 
     // ================================================================
-    // REAL WEBGL2 ORB SHADER (ported verbatim from OrbGlRenderer.kt)
-    // Always u_anime_rings = 0.0 for authentic glossy glass realism.
+    // ALL 6 REAL OrbProfiles FROM OrbGlRenderer.kt (incl. RED camera!)
     // ================================================================
     const PROFILES = {
-      running: {
-        c1: [0.76, 0.12, 1.00], c2: [0.36, 0.10, 0.98], c3: [0.16, 0.34, 1.00], c4: [0.92, 0.45, 1.00],
-        rim: [0.80, 0.56, 1.00], speed: 1.55, spin: 0.72, ampBoost: 1.08, coreFocus: 15.0
+      connecting: {
+        c1: [0.54, 0.57, 0.62], c2: [0.40, 0.43, 0.48], c3: [0.28, 0.31, 0.36], c4: [0.68, 0.71, 0.76],
+        rim: [0.60, 0.63, 0.68], speed: 0.75, spin: 0.22, ampBoost: 0.78, coreFocus: 22.0,
+        rgb: '148, 163, 184'
       },
       listening: {
         c1: [0.06, 0.86, 1.00], c2: [1.00, 0.22, 0.72], c3: [0.36, 0.38, 1.00], c4: [0.14, 0.94, 0.64],
-        rim: [0.84, 0.92, 1.00], speed: 1.80, spin: 0.85, ampBoost: 1.18, coreFocus: 16.0
+        rim: [0.84, 0.92, 1.00], speed: 1.95, spin: 0.92, ampBoost: 1.22, coreFocus: 16.0,
+        rgb: '34, 211, 238'
       },
       thinking: {
         c1: [1.00, 0.64, 0.12], c2: [1.00, 0.34, 0.22], c3: [0.20, 0.88, 1.00], c4: [1.00, 0.86, 0.36],
-        rim: [1.00, 0.86, 0.66], speed: 2.00, spin: 0.95, ampBoost: 1.22, coreFocus: 15.0
+        rim: [1.00, 0.86, 0.66], speed: 2.15, spin: 1.05, ampBoost: 1.28, coreFocus: 15.0,
+        rgb: '245, 158, 11'
+      },
+      running: {
+        c1: [0.76, 0.12, 1.00], c2: [0.36, 0.10, 0.98], c3: [0.16, 0.34, 1.00], c4: [0.92, 0.45, 1.00],
+        rim: [0.80, 0.56, 1.00], speed: 1.85, spin: 0.95, ampBoost: 1.15, coreFocus: 15.0,
+        rgb: '168, 85, 247'
       },
       speaking: {
         c1: [1.00, 0.98, 0.99], c2: [1.00, 0.72, 0.84], c3: [1.00, 0.54, 0.76], c4: [1.00, 0.90, 0.95],
-        rim: [1.00, 0.84, 0.92], speed: 2.25, spin: 0.32, ampBoost: 1.38, coreFocus: 12.5
+        rim: [1.00, 0.84, 0.92], speed: 2.45, spin: 0.34, ampBoost: 1.50, coreFocus: 12.0,
+        rgb: '249, 168, 212'
+      },
+      camera: {
+        c1: [1.00, 0.06, 0.10], c2: [1.00, 0.18, 0.08], c3: [0.88, 0.02, 0.16], c4: [1.00, 0.42, 0.38],
+        rim: [1.00, 0.12, 0.14], speed: 2.65, spin: 1.15, ampBoost: 1.45, coreFocus: 12.0,
+        rgb: '255, 45, 58'
       }
     };
 
+    // Motorola Hello UI / Android 16 Live Updates pill config per state
+    const PILL_CFG = {
+      connecting: {
+        w: 84, wMob: 68, label: 'Sync', bg: '#1d2229', bar: '#94a3b8',
+        rim: 'rgba(148,163,184,0.28)', icon: '<span class="pill-spin" style="border-top-color:#cbd5e1"></span>'
+      },
+      listening: {
+        w: 102, wMob: 82, label: '00:04', bg: '#0c303a', bar: '#22d3ee',
+        rim: 'rgba(34,211,238,0.34)', icon: '<span class="pill-bars"><i></i><i></i><i></i></span>'
+      },
+      thinking: {
+        w: 122, wMob: 96, label: 'Thinking', bg: '#3b280d', bar: '#f59e0b',
+        rim: 'rgba(245,158,11,0.36)', icon: '<span class="pill-spin"></span>'
+      },
+      running: {
+        w: 118, wMob: 92, label: 'Running', bg: '#2c1747', bar: '#a855f7',
+        rim: 'rgba(168,85,247,0.38)', icon: '<svg viewBox="0 0 16 16"><polyline points="4.5 6 7 8 4.5 10"></polyline><line x1="8.5" y1="10" x2="11.5" y2="10"></line></svg>'
+      },
+      speaking: {
+        w: 122, wMob: 96, label: 'Speaking', bg: '#3b1f31', bar: '#f9a8d4',
+        rim: 'rgba(249,168,212,0.38)', icon: '<span class="pill-bars"><i style="background:#fbcfe8"></i><i style="background:#fff"></i><i style="background:#fbcfe8"></i></span>'
+      },
+      camera: {
+        w: 124, wMob: 98, label: 'REC · Cam', bg: '#3b0b10', bar: '#ff2d3a',
+        rim: 'rgba(255,45,58,0.52)', icon: '<span class="pill-rec-dot"></span>'
+      },
+      companion: {
+        w: 98, wMob: 78, label: 'Online', bg: '#0c3024', bar: '#34d399',
+        rim: 'rgba(52,211,153,0.38)', icon: '<span style="width:6px;height:6px;border-radius:50%;background:#34d399;display:block"></span>'
+      }
+    };
+
+    function applyHelloPill(key, isMob) {
+      if (key === lastPillKey) return;
+      lastPillKey = key;
+      const cfg = PILL_CFG[key] || PILL_CFG.listening;
+      helloPill.style.width = (isMob ? cfg.wMob : cfg.w) + 'px';
+      helloPill.style.boxShadow = `0 6px 18px rgba(0,0,0,0.72), inset 0 0 0 0.8px ${cfg.rim}`;
+      helloBadge.style.background = cfg.bg;
+      helloBadge.innerHTML = cfg.icon;
+      helloLabel.textContent = cfg.label;
+      helloProgBar.style.background = cfg.bar;
+    }
+
+    // ================================================================
+    // FULL-SLIDE LIVING AMBIENT BACKGROUND CANVAS
+    // ================================================================
+    const motes = Array.from({ length: 34 }, (_, i) => ({
+      x: ((i * 73.1) % 100) / 100,
+      y: ((i * 41.7) % 100) / 100,
+      vx: ((i % 7) - 3) * 0.0024 + 0.001,
+      vy: -0.003 - (i % 5) * 0.0014,
+      r: 0.7 + (i % 4) * 0.55,
+      a: 0.08 + (i % 5) * 0.045,
+      ph: i * 1.37
+    }));
+    let ambRGB = [34, 211, 238];
+
+    function resizeAmb() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      ambCanvas.width = Math.floor(window.innerWidth * dpr);
+      ambCanvas.height = Math.floor(window.innerHeight * dpr);
+      ambCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawAmbientBg(dt, nowSec, t) {
+      const w = window.innerWidth, h = window.innerHeight;
+      ambCtx.clearRect(0, 0, w, h);
+
+      // Determine subtle target ambient tint matching active story/orb state
+      let targetRGB = [34, 211, 238], fx = 0.5, fy = 0.52, strength = 0.14;
+      if (t < 0.70 || t > 7.25) {
+        // Multi-color aurora sweep for Hero & Finale
+        targetRGB = [96, 120, 255]; fx = 0.5 + Math.sin(nowSec * 0.28) * 0.06; fy = 0.54; strength = 0.17;
+      } else if (t < 4.25) {
+        const p = PROFILES[orbState] || PROFILES.listening;
+        targetRGB = p.rgb.split(',').map(Number);
+        fx = w <= 900 ? 0.5 : 0.31;
+        fy = w <= 900 ? 0.34 : 0.52;
+        strength = orbState === 'camera' ? 0.19 : 0.14;
+      } else if (t < 5.35) {
+        targetRGB = t > 4.95 ? [245, 158, 11] : [34, 211, 238];
+        fx = 0.5; fy = 0.52; strength = 0.10;
+      } else if (t < 6.35) {
+        targetRGB = [230, 162, 69]; fx = w <= 900 ? 0.5 : 0.68; fy = 0.5; strength = 0.10;
+      } else {
+        targetRGB = t > 6.90 ? [52, 211, 153] : [148, 163, 184];
+        fx = w <= 900 ? 0.5 : 0.33; fy = 0.5; strength = 0.12;
+      }
+      const k = 1 - Math.exp(-dt * 4.5);
+      for (let i = 0; i < 3; i++) ambRGB[i] = lerp(ambRGB[i], targetRGB[i], k);
+      const rc = `${Math.round(ambRGB[0])},${Math.round(ambRGB[1])},${Math.round(ambRGB[2])}`;
+
+      // Drifting organic radial light current
+      const rad = Math.max(w, h) * 0.58;
+      const g = ambCtx.createRadialGradient(w * fx, h * fy, 0, w * fx, h * fy, rad);
+      g.addColorStop(0, `rgba(${rc}, ${strength.toFixed(3)})`);
+      if (t < 0.70 || t > 7.25) {
+        // Extra subtle magenta ribbon on Hero/Finale for colored orb atmosphere
+        const g2 = ambCtx.createRadialGradient(w * (0.42 + Math.cos(nowSec * 0.31) * 0.08), h * 0.48, 0, w * 0.45, h * 0.48, rad * 0.75);
+        g2.addColorStop(0, 'rgba(236, 72, 153, 0.09)');
+        g2.addColorStop(1, 'rgba(0,0,0,0)');
+        ambCtx.fillStyle = g2;
+        ambCtx.fillRect(0, 0, w, h);
+      }
+      g.addColorStop(0.55, `rgba(${rc}, ${(strength * 0.25).toFixed(3)})`);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ambCtx.fillStyle = g;
+      ambCtx.fillRect(0, 0, w, h);
+
+      // Gentle state-reactive contour rings radiating faintly across background
+      if (!prefersReduced) {
+        ambCtx.save();
+        ambCtx.translate(w * fx, h * fy);
+        const rings = 3;
+        for (let i = 0; i < rings; i++) {
+          const p = ((nowSec * 0.16) + i / rings) % 1;
+          const r = 90 + p * Math.min(w, h) * 0.52;
+          const alpha = Math.sin(p * Math.PI) * (t < 4.25 && orbState === 'camera' ? 0.085 : 0.042);
+          ambCtx.beginPath();
+          ambCtx.arc(0, 0, r, 0, Math.PI * 2);
+          ambCtx.strokeStyle = `rgba(${rc}, ${alpha.toFixed(4)})`;
+          ambCtx.lineWidth = 1;
+          ambCtx.stroke();
+        }
+        ambCtx.restore();
+      }
+
+      // Soft drifting optical dust motes
+      for (const m of motes) {
+        if (!prefersReduced) {
+          m.x = (m.x + m.vx * dt + 1) % 1;
+          m.y = (m.y + m.vy * dt + 1) % 1;
+        }
+        const tw = 0.55 + 0.45 * Math.sin(nowSec * 1.1 + m.ph);
+        ambCtx.beginPath();
+        ambCtx.arc(m.x * w, m.y * h, m.r, 0, Math.PI * 2);
+        ambCtx.fillStyle = `rgba(${rc}, ${(m.a * tw).toFixed(3)})`;
+        ambCtx.fill();
+      }
+
+      // Subtle slow horizon sweep on Ch 2/3
+      if (t > 4.3 && t < 6.4 && !prefersReduced) {
+        const sy = ((nowSec * 42) % h);
+        const lg = ambCtx.createLinearGradient(0, sy - 60, 0, sy + 60);
+        lg.addColorStop(0, 'rgba(0,0,0,0)');
+        lg.addColorStop(0.5, `rgba(${rc}, 0.035)`);
+        lg.addColorStop(1, 'rgba(0,0,0,0)');
+        ambCtx.fillStyle = lg;
+        ambCtx.fillRect(0, sy - 60, w, 120);
+      }
+    }
+
+    // ================================================================
+    // REAL WEBGL2 ORB SHADER (OrbGlRenderer.kt, u_anime_rings = 0)
+    // ================================================================
     const ORB_VS = `#version 300 es
 out vec2 v_uv;
 void main() {
@@ -1608,8 +1909,8 @@ void main() {
 
   float sphere_mask = 1.0 - smoothstep(R - aa * 1.4, R + aa * 1.4, r);
   float halo_dist = max(0.0, r - R);
-  float halo = exp(-halo_dist * 11.5) * (0.16 + 0.08 * u_energy);
-  vec3 halo_col = mix(u_c1, u_c2, smoothstep(-0.4, 0.4, p.x)) * 0.62;
+  float halo = exp(-halo_dist * 11.2) * (0.17 + 0.08 * u_energy);
+  vec3 halo_col = mix(u_c1, u_c2, smoothstep(-0.4, 0.4, p.x)) * 0.65;
 
   vec3 color = mix(halo_col, interior, sphere_mask);
   float alpha = max(sphere_mask * 0.97, halo) * u_open;
@@ -1620,24 +1921,18 @@ void main() {
 
     const gl = orbCanvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true });
     let glProg = null, glVao = null, uni = {};
-    let simTime = 0, curEnergy = 0.45;
+    let simTime = 1.6, curEnergy = 0.48;
+    const initP = PROFILES.listening; // Vivid multi-color Orb immediately on Slide 1!
     const curP = {
-      c1: [...PROFILES.running.c1], c2: [...PROFILES.running.c2],
-      c3: [...PROFILES.running.c3], c4: [...PROFILES.running.c4],
-      rim: [...PROFILES.running.rim],
-      speed: PROFILES.running.speed, spin: PROFILES.running.spin,
-      ampBoost: PROFILES.running.ampBoost, coreFocus: PROFILES.running.coreFocus
+      c1: [...initP.c1], c2: [...initP.c2], c3: [...initP.c3], c4: [...initP.c4], rim: [...initP.rim],
+      speed: initP.speed, spin: initP.spin, ampBoost: initP.ampBoost, coreFocus: initP.coreFocus
     };
 
     function compile(type, src) {
       const s = gl.createShader(type);
       gl.shaderSource(s, src);
       gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-        console.warn('Shader error:', gl.getShaderInfoLog(s));
-        return null;
-      }
-      return s;
+      return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
     }
 
     if (gl) {
@@ -1656,8 +1951,8 @@ void main() {
 
     function drawOrb(dt, nowSec) {
       if (!gl || !glProg) return;
-      const prof = PROFILES[orbState] || PROFILES.running;
-      const k = 1 - Math.exp(-dt * 5.2);
+      const prof = PROFILES[orbState] || PROFILES.listening;
+      const k = 1 - Math.exp(-dt * 6.0);
       for (const key of ['c1','c2','c3','c4','rim']) {
         for (let i = 0; i < 3; i++) curP[key][i] = lerp(curP[key][i], prof[key][i], k);
       }
@@ -1668,14 +1963,16 @@ void main() {
       simTime += dt * (prefersReduced ? 0.3 : curP.speed);
 
       const tEnergy = orbState === 'speaking'
-        ? 0.56 + 0.34 * Math.abs(Math.sin(nowSec * 7.8))
-        : orbState === 'thinking'
-          ? 0.52 + 0.14 * Math.sin(nowSec * 5.4)
-          : 0.44 + 0.12 * Math.sin(nowSec * 3.1);
+        ? 0.56 + 0.38 * Math.abs(Math.sin(nowSec * 8.2))
+        : orbState === 'camera'
+          ? 0.62 + 0.22 * Math.abs(Math.sin(nowSec * 6.5))
+          : orbState === 'thinking'
+            ? 0.54 + 0.14 * Math.sin(nowSec * 5.4)
+            : 0.48 + 0.14 * Math.sin(nowSec * 3.1);
       curEnergy = lerp(curEnergy, tEnergy, 1 - Math.exp(-dt * 6));
 
-      const openP = clamp((performance.now() - appStart) / 900, 0, 1);
-      const openE = 1 - Math.exp(-5.0 * openP) * Math.cos(6.2 * openP);
+      const openP = clamp((performance.now() - appStart) / 650, 0, 1);
+      const openE = lerp(0.84, 1.0, easeOutCubic(openP));
 
       gl.viewport(0, 0, orbCanvas.width, orbCanvas.height);
       gl.clearColor(0, 0, 0, 0);
@@ -1684,7 +1981,7 @@ void main() {
       gl.uniform2f(uni.u_resolution, orbCanvas.width, orbCanvas.height);
       gl.uniform1f(uni.u_time, simTime);
       gl.uniform1f(uni.u_energy, curEnergy);
-      gl.uniform1f(uni.u_open, clamp(openE, 0, 1.18));
+      gl.uniform1f(uni.u_open, openE);
       gl.uniform1f(uni.u_spin, curP.spin);
       gl.uniform1f(uni.u_amp_boost, curP.ampBoost);
       gl.uniform1f(uni.u_core_focus, curP.coreFocus);
@@ -1697,9 +1994,6 @@ void main() {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 
-    // ================================================================
-    // SINGLE-STROKE CPU WAVEFORM CANVAS (Ch 3, borderless)
-    // ================================================================
     function drawCpuWave(nowSec, vis) {
       if (vis <= 0.01) return;
       const w = cpuCanvas.width, h = cpuCanvas.height;
@@ -1713,54 +2007,55 @@ void main() {
           + Math.sin(u * 4.2 + nowSec * 0.7) * 4.2;
         const env = Math.sin(u * Math.PI);
         const y = base - amp * (0.35 + 0.65 * env);
-        if (x === 0) cpuCtx.moveTo(x, y);
-        else cpuCtx.lineTo(x, y);
+        if (x === 0) cpuCtx.moveTo(x, y); else cpuCtx.lineTo(x, y);
       }
-      cpuCtx.strokeStyle = 'rgba(230, 162, 69, 0.72)';
+      cpuCtx.strokeStyle = 'rgba(230, 162, 69, 0.78)';
       cpuCtx.lineWidth = 2.2;
       cpuCtx.stroke();
-
-      cpuCtx.lineTo(w, h);
-      cpuCtx.lineTo(0, h);
-      cpuCtx.closePath();
+      cpuCtx.lineTo(w, h); cpuCtx.lineTo(0, h); cpuCtx.closePath();
       const grad = cpuCtx.createLinearGradient(0, h * 0.25, 0, h);
-      grad.addColorStop(0, 'rgba(230, 162, 69, 0.14)');
+      grad.addColorStop(0, 'rgba(230, 162, 69, 0.16)');
       grad.addColorStop(1, 'rgba(230, 162, 69, 0)');
       cpuCtx.fillStyle = grad;
       cpuCtx.fill();
     }
 
-    // ================================================================
-    // BIDIRECTIONAL MASKED LINE TRANSITION HELPER
-    // Strict non-overlapping windows so consecutive headlines never collide
-    // ================================================================
-    function applyTextLines(chIdx, t) {
+    // Chapter timeline windows (strictly non-overlapping headlines!)
+    const CH_WIN = [
+      { inS: -1, inE: -1, outS: 0.28, outE: 0.46 },
+      { inS: 0.56, inE: 0.76, outS: 4.18, outE: 4.34 },
+      { inS: 4.46, inE: 4.66, outS: 5.24, outE: 5.38 },
+      { inS: 5.48, inE: 5.66, outS: 6.24, outE: 6.38 },
+      { inS: 6.48, inE: 6.66, outS: 7.22, outE: 7.36 },
+      { inS: 7.46, inE: 7.66, outS: 99, outE: 99 }
+    ];
+
+    function applyTextLines(chIdx, t, introP) {
+      const w = CH_WIN[chIdx];
       const els = lineEls.filter(el => Number(el.dataset.ch) === chIdx);
       els.forEach(el => {
         const ln = Number(el.dataset.line || 0);
-        const stagger = ln * 0.032;
+        const st = ln * 0.032;
         let yPct = 0, op = 1;
         if (chIdx === 0) {
-          // Instant Frame 0 crisp paint on load!
-          const outP = smoothstep(0.24 + stagger * 0.35, 0.42 + stagger * 0.35, t);
-          yPct = -112 * easeInCubic(outP);
-          op = 1 - smoothstep(0.45, 1, outP);
+          // Gentle living entrance settle on initial load + clean upward exit on scroll
+          const iP = clamp((introP - ln * 0.10) / 0.72, 0, 1);
+          const settleY = (1 - easeOutCubic(iP)) * 18;
+          const settleOp = lerp(0.82, 1.0, easeOutCubic(iP));
+          const outP = smoothstep(w.outS + st * 0.4, w.outE + st * 0.4, t);
+          yPct = settleY - 112 * easeInCubic(outP);
+          op = settleOp * (1 - smoothstep(0.42, 1, outP));
         } else if (chIdx === 5) {
-          const inP = smoothstep(4.60 + stagger, 4.78 + stagger, t);
+          const inP = smoothstep(w.inS + st, w.inE + st, t);
           yPct = 112 * (1 - easeOutCubic(inP));
           op = smoothstep(0, 0.6, inP);
         } else {
-          // Generous hold plateau (chIdx - 0.24 -> chIdx + 0.34) so sub-stories stay fully framed!
-          const inStart = chIdx - 0.42 + stagger * 0.85;
-          const inEnd = chIdx - 0.24 + stagger * 0.85;
-          const outStart = chIdx + 0.34 + stagger * 0.35;
-          const outEnd = chIdx + 0.46 + stagger * 0.35;
-          if (t < chIdx) {
-            const inP = smoothstep(inStart, inEnd, t);
+          if (t < (w.inE + w.outS) * 0.5) {
+            const inP = smoothstep(w.inS + st * 0.85, w.inE + st * 0.85, t);
             yPct = 112 * (1 - easeOutCubic(inP));
             op = smoothstep(0, 0.55, inP);
           } else {
-            const outP = smoothstep(outStart, outEnd, t);
+            const outP = smoothstep(w.outS + st * 0.35, w.outE + st * 0.35, t);
             yPct = -112 * easeInCubic(outP);
             op = 1 - smoothstep(0.45, 1, outP);
           }
@@ -1770,431 +2065,404 @@ void main() {
       });
     }
 
-    // Sub-caption masked switcher helper
-    function applyCaptionRow(el, pIn, pOut, isMob) {
-      const xShift = isMob ? '-50%' : '0px';
+    function applyRow(el, pIn, pOut) {
       let y = 0, op = 0;
       if (pIn > 0 && pOut < 1) {
-        if (pOut <= 0) {
-          y = 20 * (1 - easeOutCubic(pIn));
-          op = smoothstep(0, 0.7, pIn);
-        } else {
-          y = -20 * easeInCubic(pOut);
-          op = 1 - smoothstep(0, 0.75, pOut);
-        }
-      } else {
-        op = 0;
-        y = pOut >= 1 ? -20 : 20;
+        if (pOut <= 0) { y = 16 * (1 - easeOutCubic(pIn)); op = smoothstep(0, 0.75, pIn); }
+        else { y = -16 * easeInCubic(pOut); op = 1 - smoothstep(0, 0.75, pOut); }
       }
-      el.style.transform = `translate3d(${xShift}, ${y.toFixed(1)}px, 0)`;
+      el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
       el.style.opacity = op.toFixed(3);
     }
 
-    // Cached geometry for pixel-exact Orb welding (updated ONLY on load & resize)
-    let vw = window.innerWidth;
-    let vh = window.innerHeight;
-    let isMob = vw <= 900;
-    let geo = {};
-
+    // Geometry cache
+    let vw = window.innerWidth, vh = window.innerHeight, isMob = vw <= 900, geo = {};
     function measureLayout() {
-      vw = window.innerWidth;
-      vh = window.innerHeight;
-      isMob = vw <= 900;
-
-      // Measure Ch 1 phone resting center & dimensions directly without scroll transform
-      const prev1 = ch1Phone.style.transform;
-      ch1Phone.style.transform = 'none';
-      const r1 = ch1Phone.getBoundingClientRect();
-      ch1Phone.style.transform = prev1;
-
-      // Measure lock-ring center offset inside ch4-phone so NFC disc lands dead-center
-      const prev4 = ch4Phone.style.transform;
-      ch4Phone.style.transform = 'none';
+      vw = window.innerWidth; vh = window.innerHeight; isMob = vw <= 900;
+      resizeAmb();
+      const prev1 = ch1Phone.style.transform; ch1Phone.style.transform = 'none';
+      const r1 = ch1Phone.getBoundingClientRect(); ch1Phone.style.transform = prev1;
+      const prev4 = ch4Phone.style.transform; ch4Phone.style.transform = 'none';
       const r4 = ch4Phone.getBoundingClientRect();
-      const ringEl = document.querySelector('.lock-ring-wrap');
-      const rr = ringEl.getBoundingClientRect();
+      const rr = document.querySelector('.lock-ring-wrap').getBoundingClientRect();
       const ringOffY = (rr.top + rr.height * 0.5) - (r4.top + r4.height * 0.5);
       ch4Phone.style.transform = prev4;
-
-      const svg = document.querySelector('.bridge-svg');
-      const rs = svg.getBoundingClientRect();
-      // Left origin dot inside SVG viewBox(1120, 300): (86, 150)
-      const bridgeOriginX = rs.left + (86 / 1120) * rs.width;
-      const bridgeOriginY = rs.top + (150 / 300) * rs.height;
-
+      const rs = document.querySelector('.bridge-svg').getBoundingClientRect();
       geo = {
         heroX: vw * 0.5,
         heroY: isMob ? vh * 0.52 : vh * 0.54,
-        heroScale: isMob ? 0.56 : clamp(Math.min(vw, vh) / 1020, 0.72, 0.90),
+        heroScale: isMob ? 0.58 : clamp(Math.min(vw, vh) / 1000, 0.74, 0.92),
         p1W: r1.width || (isMob ? 186 : 294),
         p1H: r1.height || (isMob ? 413 : 653),
         p1CX: r1.left + (r1.width || 294) * 0.5,
         p1CY: r1.top + (r1.height || 653) * 0.5,
-        ringOffY: Number.isFinite(ringOffY) ? ringOffY : (isMob ? 12 : 18),
-        bridgeX: bridgeOriginX,
-        bridgeY: bridgeOriginY,
+        ringOffY: Number.isFinite(ringOffY) ? ringOffY : 16,
+        bridgeX: rs.left + (86 / 1120) * rs.width,
+        bridgeY: rs.top + (150 / 300) * rs.height,
         bridgeScale: isMob ? 0.08 : 0.14
       };
     }
 
-    // Live timer inside phone pill (gentle ticking while on Ch 1)
-    let pillSec = 3;
-    setInterval(() => {
-      if (Math.abs(currentT - 1) < 0.65 && !prefersReduced) {
-        pillSec = (pillSec + 1) % 60;
-        livePillTime.textContent = '00:' + String(pillSec).padStart(2, '0');
-      }
-    }, 1000);
+    // 7 distinct sub-beats inside Ch 1 (t ∈ [0.68, 4.18])
+    const CH1_BEATS = [
+      { key: 'connecting', a: 0.68, b: 1.18 },
+      { key: 'listening',  a: 1.18, b: 1.68 },
+      { key: 'thinking',   a: 1.68, b: 2.18 },
+      { key: 'running',    a: 2.18, b: 2.68 },
+      { key: 'speaking',   a: 2.68, b: 3.28 },
+      { key: 'camera',     a: 3.28, b: 3.78 },
+      { key: 'companion',  a: 3.78, b: 4.30 }
+    ];
 
-    // ================================================================
-    // MASTER RENDER FUNCTION (100% deterministic & reversible)
-    // ================================================================
     function renderScene(t, nowSec) {
-      // Desk background visible in Ch 0 and returning smoothly in Ch 5
-      const desk0 = 1 - smoothstep(0.32, 0.72, t);
-      const desk5 = smoothstep(4.28, 4.72, t);
-      const deskOp = Math.max(desk0, desk5);
-      deskBg.style.opacity = deskOp.toFixed(3);
-      const deskScale = 1.0 + 0.04 * (1 - desk0) * (1 - desk5) + (t < 1 ? smoothstep(0, 0.8, t) * 0.05 : 0);
-      deskBg.style.transform = `scale(${deskScale.toFixed(4)})`;
+      const introP = clamp((performance.now() - appStart) / 900, 0, 1);
 
-      // Subtle scroll cue disappears immediately on first scroll
-      scrollCue.style.opacity = (1 - smoothstep(0.02, 0.16, t)).toFixed(3);
+      // Desk background (Ch 0 & Ch 5)
+      const desk0 = 1 - smoothstep(0.32, 0.70, t);
+      const desk5 = smoothstep(7.22, 7.64, t);
+      deskBg.style.opacity = Math.max(desk0, desk5).toFixed(3);
+      const breathe = prefersReduced ? 0 : Math.sin(nowSec * 0.45) * 0.012;
+      deskBg.style.transform = `scale(${(1.02 + breathe + smoothstep(0, 0.7, t) * 0.04).toFixed(4)})`;
 
-      // Ambient illumination shifts softly with chapter mood (ultra restrained)
-      let ambColor = 'rgba(110, 72, 200, 0.14)';
-      let ambX = 50, ambY = 54;
-      if (t >= 0.5 && t < 1.55) {
-        ambColor = 'rgba(90, 118, 210, 0.12)';
-        ambX = isMob ? 50 : 32; ambY = isMob ? 36 : 52;
-      } else if (t >= 1.55 && t < 2.55) {
-        ambColor = 'rgba(56, 168, 196, 0.09)';
-        ambX = 50; ambY = 52;
-      } else if (t >= 2.55 && t < 3.55) {
-        ambColor = 'rgba(218, 152, 62, 0.09)';
-        ambX = isMob ? 50 : 68; ambY = isMob ? 38 : 50;
-      } else if (t >= 3.55 && t < 4.55) {
-        const ul = smoothstep(3.96, 4.10, t);
-        ambColor = ul > 0.3 ? 'rgba(52, 211, 153, 0.11)' : 'rgba(148, 163, 184, 0.07)';
-        ambX = isMob ? 50 : 34; ambY = isMob ? 36 : 52;
-      }
-      ambientGlow.style.background = `radial-gradient(60vmax 46vmax at ${ambX}% ${ambY}%, ${ambColor}, transparent 72%)`;
+      scrollCue.style.opacity = (1 - smoothstep(0.02, 0.18, t)).toFixed(3);
 
-      // Chapter shell visibilities (generous clean handoff matching headline windows)
+      // Chapter container visibilities
       const chVis = [
-        1 - smoothstep(0.40, 0.56, t),
-        smoothstep(0.46, 0.64, t) * (1 - smoothstep(1.48, 1.62, t)),
-        smoothstep(1.50, 1.66, t) * (1 - smoothstep(2.44, 2.58, t)),
-        smoothstep(2.48, 2.66, t) * (1 - smoothstep(3.44, 3.58, t)),
-        smoothstep(3.48, 3.66, t) * (1 - smoothstep(4.44, 4.58, t)),
-        smoothstep(4.48, 4.68, t)
+        1 - smoothstep(0.42, 0.56, t),
+        smoothstep(0.48, 0.64, t) * (1 - smoothstep(4.24, 4.42, t)),
+        smoothstep(4.36, 4.54, t) * (1 - smoothstep(5.26, 5.42, t)),
+        smoothstep(5.38, 5.56, t) * (1 - smoothstep(6.26, 6.42, t)),
+        smoothstep(6.38, 6.56, t) * (1 - smoothstep(7.24, 7.40, t)),
+        smoothstep(7.36, 7.60, t)
       ];
       chapters.forEach((el, i) => {
         el.style.opacity = chVis[i].toFixed(3);
         el.style.visibility = chVis[i] > 0.004 ? 'visible' : 'hidden';
-        applyTextLines(i, t);
+        applyTextLines(i, t, introP);
       });
 
-      // --- Determine automatic Orb state based on timeline position ---
-      if (t < 0.78) orbState = 'running';
-      else if (t < 1.04) orbState = 'running';   // Iconic glossy violet matching real phone!
-      else if (t < 1.22) orbState = 'thinking';  // Warm amber silk (zero anime rings!)
-      else if (t < 1.40) orbState = 'speaking';  // Pearl white/rose wave
-      else if (t < 2.30) orbState = 'listening';
-      else orbState = 'running';
+      // Active Ch 1 beat detection
+      let activeBeatIdx = 1; // Hero defaults to vivid colored "listening"
+      if (t < 0.68) {
+        orbState = 'listening';
+      } else if (t < 4.28) {
+        activeBeatIdx = CH1_BEATS.findIndex(b => t >= b.a && t < b.b);
+        if (activeBeatIdx < 0) activeBeatIdx = 6;
+        const bKey = CH1_BEATS[activeBeatIdx].key;
+        orbState = bKey === 'companion' ? 'listening' : bKey;
+      } else if (t < 5.38) {
+        orbState = t > 4.96 ? 'thinking' : 'listening';
+      } else {
+        orbState = 'listening'; // Colored iconic Orb returns on Ch 5 Finale!
+      }
 
-      // --- CHAPTER 1: REAL PHONE + COMPANION REVEAL ---
-      const p1In = smoothstep(0.44, 0.84, t);
-      const p1CompP = smoothstep(1.22, 1.38, t);
-      const p1ShiftX = isMob
-        ? lerp(0, -geo.p1W * 0.36, p1CompP)
-        : lerp(0, -108, p1CompP);
+      // --- CHAPTER 1 PHONE, ALL 6 FX, HELLO UI PILL, COMPANION ---
+      const p1In = smoothstep(0.46, 0.80, t);
+      const p1CompP = smoothstep(3.74, 3.96, t);
+      const p1ShiftX = isMob ? lerp(0, -geo.p1W * 0.36, p1CompP) : lerp(0, -108, p1CompP);
       const p1ShiftY = lerp(52, 0, easeOutCubic(p1In));
       const p1Scale = lerp(0.95, 1.0, easeOutCubic(p1In)) * lerp(1.0, 0.90, p1CompP);
-
       ch1Phone.style.transform = `translate3d(${p1ShiftX.toFixed(1)}px, ${p1ShiftY.toFixed(1)}px, 0) scale(${p1Scale.toFixed(4)})`;
 
-      // Companion real orb-app.webp glides out smoothly beside phone
       const compX = isMob ? lerp(0, geo.p1W * 0.44, easeOutCubic(p1CompP)) : lerp(0, 174, easeOutCubic(p1CompP));
-      const compY = lerp(24, 0, easeOutCubic(p1CompP));
       ch1Comp.style.opacity = (p1CompP * chVis[1]).toFixed(3);
-      ch1Comp.style.transform = `translate3d(${compX.toFixed(1)}px, ${compY.toFixed(1)}px, 0) scale(${lerp(0.90, 0.97, easeOutCubic(p1CompP)).toFixed(4)}) rotate(${lerp(0, 1.8, p1CompP).toFixed(2)}deg)`;
+      ch1Comp.style.transform = `translate3d(${compX.toFixed(1)}px, ${lerp(24, 0, easeOutCubic(p1CompP)).toFixed(1)}px, 0) scale(${lerp(0.90, 0.97, easeOutCubic(p1CompP)).toFixed(4)}) rotate(${lerp(0, 1.8, p1CompP).toFixed(2)}deg)`;
 
-      // Subtle screen tint & bottom orb reflection match current state authentically
-      let haloRgba = 'rgba(164, 96, 255, 0.24)';
-      let edgeRgba = 'rgba(140, 108, 255, 0.14)';
-      let pillBg = '#23272e';
-      if (orbState === 'thinking') {
-        haloRgba = 'rgba(245, 158, 11, 0.24)';
-        edgeRgba = 'rgba(245, 158, 11, 0.12)';
-        pillBg = '#3b2b12';
-      } else if (orbState === 'speaking') {
-        haloRgba = 'rgba(249, 168, 212, 0.26)';
-        edgeRgba = 'rgba(249, 168, 212, 0.14)';
-        pillBg = '#3b2230';
-      } else if (orbState === 'listening') {
-        haloRgba = 'rgba(56, 189, 248, 0.22)';
-        edgeRgba = 'rgba(56, 189, 248, 0.12)';
-        pillBg = '#11303b';
+      // Morph Motorola Hello UI Live Updates pill dynamically
+      const pillKey = t >= 3.78 && t < 4.30 ? 'companion' : (t < 0.68 ? 'listening' : orbState);
+      if (chVis[1] > 0.05) applyHelloPill(pillKey, isMob);
+
+      // Screen edge tint + halo under Orb
+      const prof = PROFILES[orbState] || PROFILES.listening;
+      orbScreenHalo.style.background = `radial-gradient(circle, rgba(${prof.rgb}, ${orbState === 'camera' ? 0.34 : 0.25}) 0%, transparent 72%)`;
+      phoneEdgeTint.style.boxShadow = `inset 0 0 ${orbState === 'camera' ? 30 : 22}px rgba(${prof.rgb}, ${orbState === 'camera' ? 0.26 : 0.14}), inset 0 0 1.4px rgba(${prof.rgb}, 0.28)`;
+
+      // FX 1: Connecting sonar rings
+      const fConn = smoothstep(0.68, 0.80, t) * (1 - smoothstep(1.10, 1.22, t));
+      fxConnecting.style.opacity = fConn.toFixed(3);
+      if (fConn > 0.01) {
+        const rp1 = (nowSec * 0.72) % 1;
+        const rp2 = (nowSec * 0.72 + 0.5) % 1;
+        cRing1.style.transform = `scale(${lerp(0.9, 2.35, rp1).toFixed(3)})`;
+        cRing1.style.opacity = ((1 - rp1) * 0.75).toFixed(3);
+        cRing2.style.transform = `scale(${lerp(0.9, 2.35, rp2).toFixed(3)})`;
+        cRing2.style.opacity = ((1 - rp2) * 0.75).toFixed(3);
       }
-      orbScreenHalo.style.background = `radial-gradient(circle, ${haloRgba} 0%, transparent 72%)`;
-      phoneEdgeTint.style.boxShadow = `inset 0 0 22px ${edgeRgba}, inset 0 0 1.4px rgba(220, 224, 236, 0.22)`;
-      livePillIcon.style.background = pillBg;
 
-      // Ch 1 automatic state caption swap (strictly non-overlapping)
-      applyCaptionRow(orbCaps[0], smoothstep(0.68, 0.80, t), smoothstep(0.96, 1.02, t), isMob);
-      applyCaptionRow(orbCaps[1], smoothstep(1.03, 1.09, t), smoothstep(1.16, 1.21, t), isMob);
-      applyCaptionRow(orbCaps[2], smoothstep(1.22, 1.26, t), smoothstep(1.31, 1.35, t), isMob);
-      applyCaptionRow(orbCaps[3], smoothstep(1.36, 1.41, t), smoothstep(1.62, 1.70, t), isMob);
+      // FX 2: Listening live acoustic bars + live typed transcript
+      const fList = smoothstep(1.16, 1.28, t) * (1 - smoothstep(1.60, 1.72, t));
+      fxListening.style.opacity = fList.toFixed(3);
+      if (fList > 0.01) {
+        const nChars = Math.round(LISTEN_PHRASE.length * smoothstep(1.22, 1.48, t));
+        listenTx.textContent = LISTEN_PHRASE.slice(0, nChars);
+        listenBars.forEach((b, idx) => {
+          const amp = 0.45 + 0.85 * Math.abs(Math.sin(nowSec * 5.2 + idx * 0.85));
+          b.style.transform = `scaleY(${(amp * (idx === 4 ? 1.5 : 1.0)).toFixed(2)})`;
+          b.style.opacity = (0.55 + 0.45 * amp).toFixed(2);
+        });
+      }
 
-      // --- PERSISTENT LIVE ORB POSITION & SCALE ACROSS ALL CHAPTERS ---
-      // Compute exact sub-pixel anchor inside Ch 1 phone screen: x=50%, y=85.5% from top of phone
+      // FX 3: Thinking orbiting sparks + progressive steps
+      const fThink = smoothstep(1.66, 1.78, t) * (1 - smoothstep(2.10, 2.22, t));
+      fxThinking.style.opacity = fThink.toFixed(3);
+      if (fThink > 0.01) {
+        sparks.forEach((sp, i) => {
+          const a = nowSec * (2.2 + i * 0.4) + (i * Math.PI * 2) / 3;
+          const x = 56.5 + Math.cos(a) * 52;
+          const y = 56.5 + Math.sin(a) * 32;
+          sp.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+        });
+        thinkStepEls.forEach((s, i) => {
+          const sp = smoothstep(1.74 + i * 0.11, 1.84 + i * 0.11, t);
+          s.style.opacity = sp.toFixed(3);
+        });
+      }
+
+      // FX 4: Running dispatch beam + response
+      const fRun = smoothstep(2.16, 2.28, t) * (1 - smoothstep(2.60, 2.72, t));
+      fxRunning.style.opacity = fRun.toFixed(3);
+      if (fRun > 0.01) {
+        const bp = (nowSec * 1.4) % 1;
+        runBeam.style.transform = `translateX(-50%) scaleY(${lerp(0.35, 1.25, Math.sin(bp * Math.PI)).toFixed(2)})`;
+        runBeam.style.opacity = (0.4 + 0.6 * Math.sin(bp * Math.PI)).toFixed(2);
+      }
+
+      // FX 5: Speaking — SILKY WORD-BY-WORD PRINT EMERGING FROM THE ORB
+      const fSpeak = smoothstep(2.66, 2.78, t) * (1 - smoothstep(3.20, 3.32, t));
+      fxSpeaking.style.opacity = fSpeak.toFixed(3);
+      if (fSpeak > 0.01) {
+        const lift = lerp(18, 0, easeOutCubic(smoothstep(2.68, 2.86, t)));
+        speakBubble.style.transform = `translate3d(0, ${lift.toFixed(1)}px, 0)`;
+        const words = SPEAK_PHRASE.split(' ');
+        const wp = smoothstep(2.74, 3.16, t);
+        const count = Math.max(1, Math.round(words.length * wp));
+        speakText.textContent = words.slice(0, count).join(' ');
+        speakEqBars.forEach((b, i) => {
+          const s = 0.35 + 0.75 * Math.abs(Math.sin(nowSec * 9.0 + i * 1.1));
+          b.style.transform = `scaleY(${s.toFixed(2)})`;
+        });
+      }
+
+      // FX 6: Camera (RED!) — corner reticle + silent shutter pulse flash
+      const fCam = smoothstep(3.26, 3.38, t) * (1 - smoothstep(3.72, 3.84, t));
+      fxCamera.style.opacity = fCam.toFixed(3);
+      if (fCam > 0.01) {
+        const rScale = lerp(1.08, 1.0, easeOutCubic(smoothstep(3.28, 3.44, t)));
+        camReticle.style.transform = `scale(${rScale.toFixed(3)})`;
+        const snapWave = Math.sin(clamp((t - 3.50) / 0.14, 0, 1) * Math.PI);
+        camFlash.style.opacity = (snapWave * 0.65).toFixed(3);
+      }
+
+      // Right-side progressive state cards + silent color swatches
+      CH1_BEATS.forEach((b, i) => {
+        const pIn = i === 0 ? smoothstep(b.a - 0.06, b.a + 0.08, t) : smoothstep(b.a, b.a + 0.08, t);
+        const pOut = smoothstep(b.b - 0.07, b.b, t);
+        applyRow(stateEntries[i], pIn, pOut);
+        const isOn = t >= b.a && t < b.b && chVis[1] > 0.2;
+        swatches[i].classList.toggle('active', isOn);
+        swatches[i].style.boxShadow = isOn ? `0 0 10px ${swatches[i].style.background}` : 'none';
+      });
+
+      // --- PERSISTENT LIVE ORB COORDINATES ---
       const phoneOrbX = geo.p1CX + p1ShiftX;
       const phoneOrbY = geo.p1CY + p1ShiftY + (geo.p1H * 0.345) * p1Scale;
-      const phoneOrbScale = ((geo.p1W * 0.285) / (360 * 0.72)) * p1Scale; // Sphere matches 28.5% of screen width
+      const phoneOrbScale = ((geo.p1W * 0.285) / (360 * 0.72)) * p1Scale;
 
       let orbX = geo.heroX, orbY = geo.heroY, orbScale = geo.heroScale, orbOp = 1;
-      let ringOp = 0.85, ringScale = 1.0;
+      let ringOp = 0.88, ringScale = 1.0;
 
       if (t < 1.0) {
-        const k = smoothstep(0.28, 0.82, t);
-        const e = easeOutCubic(k);
+        const e = easeOutCubic(smoothstep(0.28, 0.78, t));
         orbX = lerp(geo.heroX, phoneOrbX, e);
         orbY = lerp(geo.heroY, phoneOrbY, e);
         orbScale = lerp(geo.heroScale, phoneOrbScale, e);
-        ringOp = lerp(0.9, 0.0, smoothstep(0.22, 0.58, t));
+        ringOp = lerp(0.88, 0.0, smoothstep(0.22, 0.56, t));
         ringScale = lerp(1.0, 0.55, e);
-      } else if (t < 1.56) {
+      } else if (t < 4.22) {
         orbX = phoneOrbX;
         orbY = phoneOrbY;
         orbScale = phoneOrbScale;
         ringOp = 0;
-      } else if (t < 2.38) {
-        const k = smoothstep(1.48, 1.82, t);
-        const e = easeOutCubic(k);
+      } else if (t < 5.26) {
+        const e = easeOutCubic(smoothstep(4.20, 4.58, t));
         orbX = lerp(phoneOrbX, geo.bridgeX, e);
         orbY = lerp(phoneOrbY, geo.bridgeY, e);
         orbScale = lerp(phoneOrbScale, geo.bridgeScale, e);
-        orbOp = 1 - smoothstep(2.26, 2.52, t);
+        orbOp = 1 - smoothstep(5.16, 5.40, t);
         ringOp = 0;
-      } else if (t < 4.35) {
-        // Hidden cleanly during Console & NFC hardware lock focus
-        orbX = geo.heroX;
-        orbY = geo.heroY;
-        orbScale = 0.22;
-        orbOp = 0;
-        ringOp = 0;
+      } else if (t < 7.22) {
+        orbX = geo.heroX; orbY = geo.heroY; orbScale = 0.22; orbOp = 0; ringOp = 0;
       } else {
-        // Quiet mirror bookend return on Ch 5
-        const k = smoothstep(4.36, 4.86, t);
-        const e = easeOutCubic(k);
+        const e = easeOutCubic(smoothstep(7.24, 7.72, t));
         orbX = geo.heroX;
         orbY = lerp(geo.heroY + 34, geo.heroY, e);
-        orbScale = lerp(geo.heroScale * 0.52, geo.heroScale * 0.94, e);
-        orbOp = smoothstep(4.38, 4.70, t);
-        ringOp = orbOp * 0.78;
-        ringScale = lerp(0.65, 0.96, e);
+        orbScale = lerp(geo.heroScale * 0.54, geo.heroScale * 0.96, e);
+        orbOp = smoothstep(7.26, 7.58, t);
+        ringOp = orbOp * 0.86;
+        ringScale = lerp(0.66, 0.98, e);
       }
 
       orbCanvas.style.transform = `translate3d(${(orbX - 180).toFixed(1)}px, ${(orbY - 180).toFixed(1)}px, 0) scale(${orbScale.toFixed(4)})`;
       orbCanvas.style.opacity = orbOp.toFixed(3);
-      orbRing.style.transform = `translate3d(${(orbX - 160).toFixed(1)}px, ${(orbY - 160).toFixed(1)}px, 0) scale(${ringScale.toFixed(4)})`;
+      orbRing.style.transform = `translate3d(${(orbX - 180).toFixed(1)}px, ${(orbY - 180).toFixed(1)}px, 0) scale(${ringScale.toFixed(4)})`;
       orbRing.style.opacity = ringOp.toFixed(3);
 
-      // --- CHAPTER 2: AUTOMATIC OPTICAL SIGNAL BUS + FAILOVER ---
+      // --- CHAPTER 2: THE BRIDGE ---
       if (chVis[2] > 0.005) {
-        const lanPhase = smoothstep(1.68, 2.02, t);
-        const dropPhase = smoothstep(2.00, 2.16, t);
-        const meshPhase = smoothstep(2.04, 2.34, t);
-        const outPhase = smoothstep(1.88, 2.28, t);
+        const lanP = smoothstep(4.56, 4.90, t);
+        const dropP = smoothstep(4.90, 5.02, t);
+        const meshP = smoothstep(4.94, 5.20, t);
+        const outP = smoothstep(4.70, 5.08, t);
+        const llmP = smoothstep(5.02, 5.24, t);
 
-        // Phase A: LAN fiber lights up
-        actLan.style.opacity = ((1 - dropPhase * 0.85) * smoothstep(1.66, 1.78, t)).toFixed(3);
-        actLan.style.strokeDashoffset = (fibLanLen * (1 - lanPhase)).toFixed(1);
-        fibLan.style.strokeDasharray = dropPhase > 0.1 ? '6 6' : 'none';
-        fibLan.style.stroke = dropPhase > 0.2 ? 'rgba(230, 100, 80, 0.35)' : 'rgba(255,255,255,0.10)';
-        lblLan.setAttribute('fill', dropPhase > 0.25 ? '#7c5550' : '#f4f5f7');
+        actLan.style.opacity = ((1 - dropP * 0.86) * smoothstep(4.54, 4.64, t)).toFixed(3);
+        actLan.style.strokeDashoffset = (fibLanLen * (1 - lanP)).toFixed(1);
+        fibLan.style.strokeDasharray = dropP > 0.1 ? '6 6' : 'none';
+        fibLan.style.stroke = dropP > 0.2 ? 'rgba(255, 92, 72, 0.42)' : 'rgba(255,255,255,0.10)';
+        lblLan.setAttribute('fill', dropP > 0.25 ? '#7c5550' : '#f4f5f7');
 
-        // Phase B: Mesh VPN lights up automatically on drop
-        actMesh.style.opacity = smoothstep(2.02, 2.12, t).toFixed(3);
-        actMesh.style.strokeDashoffset = (fibMeshLen * (1 - meshPhase)).toFixed(1);
-        lblMesh.setAttribute('fill', dropPhase > 0.25 ? '#f4f5f7' : '#9299a5');
+        actMesh.style.opacity = smoothstep(4.92, 5.02, t).toFixed(3);
+        actMesh.style.strokeDashoffset = (fibMeshLen * (1 - meshP)).toFixed(1);
+        lblMesh.setAttribute('fill', dropP > 0.25 ? '#f4f5f7' : '#9299a5');
 
-        // Output Layer0 fiber glows cleanly
-        actFast.style.opacity = smoothstep(1.86, 1.98, t).toFixed(3);
-        actFast.style.strokeDashoffset = (fibFastLen * (1 - outPhase)).toFixed(1);
+        actFast.style.opacity = smoothstep(4.68, 4.78, t).toFixed(3);
+        actFast.style.strokeDashoffset = (fibFastLen * (1 - outP)).toFixed(1);
+        actLlm.style.opacity = (smoothstep(5.00, 5.10, t) * 0.65).toFixed(3);
+        actLlm.style.strokeDashoffset = (fibLlmLen * (1 - llmP)).toFixed(1);
+        lblLlm.setAttribute('fill', dropP > 0.3 ? '#d8b4fe' : '#636b78');
 
-        // Traveling luminous photon (smooth continuous loop while hovering on Ch 2!)
-        const loopU = (nowSec * 0.55) % 1;
-        const activeLeftPath = dropPhase > 0.35 ? actMesh : actLan;
-        const activeLeftLen = dropPhase > 0.35 ? fibMeshLen : fibLanLen;
-        const pPt = activeLeftPath.getPointAtLength(activeLeftLen * loopU);
-        photon.setAttribute('cx', pPt.x.toFixed(1));
-        photon.setAttribute('cy', pPt.y.toFixed(1));
-        photon.setAttribute('fill', dropPhase > 0.35 ? '#e6a245' : '#67d7ea');
-        photon.setAttribute('opacity', (chVis[2] > 0.25 ? (0.4 + 0.6 * Math.sin(loopU * Math.PI)) : 0).toFixed(3));
+        const u = (nowSec * 0.56) % 1;
+        const pL = dropP > 0.35 ? actMesh : actLan;
+        const lL = dropP > 0.35 ? fibMeshLen : fibLanLen;
+        const pt1 = pL.getPointAtLength(lL * u);
+        photon.setAttribute('cx', pt1.x.toFixed(1));
+        photon.setAttribute('cy', pt1.y.toFixed(1));
+        photon.setAttribute('fill', dropP > 0.35 ? '#f59e0b' : '#22d3ee');
+        photon.setAttribute('opacity', (chVis[2] > 0.25 ? (0.4 + 0.6 * Math.sin(u * Math.PI)) : 0).toFixed(3));
 
-        const loopU2 = ((nowSec * 0.55) + 0.5) % 1;
-        const pPt2 = actFast.getPointAtLength(fibFastLen * loopU2);
-        photon2.setAttribute('cx', pPt2.x.toFixed(1));
-        photon2.setAttribute('cy', pPt2.y.toFixed(1));
-        photon2.setAttribute('opacity', (chVis[2] > 0.25 ? (0.35 + 0.65 * Math.sin(loopU2 * Math.PI)) : 0).toFixed(3));
+        const u2 = ((nowSec * 0.56) + 0.5) % 1;
+        const pt2 = actFast.getPointAtLength(fibFastLen * u2);
+        photon2.setAttribute('cx', pt2.x.toFixed(1));
+        photon2.setAttribute('cy', pt2.y.toFixed(1));
+        photon2.setAttribute('opacity', (chVis[2] > 0.25 ? (0.35 + 0.65 * Math.sin(u2 * Math.PI)) : 0).toFixed(3));
 
-        applyCaptionRow(brCap0, smoothstep(1.66, 1.80, t), smoothstep(1.98, 2.08, t), isMob);
-        applyCaptionRow(brCap1, smoothstep(2.04, 2.16, t), smoothstep(2.40, 2.54, t), isMob);
+        applyRow(brCap0, smoothstep(4.56, 4.68, t), smoothstep(4.88, 4.96, t));
+        applyRow(brCap1, smoothstep(4.96, 5.06, t), smoothstep(5.28, 5.38, t));
       }
 
-      // --- CHAPTER 3: AUTOMATIC PASSKEY SWEEP + PTY + REAL APP ---
+      // --- CHAPTER 3: KEVIN CONTROL ---
       if (chVis[3] > 0.005) {
-        const authP = smoothstep(2.74, 2.94, t);
+        const authP = smoothstep(5.56, 5.76, t);
         authSweep.style.transform = `scaleX(${easeOutCubic(authP).toFixed(3)})`;
-        const ok = authP > 0.65;
-        authDot.style.backgroundColor = ok ? '#34d399' : '#5b626e';
-        authText.textContent = ok ? 'PASSKEY VERIFIED · LIVE PTY' : 'VERIFYING PASSKEY…';
-        authText.style.color = ok ? '#34d399' : '#5b626e';
-
+        const ok = authP > 0.62;
+        authDot.style.backgroundColor = ok ? '#34d399' : '#636b78';
+        authText.textContent = ok ? 'PASSKEY VERIFIED · LIVE PTY' : 'VERIFYING WEBAUTHN PASSKEY…';
+        authText.style.color = ok ? '#34d399' : '#636b78';
         ptyLines.forEach((ln, idx) => {
-          const lp = smoothstep(2.74 + idx * 0.032, 2.84 + idx * 0.032, t);
+          const lp = smoothstep(5.60 + idx * 0.036, 5.70 + idx * 0.036, t);
           ln.style.opacity = lp.toFixed(3);
           ln.style.transform = `translate3d(0, ${(10 * (1 - easeOutCubic(lp))).toFixed(1)}px, 0)`;
         });
-
-        const p3In = smoothstep(2.54, 2.92, t);
-        const tiltY = lerp(-10, -2, smoothstep(2.6, 3.3, t));
+        const p3In = smoothstep(5.42, 5.78, t);
+        const tiltY = lerp(-10, -2, smoothstep(5.48, 6.18, t));
         ch3Phone.style.transform = `translate3d(0, ${lerp(42, 0, easeOutCubic(p3In)).toFixed(1)}px, 0) rotateY(${isMob ? 0 : tiltY.toFixed(2)}deg) scale(${lerp(0.94, 1.0, easeOutCubic(p3In)).toFixed(4)})`;
-
         drawCpuWave(nowSec, chVis[3]);
       }
 
-      // --- CHAPTER 4: PHYSICAL NFC GLIDE -> EMERALD UNLOCK -> REAL APP ---
+      // --- CHAPTER 4: KEVIN ALERT (Direct-Boot -> Dead-Center NFC -> Real App + Brain) ---
       if (chVis[4] > 0.005) {
-        const p4In = smoothstep(3.48, 3.82, t);
-        const nfcApproach = smoothstep(3.64, 3.96, t);
-        const unlocked = smoothstep(3.94, 4.02, t);
-        const realReveal = smoothstep(4.12, 4.30, t);
-        const brainReveal = smoothstep(4.18, 4.38, t);
+        const p4In = smoothstep(6.42, 6.72, t);
+        const nfcApproach = smoothstep(6.62, 6.86, t);
+        const unlocked = smoothstep(6.84, 6.90, t);
+        const realReveal = smoothstep(7.00, 7.14, t);
+        const brainReveal = smoothstep(7.06, 7.20, t);
 
-        const p4ShiftX = isMob
-          ? lerp(0, -geo.p1W * 0.34, brainReveal)
-          : lerp(0, -104, brainReveal);
+        const p4ShiftX = isMob ? lerp(0, -geo.p1W * 0.34, brainReveal) : lerp(0, -104, brainReveal);
         ch4Phone.style.transform = `translate3d(${p4ShiftX.toFixed(1)}px, ${lerp(48, 0, easeOutCubic(p4In)).toFixed(1)}px, 0) scale(${lerp(0.95, 1.0, easeOutCubic(p4In)) * lerp(1.0, 0.91, brainReveal)})`;
 
-        // Brain log real screenshot peeks smoothly behind after unlock
         const brX = isMob ? lerp(0, geo.p1W * 0.44, easeOutCubic(brainReveal)) : lerp(0, 174, easeOutCubic(brainReveal));
         ch4Brain.style.opacity = (brainReveal * chVis[4]).toFixed(3);
         ch4Brain.style.transform = `translate3d(${brX.toFixed(1)}px, ${lerp(24, 0, easeOutCubic(brainReveal)).toFixed(1)}px, 0) scale(${lerp(0.88, 0.96, easeOutCubic(brainReveal)).toFixed(4)}) rotate(${lerp(0, 2.0, brainReveal).toFixed(2)}deg)`;
 
-        // Ceramic NFC token gracefully glides from lower-right dead-center onto lock ring, then drifts out
-        const nfcLeave = smoothstep(4.06, 4.20, t);
-        const targetRingY = geo.ringOffY || (isMob ? 12 : 18);
+        const nfcLeave = smoothstep(6.95, 7.08, t);
         const arcX = isMob ? lerp(110, 0, easeOutCubic(nfcApproach)) : lerp(180, 0, easeOutCubic(nfcApproach));
         const arcY = isMob
-          ? lerp(165, targetRingY, easeOutCubic(nfcApproach)) - Math.sin(nfcApproach * Math.PI) * 28 + nfcLeave * 60
-          : lerp(195, targetRingY, easeOutCubic(nfcApproach)) - Math.sin(nfcApproach * Math.PI) * 38 + nfcLeave * 72;
-        const nfcOp = smoothstep(3.62, 3.74, t) * (1 - nfcLeave);
-        const nfcScale = lerp(1.06, 0.80, easeOutCubic(nfcApproach)) * (1 - nfcLeave * 0.14);
-        nfcDisc.style.opacity = nfcOp.toFixed(3);
-        nfcDisc.style.transform = `translate3d(${(arcX + p4ShiftX).toFixed(1)}px, ${arcY.toFixed(1)}px, 0) scale(${nfcScale.toFixed(4)}) rotate(${lerp(18, 0, easeOutCubic(nfcApproach)).toFixed(2)}deg)`;
+          ? lerp(165, geo.ringOffY, easeOutCubic(nfcApproach)) - Math.sin(nfcApproach * Math.PI) * 28 + nfcLeave * 60
+          : lerp(195, geo.ringOffY, easeOutCubic(nfcApproach)) - Math.sin(nfcApproach * Math.PI) * 38 + nfcLeave * 72;
+        nfcDisc.style.opacity = (smoothstep(6.60, 6.70, t) * (1 - nfcLeave)).toFixed(3);
+        nfcDisc.style.transform = `translate3d(${(arcX + p4ShiftX).toFixed(1)}px, ${arcY.toFixed(1)}px, 0) scale(${(lerp(1.06, 0.80, easeOutCubic(nfcApproach)) * (1 - nfcLeave * 0.14)).toFixed(4)}) rotate(${lerp(18, 0, easeOutCubic(nfcApproach)).toFixed(2)}deg)`;
 
-        // Lock ring & emerald concentric shockwaves at contact (t ≈ 3.96)
         const isOk = unlocked > 0.45;
-        lockRingArc.setAttribute('stroke', isOk ? '#34d399' : 'rgba(255,255,255,0.18)');
-        lockGlyph.style.color = isOk ? '#34d399' : '#5b626e';
-        lockGlyph.textContent = isOk ? 'OK' : 'NFC';
-        lockLabel.textContent = isOk ? 'Unlocked · Routine cleared' : 'Morning routine lock';
-        lockFoot.textContent = isOk ? 'SHA-256 tag verified' : 'Tap physical tag to dismiss';
-        lockFoot.style.color = isOk ? '#34d399' : '#5b626e';
+        lockRingArc.setAttribute('stroke', isOk ? '#34d399' : (t > 6.58 ? 'rgba(245,158,11,0.55)' : 'rgba(255,255,255,0.18)'));
+        lockGlyph.style.color = isOk ? '#34d399' : (t > 6.58 ? '#f59e0b' : '#636b78');
+        lockGlyph.textContent = isOk ? 'OK' : (t > 6.66 ? 'NFC' : 'BOOT');
+        lockLabel.textContent = isOk ? 'Unlocked · Routine cleared' : 'Direct-Boot alarm armed';
+        lockFoot.textContent = isOk ? 'SHA-256 tag verified' : 'Survives reboot before PIN unlock';
+        lockFoot.style.color = isOk ? '#34d399' : '#636b78';
 
-        const r1P = clamp((t - 3.95) / 0.24, 0, 1);
-        const r2P = clamp((t - 4.00) / 0.24, 0, 1);
-        lockRipple1.style.opacity = (Math.sin(r1P * Math.PI) * 0.85).toFixed(3);
+        const r1P = clamp((t - 6.84) / 0.22, 0, 1);
+        const r2P = clamp((t - 6.89) / 0.22, 0, 1);
+        lockRipple1.style.opacity = (Math.sin(r1P * Math.PI) * 0.88).toFixed(3);
         lockRipple1.style.transform = `scale(${lerp(0.85, 2.15, easeOutCubic(r1P)).toFixed(3)})`;
-        lockRipple2.style.opacity = (Math.sin(r2P * Math.PI) * 0.55).toFixed(3);
+        lockRipple2.style.opacity = (Math.sin(r2P * Math.PI) * 0.56).toFixed(3);
         lockRipple2.style.transform = `scale(${lerp(0.85, 2.55, easeOutCubic(r2P)).toFixed(3)})`;
 
-        // Crossfade lock screen into REAL Kevin Alert home screen smoothly
         lockFace.style.opacity = (1 - realReveal).toFixed(3);
         alertReal.style.opacity = realReveal.toFixed(3);
 
-        applyCaptionRow(alStats[0], smoothstep(3.66, 3.78, t), smoothstep(3.93, 3.99, t), isMob);
-        applyCaptionRow(alStats[1], smoothstep(3.97, 4.03, t), smoothstep(4.15, 4.21, t), isMob);
-        applyCaptionRow(alStats[2], smoothstep(4.18, 4.26, t), smoothstep(4.42, 4.54, t), isMob);
+        applyRow(alStats[0], smoothstep(6.54, 6.64, t), smoothstep(6.81, 6.86, t));
+        applyRow(alStats[1], smoothstep(6.87, 6.92, t), smoothstep(7.02, 7.07, t));
+        applyRow(alStats[2], smoothstep(7.07, 7.13, t), smoothstep(7.28, 7.36, t));
       }
 
-      lastRenderedCh = Math.round(clamp(t, 0, T_MAX));
+      lastRenderedCh = t < 0.5 ? 0 : (t < 4.35 ? 1 : (t < 5.35 ? 2 : (t < 6.35 ? 3 : (t < 7.35 ? 4 : 5))));
     }
 
-    // ================================================================
-    // INPUT: Smooth Delta-Time Wheel, Touch & Keyboard (Zero Snap Fight)
-    // ================================================================
-    function nudgeT(delta) {
-      targetT = clamp(targetT + delta, 0, T_MAX);
-    }
-
+    // Input (silky delta-time scroll, zero snap fight)
+    function nudgeT(delta) { targetT = clamp(targetT + delta, 0, T_MAX); }
     window.addEventListener('wheel', e => {
       e.preventDefault();
       const raw = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
-      const step = clamp(raw * 0.00145, -0.34, 0.34);
-      nudgeT(step);
+      nudgeT(clamp(raw * 0.00175, -0.40, 0.40));
     }, { passive: false });
 
     let touchY = null;
-    window.addEventListener('touchstart', e => {
-      if (e.touches.length === 1) touchY = e.touches[0].clientY;
-    }, { passive: true });
+    window.addEventListener('touchstart', e => { if (e.touches.length === 1) touchY = e.touches[0].clientY; }, { passive: true });
     window.addEventListener('touchmove', e => {
       if (touchY === null || e.touches.length !== 1) return;
-      const dy = touchY - e.touches[0].clientY;
-      touchY = e.touches[0].clientY;
-      nudgeT(clamp(dy * 0.0038, -0.38, 0.38));
+      const dy = touchY - e.touches[0].clientY; touchY = e.touches[0].clientY;
+      nudgeT(clamp(dy * 0.0044, -0.42, 0.42));
     }, { passive: true });
     window.addEventListener('touchend', () => { touchY = null; }, { passive: true });
 
     window.addEventListener('keydown', e => {
-      if (['ArrowDown', 'PageDown', ' '].includes(e.key)) {
-        e.preventDefault();
-        nudgeT(e.key === 'PageDown' ? 1.0 : 0.5);
-      } else if (['ArrowUp', 'PageUp'].includes(e.key)) {
-        e.preventDefault();
-        nudgeT(e.key === 'PageUp' ? -1.0 : -0.5);
-      } else if (e.key === 'Home') {
-        e.preventDefault();
-        targetT = 0;
-      } else if (e.key === 'End') {
-        e.preventDefault();
-        targetT = T_MAX;
-      }
+      if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); nudgeT(e.key === 'PageDown' ? 1.0 : 0.52); }
+      else if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); nudgeT(e.key === 'PageUp' ? -1.0 : -0.52); }
+      else if (e.key === 'Home') { e.preventDefault(); targetT = 0; }
+      else if (e.key === 'End') { e.preventDefault(); targetT = T_MAX; }
     });
-
-    document.getElementById('back-top').addEventListener('click', () => {
-      targetT = 0;
-    });
+    document.getElementById('back-top').addEventListener('click', () => { targetT = 0; });
 
     let resizeTimer;
-    window.addEventListener('resize', () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(measureLayout, 60);
-    });
+    window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(measureLayout, 60); });
 
-    // Main loop
     function tick(now) {
       const dt = clamp((now - lastNow) / 1000, 0.001, 0.05);
       lastNow = now;
-      const smooth = 1 - Math.exp(-dt / 0.085);
-      currentT = lerp(currentT, targetT, smooth);
+      currentT = lerp(currentT, targetT, 1 - Math.exp(-dt / 0.085));
       if (Math.abs(targetT - currentT) < 0.0004) currentT = targetT;
-
       const nowSec = now / 1000;
+      drawAmbientBg(dt, nowSec, currentT);
       drawOrb(dt, nowSec);
       renderScene(currentT, nowSec);
       requestAnimationFrame(tick);
     }
 
-    // Verification hook (clean read-only state & deterministic jump for QA)
     window.__KEVIN__ = {
       setT(val, instant = true) {
         targetT = clamp(val, 0, T_MAX);
         if (instant) currentT = targetT;
+        drawAmbientBg(0.016, performance.now() / 1000, currentT);
         renderScene(currentT, performance.now() / 1000);
         return this.state();
       },
@@ -2204,26 +2472,20 @@ void main() {
           currentT: Number(currentT.toFixed(4)),
           activeIdx: lastRenderedCh,
           orbState,
+          pill: lastPillKey,
+          speakPrinted: speakText.textContent,
           orbWebGL: Boolean(gl && glProg),
           sy: window.scrollY
         };
       }
     };
 
-    // Paint Frame 0 immediately after fonts/layout settle
     measureLayout();
     renderScene(0, performance.now() / 1000);
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        measureLayout();
-        renderScene(currentT, performance.now() / 1000);
-      });
+      document.fonts.ready.then(() => { measureLayout(); renderScene(currentT, performance.now() / 1000); });
     }
-    window.addEventListener('load', () => {
-      measureLayout();
-      renderScene(currentT, performance.now() / 1000);
-    });
-
+    window.addEventListener('load', () => { measureLayout(); renderScene(currentT, performance.now() / 1000); });
     requestAnimationFrame(tick);
   })();
   </script>
